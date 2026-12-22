@@ -448,44 +448,39 @@ const DEAL_VALUES = [1,5,10,25,50,100,250,500,750,1000,5000,10000,25000,50000,75
 const DEAL_ROUNDS = [5,4,3,3,2,1];
 const DEAL_FACTOR = [0.32,0.45,0.6,0.75,0.88,1.0];
 
-// Clue Board (Jeopardy-style): each category has five clues, easiest first.
+// Clue Board (Jeopardy-style). These 25 clues are from The Trivia API (the-trivia-api.com), licensed CC BY-NC 4.0.
+// Each was read and chosen by hand so that it works when answered out loud, and ordered easiest to hardest.
 const JEOPARDY = [
-  {name:"Ring it in", clues:[
-    {q:"This sparkling wine shares its name with the French region it comes from.", a:"Champagne"},
-    {q:"A glittering ball drops at midnight in this New York City square.", a:"Times Square"},
-    {q:"This Scottish song is sung around the world as the clock strikes twelve.", a:"Auld Lang Syne"},
-    {q:"In Spain, people eat twelve of these at midnight, one for each chime.", a:"Grapes"},
-    {q:"January is named for this two-faced Roman god of doorways and beginnings.", a:"Janus"}]},
-  {name:"Game shows", clues:[
-    {q:"On this show, contestants buy vowels and spin for cash.", a:"Wheel of Fortune"},
-    {q:"\"Come on down!\" is the famous call on this pricing game show.", a:"The Price Is Right"},
-    {q:"He hosted \"Jeopardy!\" from 1984 until 2020.", a:"Alex Trebek"},
-    {q:"This comedian has hosted \"Family Feud\" since 2010.", a:"Steve Harvey"},
-    {q:"Howie Mandel hosted this show built around 26 briefcases and a mysterious Banker.", a:"Deal or No Deal"}]},
+  {name:"History", clues:[
+    {q:"Which 1605 English plot is remembered each year on Bonfire Night?", a:"Gunpowder Plot"},
+    {q:"Which project developed the first atomic bombs during World War II?", a:"Manhattan Project"},
+    {q:"When was the Live Aid concert?", a:"1985"},
+    {q:"In what year of WW II did Russia declare war on Japan?", a:"1945"},
+    {q:"Which US naval commander reported 'We have met the enemy and they are ours' after defeating a British fleet on Lake Erie in 1813?", a:"Oliver Hazard Perry"}]},
   {name:"Food & drink", clues:[
-    {q:"This dip is made mostly of mashed avocado.", a:"Guacamole"},
-    {q:"This Italian dessert's name means \"pick me up\".", a:"Tiramisu"},
-    {q:"Sake is brewed from this grain.", a:"Rice"},
-    {q:"Served in a copper mug, this cocktail mixes vodka, ginger beer and lime.", a:"Moscow mule"},
-    {q:"Saffron, the world's most expensive spice, comes from this flower.", a:"Crocus"}]},
-  {name:"At the movies", clues:[
-    {q:"This green ogre lives in a swamp and has a talking donkey for a friend.", a:"Shrek"},
-    {q:"This 1997 film about a doomed ocean liner won 11 Oscars.", a:"Titanic"},
-    {q:"He directed \"Jaws\", \"E.T.\" and \"Jurassic Park\".", a:"Steven Spielberg"},
-    {q:"Released in 1995, it was the first feature film animated entirely by computer.", a:"Toy Story"},
-    {q:"In \"The Wizard of Oz\", Dorothy follows a road of this color.", a:"Yellow"}]},
-  {name:"Around the world", clues:[
-    {q:"This European country is shaped like a boot.", a:"Italy"},
-    {q:"This river flows north through Egypt to the Mediterranean.", a:"The Nile"},
-    {q:"Nairobi is the capital of this East African country.", a:"Kenya"},
-    {q:"This country passed China in 2023 to become the world's most populous.", a:"India"},
-    {q:"This is the only country that borders both Spain and Italy.", a:"France"}]},
-  {name:"Science class", clues:[
-    {q:"This is known as the Red Planet.", a:"Mars"},
-    {q:"H2O is the chemical formula for this.", a:"Water"},
-    {q:"This force keeps your feet on the ground.", a:"Gravity"},
-    {q:"It is the hardest natural substance on Earth.", a:"Diamond"},
-    {q:"This part of a cell is nicknamed its powerhouse.", a:"Mitochondria"}]}
+    {q:"Which Dutch cheese takes its name from a city in South Holland?", a:"Gouda"},
+    {q:"Which Italian hazelnut chocolate candy is sold in a gold foil wrapper?", a:"Ferrero Rocher"},
+    {q:"Which crisp, thinly sliced bread is named after an Australian opera singer?", a:"Melba toast"},
+    {q:"What is the most widely planted red wine grape variety in the world?", a:"Cabernet Sauvignon"},
+    {q:"What region of Italy is home to Amarone and Valpolicella wines?", a:"Veneto"}]},
+  {name:"Science", clues:[
+    {q:"What animal lives in a warren?", a:"Rabbit"},
+    {q:"Deoxyribonucleic acid is better known as what?", a:"DNA"},
+    {q:"Which gland produces insulin?", a:"The pancreas"},
+    {q:"What does the M in MRI stand for?", a:"Magnetic"},
+    {q:"Which animal is the only marsupial native to the United States and Canada?", a:"Opossum"}]},
+  {name:"Geography", clues:[
+    {q:"What is the name of the street that runs from the White House to the Capitol and is used for ceremonial parades?", a:"Pennsylvania Avenue"},
+    {q:"What is the capital city of Malaysia?", a:"Kuala Lumpur"},
+    {q:"Which British Overseas Territory has a shipwreck on its flag?", a:"Bermuda"},
+    {q:"In which country would you find Tikal National Park?", a:"Guatemala"},
+    {q:"What is the name of the castle in Kent, England, from which one can see France on a clear day?", a:"Dover Castle"}]},
+  {name:"Film & TV", clues:[
+    {q:"What was the name of the second 'Pirates of the Caribbean' movie?", a:"Dead Man's Chest"},
+    {q:"Which film contains the character 'George Bailey'?", a:"It's a Wonderful Life"},
+    {q:"Which actor has starred in both Django Unchained and Dreamgirls?", a:"Jamie Foxx"},
+    {q:"Which actress is known for her roles in \"The Fabulous Baker Boys\" and \"Tequila Sunrise\"?", a:"Michelle Pfeiffer"},
+    {q:"Which James Bond theme song was performed by Sheena Easton?", a:"For Your Eyes Only"}]}
 ];
 const JEOP_VALUES = [200, 400, 600, 800, 1000];
 
@@ -495,7 +490,7 @@ const DEFAULT_PRIZES = [
   {id:"lego76313", name:"LEGO Marvel Logo & Minifigures (76313)", kind:"prize", value:100, cost:20000, stock:1,
    img:"https://i5.walmartimages.com/seo/LEGO-Marvel-MARVEL-Logo-Minifigures-Building-Toy-Marvel-Collectible-Set-Kids-Boys-Girls-Ages-12-Model-Kit-5-Minifigures-Gift-Idea-Birthday-76313_3146c06a-b7ff-4579-a4c7-2d993e004f98.f31723999d0d97b2cd21653d0b3e761c.jpeg"}
 ];
-const JEOP_REV = 1, JEOP_SRC = "";
+const JEOP_REV = 2, JEOP_SRC = "The Trivia API, reviewed";
 'use strict';
 // ---------- Small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1465,7 +1460,7 @@ function stageMain(S) {
           gameCard('feud', 'Two teams guess the top survey answers. Three strikes and the other team can steal.', { a: 'feud.start', n: opts.fr }),
           gameCard('deal', 'One contestant, 20 cases, and a Banker. Everyone else votes on every offer.', { a: 'deal.start', pid: opts.dc }),
           gameCard('jeop', 'Pick a category and a value, then race to buzz. Wrong answers lose the points.', { a: 'jeop.start' })),
-        h('p', { class: 'muted small' }, (S.src.trivia === 'The Trivia API' ? 'Trivia and clue board: The Trivia API (CC BY-NC 4.0). ' : 'Trivia: backup set written for this game. ') + (S.src.feud ? 'Surveys: ProtoQA dataset (CC BY 4.0).' : 'Surveys: backup set.'))));
+        h('p', { class: 'muted small' }, (S.src.trivia === 'The Trivia API' ? 'Trivia and clue board: The Trivia API (CC BY-NC 4.0). ' : 'Trivia: backup set written for this game. Clue board: The Trivia API (CC BY-NC 4.0). ') + (S.src.feud ? 'Surveys: ProtoQA dataset (CC BY 4.0).' : 'Surveys: backup set.'))));
   }
   if (S.screen === 'trivia' && T) {
     const teams = Array.from({ length: T.n }, (_, t) => t);

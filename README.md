@@ -5,10 +5,8 @@ Open the page on the laptop connected to the TV and press "Host a game on this s
 
 ## Where the questions come from
 
-The game fetches its questions when the host screen first opens, and keeps them in that browser:
+- Clue board: 25 clues from [The Trivia API](https://the-trivia-api.com) (CC BY-NC 4.0, non-commercial use), picked by hand and included in the game file.
+- Pub trivia: fetched from The Trivia API when the host screen first opens, and kept in that browser.
+- Surveys: fetched from the [ProtoQA dataset](https://huggingface.co/datasets/community-datasets/proto_qa) of Family Feud survey questions (CC BY 4.0).
 
-- Trivia: [Open Trivia Database](https://opentdb.com), licensed CC BY-SA 4.0.
-- Clue board: [The Trivia API](https://the-trivia-api.com), licensed CC BY-NC 4.0 (non-commercial use).
-- Surveys: the [ProtoQA dataset](https://huggingface.co/datasets/community-datasets/proto_qa) of Family Feud survey questions, licensed CC BY 4.0.
-
-A small backup set written for this game is used only if those cannot be reached.
+A small backup set written for this game is used for trivia and surveys only if those cannot be reached.
