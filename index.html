@@ -765,7 +765,7 @@ function publicView() {
 // ---------- Relay (how phones reach the host screen) ----------
 const QS = new URLSearchParams(location.search);
 const BROKERS = QS.get('broker') ? [QS.get('broker')] :
-  ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  ['wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const topic = (room, tail) => 'nyegs1/' + room + '/' + tail;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const Net = { c: null, state: 'off', tries: 0 }; // off | connecting | online | offline
@@ -806,6 +806,7 @@ async function hostConnect() {
   Net.state = 'connecting'; renderStage();
   const room = F.room;
   for (const i of brokerOrder(F.b)) {
+    Net.at = i; renderStage();
     const c = await tryConnect(i);
     if (!c) continue;
     if (F.room !== room) { c.end(true); return; }
@@ -994,7 +995,7 @@ function stageMain(S) {
     const join = Net.state === 'online'
       ? [qrCanvas(joinUrl(), 520), h('h2', null, 'Scan to play'), h('p', { class: 'url' }, shortUrl()), h('p', { class: 'code' }, 'Room code ', h('b', null, S.room))]
       : Net.state === 'connecting'
-        ? [h('div', { class: 'qr ghost' }), h('h2', null, 'Connecting phones…'), h('p', { class: 'muted' }, 'The join code appears here in a few seconds.')]
+        ? [h('div', { class: 'qr ghost' }), h('h2', null, 'Connecting phones…'), h('p', { class: 'muted' }, 'The join code appears here in a few seconds. Trying relay ' + ((Net.at || 0) + 1) + ' of ' + BROKERS.length + '.')]
         : [h('div', { class: 'qr ghost' }, 'No phones'), h('h2', null, 'Phone play is off here'),
             h('p', { class: 'muted' }, 'This page cannot reach phones from where it is hosted. Everything still works with the host entering answers. To let guests join by QR code, put this file on a public web address.'),
             btn('Try connecting again', () => { Net.tries = 0; hostConnect(); }, 'quiet')];
