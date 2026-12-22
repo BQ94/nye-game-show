@@ -155,7 +155,13 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 .tcard.right{border-color:var(--good)}.tcard.right .tmark{color:var(--good)}.tcard.wrong{border-color:#3a4391}.tcard.wrong .tmark{color:var(--bad)}
 .review{margin:0 0 .4em 1.4em;padding:0;font-size:.85em;color:var(--muted)}.review b{color:var(--good)}
 
-.glogo svg{display:block;height:4.2em;width:auto}.gcard{grid-template-columns:auto 1fr;align-items:center;column-gap:.9em}.gcard .glogo{grid-row:1/3}.gcard .btn{grid-column:1/-1}
+.wm{display:grid;justify-items:center;justify-self:center;line-height:.95;text-transform:uppercase;font-family:var(--display);padding:.45em 1.1em .5em;margin:.1em 0 .2em}
+.wm-s{font-size:.95em;letter-spacing:.14em}.wm-b{font-size:2.3em;letter-spacing:.03em}
+.wm-trivia{background:#0f5c3f;border:.16em solid #fff6e0;border-radius:.5em;box-shadow:0 0 0 .16em #0f5c3f,0 .3em 0 .16em #06281c;color:#fff6e0}.wm-trivia .wm-b{color:var(--gold);text-shadow:.05em .05em 0 #06281c}
+.wm-feud{background:var(--pink);color:#fff6e0;transform:rotate(-3deg);clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);padding-inline:1.6em}.wm-feud .wm-b{text-shadow:.06em .06em 0 #7a0f3c}
+.wm-deal{background:#05060f;border:.14em solid var(--gold);outline:.1em solid var(--gold);outline-offset:.18em;color:var(--gold);border-radius:.2em;margin-block:.4em .5em}.wm-deal .wm-b{color:#fff6e0;letter-spacing:.16em;text-shadow:0 0 .35em #ffd166}
+.wm-jeop{color:var(--violet)}.wm-jeop .wm-b{display:flex;gap:.1em;margin-top:.12em}.wm-jeop i{font-style:normal;display:grid;place-items:center;width:1.05em;height:1.2em;background:linear-gradient(#2a34a0,#161c5c);border:.06em solid var(--violet);border-radius:.12em;color:var(--gold)}
+.gcard{justify-items:stretch}.gcard p{text-align:center}
 .hsetup{display:grid;gap:1em;align-content:center;justify-items:center;text-align:center}.hcards{display:grid;grid-template-columns:1fr 1fr;gap:1.5em;width:100%}
 .hcards .teamcol{justify-items:center;font-size:1.15em}.hcards .qr{width:13em}.hcode{font:400 1.2em var(--display);color:var(--gold);letter-spacing:.1em}
 .lock{font:700 .5em var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
@@ -1485,13 +1491,13 @@ function prizeCard(z, foot) {
     h('p', { class: 'muted small' }, z.stock < 1 ? 'All gone' : z.stock + ' left'), foot);
 }
 
-// Original marks for the lobby cards: a pint and a question mark, a survey board with a strike, a prize case, a value grid.
-const LOGOS = {
-  trivia: '<svg viewBox="0 0 120 70" role="img" aria-label="Pub trivia"><path d="M30 14h30l-4 46H34z" fill="#f0a800" stroke="#fff6e0" stroke-width="3" stroke-linejoin="round"/><path d="M29 14h32v9c-6 4-10-3-16 0s-10 3-16 0z" fill="#fff6e0"/><path d="M60 24h9a8 8 0 0 1 0 22h-11" fill="none" stroke="#fff6e0" stroke-width="4"/><circle cx="92" cy="30" r="20" fill="#ff3d81"/><text x="92" y="41" text-anchor="middle" font-family="Bungee,Arial Black,sans-serif" font-size="30" fill="#fff">?</text></svg>',
-  feud: '<svg viewBox="0 0 120 70" role="img" aria-label="Survey feud"><rect x="6" y="6" width="76" height="58" rx="6" fill="#161c5c" stroke="#ffd166" stroke-width="3"/><rect x="13" y="13" width="62" height="11" rx="3" fill="#ffd166"/><rect x="13" y="28" width="62" height="11" rx="3" fill="#ffd166"/><rect x="13" y="43" width="62" height="11" rx="3" fill="#2b3273"/><text x="17" y="22" font-family="Arial Black,sans-serif" font-size="9" fill="#1a1300">1</text><text x="17" y="37" font-family="Arial Black,sans-serif" font-size="9" fill="#1a1300">2</text><text x="17" y="52" font-family="Arial Black,sans-serif" font-size="9" fill="#ffd166">3</text><circle cx="98" cy="35" r="19" fill="#ff5a5f"/><path d="M89 26l18 18M107 26l-18 18" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>',
-  deal: '<svg viewBox="0 0 120 70" role="img" aria-label="Deal game"><path d="M46 16v-6a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v6" fill="none" stroke="#fff6e0" stroke-width="4"/><rect x="18" y="16" width="84" height="48" rx="7" fill="#ffd166" stroke="#fff6e0" stroke-width="3"/><rect x="18" y="34" width="84" height="5" fill="#b37d00"/><rect x="52" y="28" width="16" height="16" rx="3" fill="#1a1300"/><text x="60" y="41" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="13" fill="#ffd166">$</text></svg>',
-  jeop: '<svg viewBox="0 0 120 70" role="img" aria-label="Category board"><g fill="#2a34a0" stroke="#b58cff" stroke-width="2"><rect x="8" y="6" width="32" height="16" rx="3"/><rect x="44" y="6" width="32" height="16" rx="3"/><rect x="80" y="6" width="32" height="16" rx="3"/><rect x="8" y="27" width="32" height="16" rx="3"/><rect x="80" y="27" width="32" height="16" rx="3"/><rect x="8" y="48" width="32" height="16" rx="3"/><rect x="44" y="48" width="32" height="16" rx="3"/><rect x="80" y="48" width="32" height="16" rx="3"/></g><rect x="44" y="27" width="32" height="16" rx="3" fill="#ffd166"/><g font-family="Arial Black,sans-serif" font-size="9" text-anchor="middle" fill="#ffd166"><text x="24" y="39">200</text><text x="96" y="39">200</text><text x="24" y="60">400</text><text x="60" y="60">400</text><text x="96" y="60">400</text></g><text x="60" y="39" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="9" fill="#1a1300">200</text></svg>'
-};
+// Wordmarks for the lobby cards: each game's own name set as a sign, in its own style.
+const WORDMARK = { trivia: ['Pub', 'Trivia'], feud: ['Friendly', 'Feud'], deal: ['Midnight', 'Deal'], jeop: ['The Big', 'Board'] };
+function wordmark(k) {
+  const [small, big] = WORDMARK[k];
+  return h('h3', { class: 'wm wm-' + k, 'aria-label': GAME_NAME[k] }, h('span', { class: 'wm-s', 'aria-hidden': 'true' }, small),
+    h('span', { class: 'wm-b', 'aria-hidden': 'true' }, k === 'jeop' ? big.split('').map(c => h('i', null, c)) : big));
+}
 
 // ---------- Host screen (the TV) ----------
 function stageMain(S) {
@@ -1617,8 +1623,7 @@ function stageMain(S) {
   return h('div', { class: 'center' }, h('p', { class: 'muted' }, 'Loading…'));
 }
 const topName = (S, g) => { const id = Object.keys(g || {}).sort((a, b) => g[b] - g[a])[0]; return id ? nameOf(S, id) : 'Nobody'; };
-const logoEl = k => { const d = document.createElement('div'); d.className = 'glogo'; d.innerHTML = LOGOS[k]; return d; };   // LOGOS are fixed drawings written into this file
-const gameCard = (k, blurb, cmd) => h('article', { class: 'gcard g-' + k }, logoEl(k), h('h3', null, GAME_NAME[k]), h('p', null, blurb), btn('Play', () => doHost(cmd), 'primary'));
+const gameCard = (k, blurb, cmd) => h('article', { class: 'gcard g-' + k }, wordmark(k), h('p', null, blurb), btn('Play', () => doHost(cmd), 'primary'));
 
 function hostSetupView() {
   const on = Net.state === 'online';
