@@ -156,7 +156,8 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 .review{margin:0 0 .4em 1.4em;padding:0;font-size:.85em;color:var(--muted)}.review b{color:var(--good)}
 
 .wm{display:grid;justify-items:center;justify-self:center;line-height:.95;text-transform:uppercase;font-family:var(--display);padding:.45em 1.1em .5em;margin:.1em 0 .2em}
-.wm-s{font-size:.95em;letter-spacing:.14em}.wm-b{font-size:2.3em;letter-spacing:.03em}
+.wm-s{font-size:.95em;letter-spacing:.14em}
+.gimgwrap{display:grid;justify-items:center}.gimg{display:block;height:7em;width:auto;max-width:100%;object-fit:contain}.wm-b{font-size:2.3em;letter-spacing:.03em}
 .wm-trivia{background:#0f5c3f;border:.16em solid #fff6e0;border-radius:.5em;box-shadow:0 0 0 .16em #0f5c3f,0 .3em 0 .16em #06281c;color:#fff6e0}.wm-trivia .wm-b{color:var(--gold);text-shadow:.05em .05em 0 #06281c}
 .wm-feud{background:var(--pink);color:#fff6e0;transform:rotate(-3deg);clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);padding-inline:1.6em}.wm-feud .wm-b{text-shadow:.06em .06em 0 #7a0f3c}
 .wm-deal{background:#05060f;border:.14em solid var(--gold);outline:.1em solid var(--gold);outline-offset:.18em;color:var(--gold);border-radius:.2em;margin-block:.4em .5em}.wm-deal .wm-b{color:#fff6e0;letter-spacing:.16em;text-shadow:0 0 .35em #ffd166}
@@ -1623,7 +1624,14 @@ function stageMain(S) {
   return h('div', { class: 'center' }, h('p', { class: 'muted' }, 'Loading…'));
 }
 const topName = (S, g) => { const id = Object.keys(g || {}).sort((a, b) => g[b] - g[a])[0]; return id ? nameOf(S, id) : 'Nobody'; };
-const gameCard = (k, blurb, cmd) => h('article', { class: 'gcard g-' + k }, wordmark(k), h('p', null, blurb), btn('Play', () => doHost(cmd), 'primary'));
+const LOGO_IMG = { trivia: 'logos/pub-trivia.webp', deal: 'logos/midnight-deal.webp', jeop: 'logos/big-board.webp' };   // the host's own artwork, kept beside this page
+function cardHead(k) {
+  if (!LOGO_IMG[k]) return wordmark(k);
+  const wrap = h('div', { class: 'gimgwrap' });
+  wrap.append(h('img', { class: 'gimg', src: LOGO_IMG[k], alt: GAME_NAME[k], onerror: () => wrap.replaceChildren(wordmark(k)) }));   // no picture file: fall back to the sign
+  return wrap;
+}
+const gameCard = (k, blurb, cmd) => h('article', { class: 'gcard g-' + k }, cardHead(k), h('p', null, blurb), btn('Play', () => doHost(cmd), 'primary'));
 
 function hostSetupView() {
   const on = Net.state === 'online';
