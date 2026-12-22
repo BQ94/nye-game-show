@@ -870,7 +870,7 @@ function hostAct(m) {
       if (!['trivia', 'feud', 'jeop'].includes(m.kind) || !(i >= 0 && i < list.length)) return;
       list.splice(i, 1); saveContent(m.kind); contentChanged(); break;
     }
-    case 'content.fetch': sourceAll(m.which === 'feud' ? 'feud' : m.which === 'otdb' ? 'otdb' : 'all'); return;
+    case 'content.fetch': sourceAll(['feud', 'otdb', 'jeop'].includes(m.which) ? m.which : 'all'); return;
     case 'content.reset':
       if (!['trivia', 'feud', 'jeop'].includes(m.kind)) return;
       delete CONTENT.src[m.kind]; F.src = CONTENT.src;
@@ -1045,21 +1045,54 @@ const Src = { busy: false };
 const dec = x => { try { return decodeURIComponent(x); } catch (e) { return String(x); } };
 async function fetchJson(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
 async function loadOtdb() {
-  const trivia = [], cats = [], gap = QS.get('fast') ? 30 : 5300, rank = { easy: 0, medium: 1, hard: 2 };
-  // a clue is answered out loud, so skip questions that only make sense with the four choices in view
-  const openOk = x => !/which (one )?of|following|these|\bnot\b/i.test(x.q) && x.o[0].length <= 40;
+  const trivia = [], gap = QS.get('fast') ? 30 : 5300;
   for (let k = 0; k < OTDB_CATS.length; k++) {
     const [id, name] = OTDB_CATS[k];
     if (k) await sleep(gap);   // the database allows one request every five seconds
     let d = await fetchJson('https://opentdb.com/api.php?amount=20&type=multiple&encode=url3986&category=' + id);
     if (d.response_code === 5) { await sleep(gap + 1000); d = await fetchJson('https://opentdb.com/api.php?amount=20&type=multiple&encode=url3986&category=' + id); }
     if (d.response_code !== 0 || !Array.isArray(d.results)) continue;
-    const qs = d.results.map(x => ({ c: name, q: dec(x.question), o: [dec(x.correct_answer)].concat((x.incorrect_answers || []).map(dec)), d: x.difficulty })).filter(x => x.o.length === 4);
-    const clues = qs.filter(openOk).sort((a, b) => rank[a.d] - rank[b.d]).slice(0, 5);
-    if (clues.length === 5) cats.push({ name, clues: clues.map(x => ({ q: x.q, a: x.o[0] })) });
-    trivia.push(...qs.filter(x => !clues.includes(x)).slice(0, 10));
+    trivia.push(...d.results.map(x => ({ c: name, q: dec(x.question), o: [dec(x.correct_answer)].concat((x.incorrect_answers || []).map(dec)) })).filter(x => x.o.length === 4).slice(0, 10));
   }
-  return { trivia, jeop: shuffle(cats).slice(0, 6) };
+  return trivia;
+}
+// Clue board: The Trivia API (CC BY-NC 4.0). Its questions are fact-checked and tagged by topic, so a board gets
+// themed categories (a place, an era, a cuisine) with clues that climb from easy to hard.
+const TTA_CATS = { music: 'Music', sport_and_leisure: 'Sport & leisure', film_and_tv: 'Film & TV', arts_and_literature: 'Arts & literature', history: 'History',
+  society_and_culture: 'Society & culture', science: 'Science', geography: 'Geography', food_and_drink: 'Food & drink', general_knowledge: 'General knowledge' };
+async function loadJeop() {
+  const pool = [], rank = { easy: 0, medium: 1, hard: 2 };
+  // a clue is answered out loud, so skip questions that only make sense with the choices in view
+  const openOk = x => x && x.question && x.correctAnswer && !x.isNiche && x.correctAnswer.length <= 45 && !/which (one )?of|following|these|\bnot\b/i.test(x.question.text);
+  for (const cat of shuffle(Object.keys(TTA_CATS))) {
+    try {
+      const d = await fetchJson('https://the-trivia-api.com/v2/questions?limit=50&categories=' + cat);
+      pool.push(...(Array.isArray(d) ? d : []).filter(openOk).map(x => ({ cat, q: String(x.question.text).trim(), a: String(x.correctAnswer).trim(), d: rank[x.difficulty] == null ? 1 : rank[x.difficulty], tags: (x.tags || []).filter(t => !/^category:/.test(t)) })));
+    } catch (e) {}
+    await sleep(QS.get('fast') ? 10 : 350);
+  }
+  const ladder = list => {   // five clues spread from the easiest to the hardest available
+    const L = shuffle(list).sort((a, b) => a.d - b.d), n = L.length;
+    return [0, 1, 2, 3, 4].map(k => L[Math.round(k * (n - 1) / 4)]);
+  };
+  const title = t => { const w = t.split(':').pop().replace(/[-_]/g, ' '); return w.charAt(0).toUpperCase() + w.slice(1); };
+  const groups = {}; for (const x of pool) for (const t of x.tags) (groups[t] = groups[t] || []).push(x);
+  const themed = shuffle(Object.keys(groups).filter(t => groups[t].length >= 6 && groups[t].length <= 30 && new Set(groups[t].map(x => x.d)).size >= 2));
+  const cats = [], usedQ = new Set(), usedCat = new Set();
+  for (const t of themed) {
+    if (cats.length >= 6) break;
+    const free = groups[t].filter(x => !usedQ.has(x.q)), home = free[0] && free[0].cat;
+    if (free.length < 6 || usedCat.has(home) || cats.some(c => c.name === title(t))) continue;
+    const five = ladder(free); if (new Set(five).size < 5) continue;
+    five.forEach(x => usedQ.add(x.q)); usedCat.add(home); cats.push({ name: title(t).slice(0, 30), clues: five.map(x => ({ q: x.q, a: x.a })) });
+  }
+  for (const cat of shuffle(Object.keys(TTA_CATS))) {   // top up with broad categories if themes ran short
+    if (cats.length >= 6) break;
+    const free = pool.filter(x => x.cat === cat && !usedQ.has(x.q)); if (usedCat.has(cat) || free.length < 5) continue;
+    const five = ladder(free); if (new Set(five).size < 5) continue;
+    five.forEach(x => usedQ.add(x.q)); cats.push({ name: TTA_CATS[cat], clues: five.map(x => ({ q: x.q, a: x.a })) });
+  }
+  return cats;
 }
 async function loadFeud() {
   const off = Math.floor(Math.random() * 8600), cap = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -1077,13 +1110,17 @@ async function sourceAll(which) {
   if (Src.busy || role !== 'stage') return;
   Src.busy = true; const failed = [];
   F.srcNote = 'Fetching real questions. This takes about a minute.'; commit();
-  if (which !== 'feud') try {
-    const r = await loadOtdb(), t = r.trivia.map(x => cleanItem('trivia', x)).filter(Boolean), j = r.jeop.map(x => cleanItem('jeop', x)).filter(Boolean);
+  if (which === 'all' || which === 'jeop') try {
+    const j = (await loadJeop()).map(x => cleanItem('jeop', x)).filter(Boolean);
+    if (j.length < 4) throw new Error('too few');
+    CONTENT.jeop = j; CONTENT.src.jeop = 'The Trivia API'; saveContent('jeop');
+  } catch (e) { failed.push('a clue board'); }
+  if (which === 'all' || which === 'otdb') try {
+    const t = (await loadOtdb()).map(x => cleanItem('trivia', x)).filter(Boolean);
     if (t.length < 20) throw new Error('too few');
     CONTENT.trivia = t; CONTENT.src.trivia = 'Open Trivia Database'; saveContent('trivia');
-    if (j.length >= 4) { CONTENT.jeop = j; CONTENT.src.jeop = 'Open Trivia Database'; saveContent('jeop'); } else failed.push('a full clue board');
   } catch (e) { failed.push('trivia'); }
-  if (which !== 'otdb') try {
+  if (which === 'all' || which === 'feud') try {
     const f = (await loadFeud()).map(x => cleanItem('feud', x)).filter(Boolean);
     if (f.length < 8) throw new Error('too few');
     CONTENT.feud = f; CONTENT.src.feud = 'ProtoQA dataset of real Family Feud surveys'; saveContent('feud');
@@ -1393,7 +1430,7 @@ function stageMain(S) {
           gameCard('feud', 'Two teams guess the top survey answers. Three strikes and the other team can steal.', { a: 'feud.start', n: opts.fr }),
           gameCard('deal', 'One contestant, 20 cases, and a Banker. Everyone else votes on every offer.', { a: 'deal.start', pid: opts.dc }),
           gameCard('jeop', 'Pick a category and a value, then race to buzz. Wrong answers lose the points.', { a: 'jeop.start' })),
-        h('p', { class: 'muted small' }, (S.src.trivia ? 'Trivia and clues: Open Trivia Database (CC BY-SA 4.0). ' : 'Trivia: backup set written for this game. ') + (S.src.feud ? 'Surveys: ProtoQA dataset (CC BY 4.0).' : 'Surveys: backup set.'))));
+        h('p', { class: 'muted small' }, (S.src.trivia ? 'Trivia: Open Trivia Database (CC BY-SA 4.0). ' : 'Trivia: backup set written for this game. ') + (S.src.jeop === 'The Trivia API' ? 'Clue board: The Trivia API (CC BY-NC 4.0). ' : 'Clue board: backup set. ') + (S.src.feud ? 'Surveys: ProtoQA dataset (CC BY 4.0).' : 'Surveys: backup set.'))));
   }
   if (S.screen === 'trivia' && T) {
     if (T.phase === 'intro') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, T.n + ' questions · ' + T.dur + ' seconds each'), h('h1', { class: 'huge' }, GAME_NAME.trivia), h('p', { class: 'lead' }, 'Tap your answer on your phone. Right answers score 500, plus up to 500 for speed.'));
@@ -1547,8 +1584,8 @@ function panelView(S, onStage) {
       btn('Feud surveys' + cnt('feud'), () => { edit = { kind: 'feud', i: null }; rerender(); }),
       btn('Clue board' + cnt('jeop'), () => { edit = { kind: 'jeop', i: null }; rerender(); })));
     const src = F.src || {};
-    out.push(h('p', { class: 'muted small' }, 'Trivia and clue board: ' + (src.trivia || 'backup set written for this game') + '. Surveys: ' + (src.feud || 'backup set written for this game') + '.'),
-      h('div', { class: 'p-actions' }, twoStep('fx1', 'Fetch fresh trivia and clues', () => doHost({ a: 'content.fetch', which: 'otdb' }), ''), twoStep('fx2', 'Fetch fresh real surveys', () => doHost({ a: 'content.fetch', which: 'feud' }), '')),
+    out.push(h('p', { class: 'muted small' }, 'Trivia: ' + (src.trivia || 'backup set written for this game') + '. Clue board: ' + (src.jeop || 'backup set written for this game') + '. Surveys: ' + (src.feud || 'backup set written for this game') + '.'),
+      h('div', { class: 'p-actions' }, twoStep('fx1', 'Fetch fresh trivia', () => doHost({ a: 'content.fetch', which: 'otdb' }), ''), twoStep('fx3', 'Fetch a fresh clue board', () => doHost({ a: 'content.fetch', which: 'jeop' }), ''), twoStep('fx2', 'Fetch fresh real surveys', () => doHost({ a: 'content.fetch', which: 'feud' }), '')),
       h('p', { class: 'muted small' }, F.srcNote || 'Fetching replaces the current list, including your edits to it.'));
     out.push(h('h4', null, 'Players'),
       h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#p-add'); doHost({ a: 'addPlayer', name: i.value }); i.value = ''; } },
@@ -1802,6 +1839,7 @@ function startStage(state) {
   if (!['lobby', 'trivia', 'feud', 'deal', 'jeop', 'prizes', 'scores', 'final'].includes(F.screen)) F.screen = 'lobby';
   showOnly('stage'); save(); renderStage(); hostConnect(); adminInitStage();
   if (!CONTENT.src.trivia && !CONTENT.src.feud && !CONTENT.edited.trivia && !CONTENT.edited.feud) sourceAll('all');   // first run: fetch real questions
+  else if (CONTENT.src.jeop !== 'The Trivia API' && (CONTENT.src.jeop || !CONTENT.edited.jeop)) sourceAll('jeop');   // boards from the earlier source get replaced once
   setInterval(publish, 8000);
   setInterval(() => {
     updateTimers(); $('#clock').textContent = clockText();
