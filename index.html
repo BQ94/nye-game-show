@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYE game show night</title>
+<meta name="claude:search" content="A New Year's Eve party game show for a TV and phones, in the style of Jackbox. The host screen shows a QR code; guests join on their phones or the host enters answers. Three games: multiple-choice trivia, a two-team survey feud, and a briefcase deal game with a banker. Dark midnight stage with gold marquee styling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a one-screen TV stage (top marquee, game area, host bar) sized in em so it scales with the screen; phones get a single thumb-sized column. One committed night-time theme. */
+:root{--night:#090d28;--night2:#151b4a;--panel:#1d2460;--ink:#fff6e0;--muted:#aab1d8;--gold:#ffd166;--pink:#ff3d81;--cyan:#3ee0ff;--violet:#b58cff;--good:#3ddc97;--bad:#ff5a5f;
+--display:"Bungee","Arial Black",Impact,sans-serif;--body:"Barlow","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% -10%,var(--night2),var(--night) 60%);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.35;overflow:hidden}
+h1,h2,h3,h4,p{margin:0;text-wrap:balance}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}.small{font-size:.85em}.grow{flex:1;min-width:0}
+.eyebrow{font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-size:.9em}
+.btn{font:700 1em var(--body);color:var(--ink);background:var(--panel);border:.12em solid #3a4391;border-radius:.6em;padding:.55em 1em;cursor:pointer;min-height:2.6em}
+.btn:hover{border-color:var(--gold)}.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.case:focus-visible,.opt:focus-visible,.p-ans:focus-visible{outline:.18em solid var(--cyan);outline-offset:.12em}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.btn.quiet{background:transparent;color:var(--muted)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}.btn.primary.danger{background:var(--bad);color:#2a0003}
+.btn.good{border-color:var(--good);color:var(--good)}.btn.primary.good{background:var(--good);color:#00301c}
+.btn.small{padding:.3em .6em;min-height:2em;font-size:.9em}.btn.block{width:100%}.btn.tall{min-height:4.5em;font-size:1.25em;flex:1}
+.btn.t0,.t0 h2,.team.t0{border-color:var(--gold)}.btn.t1,.team.t1{border-color:var(--cyan)}.btn.primary.t1{background:var(--cyan)}
+input,select{font:600 1em var(--body);color:var(--ink);background:#0d1238;border:.12em solid #3a4391;border-radius:.6em;padding:.55em .8em;min-height:2.6em;min-width:0}
+.addrow{display:flex;gap:.5em}.addrow input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:.5em}
+.chip{font:600 1em var(--body);color:var(--ink);background:var(--panel);border:.1em solid #3a4391;border-radius:99em;padding:.3em .9em}
+button.chip{cursor:pointer}.chip.phone::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--good);margin-right:.5em}
+.qr{background:#fff;border-radius:.8em;display:block;max-width:100%;height:auto}
+.qr.ghost{width:14em;height:14em;background:#0d1238;border:.15em dashed #3a4391;display:grid;place-items:center;color:var(--muted);font-weight:700}
+.gains{display:grid;gap:.35em;width:min(100%,26em)}
+.gain{display:flex;justify-content:space-between;gap:1em;background:var(--panel);border-radius:.5em;padding:.35em .9em;font-weight:600}.gain b{color:var(--gold);font-variant-numeric:tabular-nums}
+.timer{position:relative;width:12em;height:2em;background:#0d1238;border-radius:99em;overflow:hidden;border:.1em solid #3a4391}
+.timer-fill{position:absolute;inset:0 auto 0 0;background:var(--cyan);width:100%;transition:width .25s linear}
+.timer.hurry .timer-fill{background:var(--pink)}
+.timer-num{position:relative;display:block;text-align:center;font:400 1.2em/1.6 var(--display);color:#fff;text-shadow:0 .05em .2em #000}
+
+/* landing */
+#landing{height:100%;overflow:auto;display:grid;place-items:center;padding:24px}
+.land{max-width:34em;display:grid;gap:1.2em;text-align:center;justify-items:center}
+.land h1{font:400 clamp(2.2rem,8vw,4.5rem)/1 var(--display);color:var(--gold);text-shadow:.06em .06em 0 var(--pink)}
+.land form{display:flex;gap:.5em;flex-wrap:wrap;justify-content:center}.land #code{width:9em;text-transform:uppercase;text-align:center;letter-spacing:.2em}
+.land .btn.primary{font-size:1.3em;padding:.7em 1.6em}
+
+/* stage */
+#stage{height:100%;display:flex;flex-direction:column;font-size:clamp(11px,min(1.05vw,1.9vh),34px);position:relative}
+.top{display:flex;align-items:center;gap:1.5em;padding:.6em 1.5em;border-bottom:.2em dotted var(--gold);background:#070a20}
+.brand{font:400 1.5em/1 var(--display);color:var(--gold);text-shadow:.07em .07em 0 var(--pink)}
+#top-title{font:400 1.2em var(--display);color:var(--cyan);flex:1}
+#top-join{display:flex;align-items:center;gap:.6em;font-weight:700;font-size:1.2em}#top-join .qr{width:3.2em;border-radius:.2em}#top-join b{color:var(--gold);letter-spacing:.1em}
+#clock{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+#main{flex:1;min-height:0;overflow:auto;padding:1.5em 2.5em;display:grid}
+.bar{display:flex;align-items:center;gap:.6em;padding:.5em 1.5em;background:#070a20;border-top:.1em solid #232a66;font-size:.85em}
+#bar-actions{display:flex;flex-wrap:wrap;gap:.5em;flex:1}
+#drawer{position:absolute;right:0;top:0;bottom:0;width:min(26em,92%);background:#0c1136;border-left:.15em solid var(--gold);padding:1em;overflow:auto;z-index:5;display:grid;gap:.7em;align-content:start;box-shadow:-1em 0 3em #0008}
+.center{display:grid;place-content:center;justify-items:center;gap:1em;text-align:center}
+.huge{font:400 6em/1 var(--display);color:var(--gold);text-shadow:.05em .05em 0 var(--pink)}
+.big{font:400 3.6em/1.05 var(--display);color:var(--gold)}
+.lead{font-size:1.7em;max-width:30em;color:var(--ink)}
+.question{font:700 2.9em/1.15 var(--body);text-align:center}
+.status{font:700 1.9em/1.2 var(--body);text-align:center}
+
+.lobby{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:2.5em;display:grid;align-items:center}
+.joincard{display:grid;justify-items:center;gap:.6em;text-align:center;background:#0c1136;border:.2em solid var(--gold);border-radius:1.5em;padding:1.5em}
+.joincard .qr{width:19em}.joincard h2{font:400 2.4em/1 var(--display);color:var(--gold)}
+.url{font-size:1.5em;font-weight:700;word-break:break-all}.code{font-size:1.5em}.code b{font:400 1.5em var(--display);color:var(--cyan);letter-spacing:.12em}
+.side{display:grid;gap:1em;align-content:center}.side h2{font:400 1.8em var(--display)}.side .chips{font-size:1.25em}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
+.gcard{background:var(--panel);border-radius:1em;padding:1em;display:grid;gap:.6em;align-content:space-between;border-top:.4em solid var(--gold)}
+.gcard.g-feud{border-color:var(--pink)}.gcard.g-deal{border-color:var(--cyan)}.gcard h3{font:400 1.25em/1.1 var(--display)}.gcard p{color:var(--muted)}
+
+.trivia,.feud{display:grid;gap:1.2em;align-content:center;justify-items:center;position:relative}
+.qhead{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:1.3em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.9em;width:100%}
+.opt{display:flex;align-items:center;gap:.8em;text-align:left;font:700 1.9em/1.15 var(--body);color:#fff;border:0;border-radius:.6em;padding:.7em .9em;min-height:3.2em}
+.o0{background:#c2185b}.o1{background:#0b7fa8}.o2{background:#a06a00}.o3{background:#6a41c9}
+.btn.o0,.btn.o1,.btn.o2,.btn.o3{border-color:transparent;color:#fff}
+.letter{font:400 1em var(--display);background:#0004;border-radius:.3em;width:1.7em;height:1.7em;display:grid;place-items:center;flex:none}
+.opt-text{flex:1}.count{font:400 1em var(--display);background:#0005;border-radius:.3em;padding:0 .4em}
+.opt.wrong{opacity:.3}.opt.right{outline:.18em solid var(--good);box-shadow:0 0 1.5em var(--good)}
+.opt.mine{outline:.18em solid #fff}.opt:disabled{cursor:default}
+.foot{font-size:1.4em}
+
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:1.5em;align-content:center}.wide{grid-column:1/-1;text-align:center}.note{font-size:1.1em}
+.teamcol{background:#0c1136;border:.2em solid var(--gold);border-radius:1.2em;padding:1.2em;display:grid;gap:.8em;align-content:start;min-height:12em}
+.teamcol.t1{border-color:var(--cyan)}.teamcol h2{font:400 1.8em var(--display);color:var(--gold)}.teamcol.t1 h2{color:var(--cyan)}.teamcol .chips{font-size:1.3em}
+.fscore{display:grid;grid-template-columns:1fr auto 1fr;gap:1em;width:100%;align-items:stretch}
+.fteam,.fpot{display:grid;justify-items:center;border-radius:.8em;padding:.4em 1em;background:#0c1136;border:.18em solid #3a4391;font-weight:700;font-size:1.2em}
+.fteam b,.fpot b{font:400 2.2em/1 var(--display);font-variant-numeric:tabular-nums}
+.fteam.t0 b{color:var(--gold)}.fteam.t1 b{color:var(--cyan)}.fteam.t0.on{border-color:var(--gold);box-shadow:0 0 1.2em #ffd16688}.fteam.t1.on{border-color:var(--cyan);box-shadow:0 0 1.2em #3ee0ff88}
+.fpot{border-color:var(--pink)}.fpot b{color:var(--pink)}
+.fboard{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:.6em;width:100%}
+.ftile{display:flex;align-items:center;justify-content:center;gap:1em;min-height:2.6em;border-radius:.5em;background:linear-gradient(#27308a,#161c5c);border:.14em solid var(--gold);font-size:1.7em;font-weight:700;padding:.2em .8em}
+.ftile.open{justify-content:space-between;background:linear-gradient(#ffd166,#f0a800);color:#1a1300}.fnum{font:400 1em var(--display);color:var(--gold)}
+.fpts{font:400 1em var(--display)}.ftile.just{animation:flip .5s ease}
+@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}
+.ffoot{display:grid;justify-items:center;gap:.5em}
+.strikes{display:flex;gap:.5em}.x{font:400 2.4em/1 var(--display);color:#2b3273}.x.on{color:var(--bad)}
+.guess{font-size:1.6em}.guess b{color:var(--cyan);margin-left:.4em}
+.bigx{position:absolute;inset:0;display:grid;place-items:center;font:400 22em/1 var(--display);color:var(--bad);text-shadow:0 0 .2em #000;animation:pop 1.2s ease both;pointer-events:none}
+@keyframes pop{0%{transform:scale(.3);opacity:0}20%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
+
+.deal{display:grid;grid-template-columns:11em minmax(0,1fr) 11em;gap:1.5em;align-items:center}
+.moneycol{display:grid;gap:.35em}
+.money{font:700 1.25em var(--body);font-variant-numeric:tabular-nums;text-align:right;background:linear-gradient(90deg,#ffd166,#f0a800);color:#1a1300;border-radius:.3em;padding:.22em .7em}
+.money.out{background:#1a2054;color:#4b5399;text-decoration:line-through}
+.dealmid{display:grid;gap:1em;justify-items:center}
+.cases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6em;width:100%}
+.case{font:400 1.7em var(--display);color:#1a1300;background:linear-gradient(#e9edf5,#9aa3bd);border:.12em solid #fff;border-radius:.35em;min-height:2.6em;display:grid;place-items:center;padding:.1em}
+button.case{cursor:pointer}button.case:hover{background:linear-gradient(#fff,#ffd166)}
+.case.own{background:linear-gradient(#ffd166,#f0a800);box-shadow:0 0 1em #ffd16699}
+.case.open{background:#0d1238;border-color:#2b3273;color:var(--muted)}.case.open.own{color:var(--gold);border-color:var(--gold)}
+.case-val{font:700 .6em var(--body);font-variant-numeric:tabular-nums}.case.just{animation:flip .5s ease}.case.just .case-val{color:#fff}
+.offer{display:grid;justify-items:center;gap:.4em;background:#0c1136;border:.2em solid var(--pink);border-radius:1em;padding:.8em 2em;width:100%;font-size:1.3em;text-align:center}
+.offer>b{font:400 3.2em/1 var(--display);color:var(--gold)}
+.votes{display:grid;gap:.3em;width:100%;font-size:.8em}.vote{display:grid;grid-template-columns:13em 1fr 2em;gap:.6em;align-items:center;text-align:left}
+.vbar{height:1em;background:#0d1238;border-radius:99em;overflow:hidden}.vbar i{display:block;height:100%}.vbar .good{background:var(--good)}.vbar .bad{background:var(--bad)}
+
+.scores{display:grid;gap:.45em;align-content:center;width:min(100%,60em);margin:auto}
+.srow{display:grid;grid-template-columns:2em 9em 1fr 5em 4.5em;gap:.8em;align-items:center;font-size:1.5em;font-weight:700}
+.rank{font:400 1em var(--display);color:var(--gold)}.sname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbar{height:.9em;background:#0d1238;border-radius:99em;overflow:hidden}.sbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold))}
+.srow b{text-align:right;font-variant-numeric:tabular-nums}.sgain{color:var(--good);font-size:.8em}
+.podium{display:grid;gap:.4em;width:24em;font-size:1.3em}
+
+/* host panel */
+.panel{display:grid;gap:.7em;align-content:start}
+.p-head{display:flex;align-items:center;gap:.8em;flex-wrap:wrap}.p-head b{font:400 1.2em var(--display);color:var(--gold)}.p-head .btn{margin-left:auto}
+.p-actions{display:flex;flex-wrap:wrap;gap:.5em}
+#drawer h4,.panel h4{font-size:.85em;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-top:.6em}
+.p-list{display:grid;gap:.4em}.p-row{display:flex;align-items:center;gap:.4em}
+.p-ans{display:flex;gap:1em;text-align:left;font:600 1.05em var(--body);color:var(--ink);background:var(--panel);border:.12em solid #3a4391;border-radius:.5em;padding:.6em .8em;cursor:pointer}
+.p-ans.done{opacity:.35;cursor:default}.p-ans.hint{border-color:var(--good);box-shadow:0 0 .8em #3ddc9788}
+.secret{font-weight:700;font-size:1.15em;color:var(--good)}.p-guess{background:#0d1238;border-radius:.5em;padding:.5em .8em}.p-guess b{color:var(--cyan)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:1em}
+#drawer .cases,.panel .cases,.is-phone .cases{font-size:.7em}
+
+/* phones and the host remote */
+#client{height:100%;overflow:auto;display:flex;flex-direction:column;font-size:17px}
+.is-remote #client{padding:16px}
+.p-top{display:flex;justify-content:space-between;padding:12px 16px;background:#070a20;border-bottom:3px dotted var(--gold);font-weight:700}.p-top b{color:var(--gold)}
+.p-body{flex:1;padding:16px;display:grid;gap:14px;align-content:start}
+.wait,.join{flex:1;display:grid;gap:12px;place-content:center;text-align:center;padding:24px}.p-body .wait{padding:32px 0}
+.wait h1,.join h1{font:400 1.9em/1.1 var(--display);color:var(--gold)}
+.join input{font-size:1.3em;text-align:center}
+.p-q{display:flex;justify-content:space-between;align-items:center;gap:12px}.p-q .timer{width:7em}
+.pq{font:700 1.35em/1.2 var(--body)}
+.is-phone .opts{grid-template-columns:1fr}.is-phone .opt{font-size:1.15em;min-height:3.4em;cursor:pointer}
+.verdict{font-weight:700;font-size:1.2em;text-align:center}.verdict.good{color:var(--good)}.verdict.bad{color:var(--bad)}
+.buzzer{font:400 3em var(--display);color:#fff;background:radial-gradient(circle at 35% 30%,#ff7aa8,var(--pink));border:8px solid #fff;border-radius:50%;width:min(70vw,280px);aspect-ratio:1;justify-self:center;cursor:pointer;box-shadow:0 10px 0 #8a1040}
+.buzzer:active{transform:translateY(6px);box-shadow:0 4px 0 #8a1040}
+.guessform{display:grid;gap:10px}.guessform input{font-size:1.2em}
+.two{display:flex;gap:12px}.bigmoney{font:400 2.6em/1 var(--display);color:var(--gold);text-align:center}
+.team{border-left:6px solid;padding-left:10px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+
+/* the host screen on a small display: stack instead of shrinking to nothing */
+@media (max-width:820px){
+  #stage{font-size:12px}body{overflow:auto}#main{padding:14px 16px}
+  .top{flex-wrap:wrap;gap:.6em 1em}.lobby,.games,.teams{grid-template-columns:1fr}
+  .deal{grid-template-columns:1fr 1fr}.dealmid{grid-column:1/-1;grid-row:1}
+  .huge{font-size:3.4em}.question{font-size:2em}.opts{grid-template-columns:1fr}.fboard{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}
+  .srow{grid-template-columns:1.6em 6em 1fr 4em 3.5em}
+}
+</style>
+</head>
+<body>
+<div id="landing" hidden>
+  <div class="land">
+    <p class="eyebrow">New Year's Eve</p>
+    <h1>Game show night</h1>
+    <p class="muted">Open this page on the laptop plugged into the TV and host from there. Guests scan the code on screen to play from their phones.</p>
+    <button class="btn primary" id="host-btn" type="button">Host a game on this screen</button>
+    <form id="code-form">
+      <input id="code" maxlength="4" placeholder="CODE" autocomplete="off" aria-label="Room code">
+      <button class="btn" type="submit">Join with a room code</button>
+    </form>
+    <p class="muted" id="code-err" role="status"></p>
+  </div>
+</div>
+<div id="stage" hidden>
+  <header class="top">
+    <span class="brand">Game show night</span>
+    <span id="top-title"></span>
+    <span id="top-join"></span>
+    <span id="clock"></span>
+  </header>
+  <main id="main"></main>
+  <footer class="bar">
+    <div id="bar-actions"></div>
+    <button class="btn small quiet" id="btn-mute" type="button">Sound on</button>
+    <button class="btn small quiet" id="btn-full" type="button">Full screen</button>
+    <button class="btn small" id="btn-panel" type="button">Host panel</button>
+  </footer>
+  <aside id="drawer" class="panel" hidden></aside>
+</div>
+<div id="client" hidden></div>
+<canvas id="confetti"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
+<script>
+// ---------- Content packs ----------
+// Trivia: o[0] is the correct answer; options are shuffled when the question is asked.
+const TRIVIA = [
+  // New Year's
+  {c:"New Year's", q:"The Times Square ball first dropped on New Year's Eve of which year?", o:["1907","1889","1925","1945"]},
+  {c:"New Year's", q:"The words of \"Auld Lang Syne\" are credited to which Scottish poet?", o:["Robert Burns","Walter Scott","Robert Louis Stevenson","Lord Byron"]},
+  {c:"New Year's", q:"In Spain, what do people eat at each of the twelve strokes of midnight?", o:["Grapes","Olives","Almonds","Churros"]},
+  {c:"New Year's", q:"Which of these places welcomes the New Year first?", o:["Kiribati","Sydney","Tokyo","Auckland"]},
+  {c:"New Year's", q:"January is named after which Roman god?", o:["Janus","Jupiter","Juno","Apollo"]},
+  {c:"New Year's", q:"In the American South, which food is eaten on New Year's Day for good luck?", o:["Black-eyed peas","Sweet potato pie","Fried okra","Cornbread pudding"]},
+  {c:"New Year's", q:"In Denmark, people ring in the New Year by smashing what against their friends' doors?", o:["Plates","Eggs","Pumpkins","Bottles"]},
+  {c:"New Year's", q:"Which calendar, introduced in 1582, sets January 1 as New Year's Day for most of the world?", o:["Gregorian","Julian","Lunar","Roman"]},
+  {c:"New Year's", q:"In Japan, Buddhist temples ring their bells how many times on New Year's Eve?", o:["108","12","88","365"]},
+  {c:"New Year's", q:"Which California city hosts the Rose Parade every New Year's Day?", o:["Pasadena","Santa Barbara","San Diego","Sacramento"]},
+  {c:"New Year's", q:"What does \"Auld Lang Syne\" roughly mean?", o:["Times long past","Happy new year","Raise a glass","Friends forever"]},
+  // Game shows
+  {c:"Game shows", q:"On \"Jeopardy!\", contestants must phrase their responses as what?", o:["A question","A riddle","A rhyme","A single word"]},
+  {c:"Game shows", q:"Which long-running game show features the Showcase Showdown?", o:["The Price Is Right","Let's Make a Deal","Press Your Luck","Card Sharks"]},
+  {c:"Game shows", q:"In the bonus round of \"Wheel of Fortune\", which letters are given for free?", o:["R, S, T, L, N, E","A, E, I, O, U, Y","R, S, T, A, E, D","C, D, M, A, B, N"]},
+  {c:"Game shows", q:"The US version of \"Deal or No Deal\" starts with how many briefcases?", o:["26","20","24","30"]},
+  {c:"Game shows", q:"Who was the original host of \"Family Feud\" when it began in 1976?", o:["Richard Dawson","Bob Barker","Chuck Woolery","Monty Hall"]},
+  {c:"Game shows", q:"In the classic format of \"Who Wants to Be a Millionaire\", how many questions stand between you and the top prize?", o:["15","10","12","20"]},
+  // General
+  {c:"General", q:"How many keys does a standard piano have?", o:["88","76","92","100"]},
+  {c:"General", q:"What is the only letter that does not appear in any US state name?", o:["Q","X","Z","J"]},
+  {c:"General", q:"Which element has the chemical symbol Au?", o:["Gold","Silver","Aluminum","Argon"]},
+  {c:"General", q:"What is the smallest country in the world by area?", o:["Vatican City","Monaco","San Marino","Liechtenstein"]},
+  {c:"General", q:"What is the capital of Australia?", o:["Canberra","Sydney","Melbourne","Perth"]},
+  {c:"General", q:"In what year did the first iPhone go on sale?", o:["2007","2005","2008","2010"]},
+  {c:"General", q:"How many bones are in the adult human body?", o:["206","186","226","256"]},
+  {c:"General", q:"Which country gave the Statue of Liberty to the United States?", o:["France","England","Spain","Italy"]},
+  {c:"General", q:"The Golden Gate Bridge is painted in a color officially called what?", o:["International Orange","Golden Rust","Bay Red","Sunset Vermilion"]},
+  {c:"General", q:"Which US state has the most national parks?", o:["California","Alaska","Utah","Colorado"]},
+  {c:"General", q:"Which fruit wears its seeds on the outside?", o:["Strawberry","Raspberry","Kiwi","Fig"]},
+  {c:"General", q:"Which blood type is known as the universal red-cell donor?", o:["O negative","AB positive","A negative","B positive"]},
+  // Pop culture
+  {c:"Pop culture", q:"Which movie won the very first Academy Award for Best Animated Feature?", o:["Shrek","Monsters, Inc.","Toy Story","Finding Nemo"]},
+  {c:"Pop culture", q:"Which band released the album \"Abbey Road\"?", o:["The Beatles","The Rolling Stones","Pink Floyd","The Who"]},
+  {c:"Pop culture", q:"In the 1939 film \"The Wizard of Oz\", what color are Dorothy's slippers?", o:["Ruby red","Silver","Emerald green","Gold"]},
+  {c:"Pop culture", q:"Which TV series is set in the fictional town of Hawkins, Indiana?", o:["Stranger Things","Riverdale","Twin Peaks","Ozark"]},
+  {c:"Pop culture", q:"How many Infinity Stones are there in the Marvel films?", o:["6","5","7","8"]},
+  {c:"Pop culture", q:"What is the name of the coffee shop in \"Friends\"?", o:["Central Perk","The Daily Grind","Cafe Nervosa","Monk's"]},
+  {c:"Pop culture", q:"Which artist's Eras Tour was the first concert tour to gross over one billion dollars?", o:["Taylor Swift","Beyoncé","Ed Sheeran","Elton John"]},
+  {c:"Pop culture", q:"Which instrument is Lizzo famous for playing?", o:["Flute","Saxophone","Violin","Trumpet"]},
+  // Science & nature
+  {c:"Science & nature", q:"What is the most abundant gas in Earth's atmosphere?", o:["Nitrogen","Oxygen","Carbon dioxide","Hydrogen"]},
+  {c:"Science & nature", q:"About how long does sunlight take to reach Earth?", o:["8 minutes","8 seconds","8 hours","1 day"]},
+  {c:"Science & nature", q:"What is the largest organ of the human body?", o:["Skin","Liver","Lungs","Brain"]},
+  {c:"Science & nature", q:"How many hearts does an octopus have?", o:["3","1","2","8"]},
+  {c:"Science & nature", q:"What is a group of flamingos called?", o:["A flamboyance","A parade","A blush","A wade"]},
+  {c:"Science & nature", q:"Which planet has the shortest day?", o:["Jupiter","Mercury","Mars","Venus"]},
+  {c:"Science & nature", q:"What color is a polar bear's skin?", o:["Black","White","Pink","Gray"]},
+  {c:"Science & nature", q:"What is the chemical formula for table salt?", o:["NaCl","KCl","NaOH","CaCO3"]},
+  // Food & drink
+  {c:"Food & drink", q:"A French 75 cocktail tops gin, lemon and sugar with what?", o:["Champagne","Tonic water","Ginger beer","Vermouth"]},
+  {c:"Food & drink", q:"What does \"brut\" mean on a bottle of sparkling wine?", o:["Dry","Sweet","Aged","Pink"]},
+  {c:"Food & drink", q:"Which country does Prosecco come from?", o:["Italy","France","Spain","Portugal"]},
+  {c:"Food & drink", q:"Which spirit is the base of a classic mojito?", o:["Rum","Vodka","Tequila","Gin"]},
+  {c:"Food & drink", q:"Which nut is used to make marzipan?", o:["Almond","Hazelnut","Cashew","Pistachio"]},
+  {c:"Food & drink", q:"Which pasta's name means \"little tongues\" in Italian?", o:["Linguine","Farfalle","Orecchiette","Penne"]},
+  // Geography
+  {c:"Geography", q:"Counting its overseas territories, which country spans the most time zones?", o:["France","Russia","United States","China"]},
+  {c:"Geography", q:"What is the capital of Canada?", o:["Ottawa","Toronto","Montreal","Vancouver"]},
+  {c:"Geography", q:"Which US state is closest to Africa?", o:["Maine","Florida","North Carolina","New York"]},
+  {c:"Geography", q:"Which is the only continent with land in all four hemispheres?", o:["Africa","Asia","South America","Antarctica"]},
+  {c:"Geography", q:"What is the longest river in South America?", o:["Amazon","Orinoco","Paraná","Magdalena"]}
+];
+
+// Feud: answers are [text, points, "keyword|keyword"]. Keywords help match typed guesses.
+// These surveys were written for this game. Nobody was actually polled.
+const FEUD = [
+  {q:"Name a New Year's resolution people make.", a:[
+    ["Exercise more",34,"exercis|gym|work out|workout|fit|shape|run"],
+    ["Lose weight / eat better",24,"weight|diet|eat|health|sugar"],
+    ["Save money",16,"money|save|spend|budget|debt"],
+    ["Drink or smoke less",10,"drink|smok|alcohol|vape|sober"],
+    ["Travel more",6,"travel|trip|vacation"],
+    ["Read more",5,"read|book"],
+    ["Sleep more",3,"sleep|bed"],
+    ["Learn something new",2,"learn|language|skill|hobby|class"]]},
+  {q:"Name something people do at the stroke of midnight on New Year's Eve.", a:[
+    ["Kiss someone",38,"kiss|smooch|make out"],
+    ["Toast with champagne",24,"toast|champagne|drink|cheers|glass|sip"],
+    ["Yell \"Happy New Year!\"",14,"yell|shout|scream|happy new year|cheer"],
+    ["Hug",8,"hug"],
+    ["Watch the ball drop",7,"ball|watch|tv"],
+    ["Set off fireworks",5,"firework|sparkler"],
+    ["Sing \"Auld Lang Syne\"",3,"sing|auld|song"],
+    ["Call or text family",1,"call|text|phone|mom|family"]]},
+  {q:"Name something you'd find at a New Year's Eve party.", a:[
+    ["Champagne / drinks",35,"champagne|drink|alcohol|booze|wine|beer|cocktail"],
+    ["Party hats",16,"hat|tiara|crown"],
+    ["Noisemakers",14,"noise|horn|blower|kazoo"],
+    ["Balloons",10,"balloon"],
+    ["Confetti",9,"confetti|streamer|glitter"],
+    ["Food / snacks",8,"food|snack|appetizer|chips|cheese"],
+    ["Music / a DJ",5,"music|dj|playlist|speaker|danc"],
+    ["Novelty year glasses",3,"glasses"]]},
+  {q:"Name a reason someone leaves a party early.", a:[
+    ["They're tired",30,"tired|sleepy|exhaust|bed"],
+    ["Work in the morning",20,"work|job|early|morning"],
+    ["Kids / babysitter",15,"kid|baby|sitter|child"],
+    ["They're bored",12,"bore|lame|dull"],
+    ["Had too much to drink",10,"drunk|drink|sick|wasted"],
+    ["Their ex showed up",7,"ex|awkward"],
+    ["Long drive home",4,"drive|far|uber|ride"],
+    ["Pet waiting at home",2,"pet|dog|cat"]]},
+  {q:"Name something people do when they can't sleep.", a:[
+    ["Scroll on their phone",32,"phone|scroll|tiktok|instagram|social"],
+    ["Watch TV",22,"tv|netflix|watch|show|movie"],
+    ["Read",14,"read|book"],
+    ["Count sheep",10,"sheep|count"],
+    ["Eat a snack",9,"eat|snack|food|fridge"],
+    ["Toss and turn",6,"toss|turn|lie|stare"],
+    ["Drink tea or warm milk",4,"tea|milk|drink|water"],
+    ["Take melatonin",3,"melatonin|pill|medic"]]},
+  {q:"Name something that gets better with age.", a:[
+    ["Wine",40,"wine"],
+    ["Cheese",20,"cheese"],
+    ["Whiskey",12,"whisk|bourbon|scotch"],
+    ["People / wisdom",10,"people|wisdom|wise|me|person"],
+    ["Cast-iron pan",6,"cast|iron|pan|skillet"],
+    ["Jeans / leather",5,"jean|leather|boot|denim"],
+    ["Friendships",4,"friend"],
+    ["Marriage",3,"marriage|relationship|love"]]},
+  {q:"Name something you do right before guests come over.", a:[
+    ["Clean / vacuum",40,"clean|vacuum|tidy|sweep|mop|dust"],
+    ["Cook",18,"cook|bake|food|oven"],
+    ["Hide the clutter",12,"hide|clutter|closet|shove|stuff"],
+    ["Shower / get dressed",10,"shower|dress|change|clothes|makeup"],
+    ["Light a candle",8,"candle|smell|spray|febreze"],
+    ["Buy drinks",6,"drink|store|wine|beer|ice"],
+    ["Clean the bathroom",4,"bathroom|toilet"],
+    ["Put the pets away",2,"pet|dog|cat"]]},
+  {q:"Name a TV game show.", a:[
+    ["Wheel of Fortune",28,"wheel"],
+    ["Jeopardy!",26,"jeopardy"],
+    ["Family Feud",18,"feud"],
+    ["The Price Is Right",14,"price"],
+    ["Deal or No Deal",6,"deal or|no deal"],
+    ["Who Wants to Be a Millionaire",5,"millionaire"],
+    ["Press Your Luck",2,"press|luck|whammy"],
+    ["Let's Make a Deal",1,"make a deal"]]},
+  {q:"Name something people lose all the time.", a:[
+    ["Keys",34,"key"],
+    ["Phone",22,"phone"],
+    ["Wallet",12,"wallet|purse|card"],
+    ["TV remote",10,"remote"],
+    ["Socks",8,"sock"],
+    ["Glasses",7,"glasses|sunglass"],
+    ["Chargers",4,"charger|cable|cord"],
+    ["Their temper",3,"temper|mind|patience|cool"]]},
+  {q:"Name something you'd hate to run out of at a party.", a:[
+    ["Drinks",40,"drink|alcohol|booze|beer|wine|champagne"],
+    ["Ice",18,"ice"],
+    ["Food",15,"food|snack|chips|pizza"],
+    ["Toilet paper",12,"toilet|paper|tp"],
+    ["Cups",7,"cup|glass"],
+    ["Music",4,"music|playlist|song"],
+    ["Chairs",2,"chair|seat"],
+    ["Patience",2,"patience|energy"]]},
+  {q:"Name something couples argue about.", a:[
+    ["Money",30,"money|spend|bill|budget"],
+    ["Chores",20,"chore|dish|clean|laundry|trash"],
+    ["What to eat",15,"eat|dinner|food|restaurant"],
+    ["In-laws",10,"in law|inlaw|mother|family|parent"],
+    ["The thermostat",9,"thermostat|temperature|heat|cold|ac"],
+    ["Driving / directions",7,"driv|direction|car|lost"],
+    ["What to watch",6,"watch|tv|remote|show|movie"],
+    ["Running late",3,"late|time"]]},
+  {q:"Name a food people eat with their hands.", a:[
+    ["Pizza",28,"pizza"],
+    ["Burgers",18,"burger"],
+    ["Tacos",14,"taco|burrito"],
+    ["Wings",12,"wing|chicken"],
+    ["Fries",10,"fries|fry"],
+    ["Sandwiches",8,"sandwich|sub"],
+    ["Hot dogs",6,"hot dog|hotdog"],
+    ["Chips",4,"chip|nacho"]]},
+  {q:"Name something you'd find in a junk drawer.", a:[
+    ["Batteries",24,"batter"],
+    ["Pens",18,"pen|pencil|marker"],
+    ["Scissors",12,"scissor"],
+    ["Tape",11,"tape"],
+    ["Rubber bands",10,"rubber|band"],
+    ["Takeout menus",9,"menu|takeout|coupon"],
+    ["Spare keys",8,"key"],
+    ["Screwdriver",8,"screw|tool"]]},
+  {q:"Name something people say they'll finally do \"next year\".", a:[
+    ["Get in shape",30,"shape|gym|exercis|fit|weight|diet"],
+    ["Travel",20,"travel|trip|vacation"],
+    ["Save money",14,"money|save|budget"],
+    ["Get organized",10,"organiz|clean|declutter|garage"],
+    ["Find a new job",9,"job|career|quit|work"],
+    ["Learn a language",7,"language|learn|spanish|french"],
+    ["Write a book",5,"book|write|novel"],
+    ["Call their mom more",5,"call|mom|family|parent"]]},
+  {q:"Name an excuse people give for being late.", a:[
+    ["Traffic",40,"traffic"],
+    ["Overslept",20,"sleep|slept|alarm"],
+    ["Couldn't find my keys",10,"key|phone|wallet|find"],
+    ["The kids",9,"kid|baby|child"],
+    ["Car trouble",8,"car|flat|gas|tire"],
+    ["Lost track of time",6,"track|time|forgot"],
+    ["Got lost",4,"lost|direction|gps"],
+    ["Work ran over",3,"work|meeting|boss"]]}
+];
+
+const DEAL_VALUES = [1,5,10,25,50,100,250,500,750,1000,5000,10000,25000,50000,75000,100000,250000,500000,750000,1000000];
+const DEAL_ROUNDS = [5,4,3,3,2,1];
+const DEAL_FACTOR = [0.32,0.45,0.6,0.75,0.88,1.0];
+'use strict';
+// ---------- Small helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') Object.assign(e.style, v);
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+// Replace a region's content but keep what people typed and where the cursor is.
+function mount(root, ...nodes) {
+  if (!root) return;
+  const act = document.activeElement;
+  const fid = act && root.contains(act) ? act.id : '';
+  const sel = fid && act.setSelectionRange ? [act.selectionStart, act.selectionEnd] : null;
+  const vals = {};
+  root.querySelectorAll('input,select').forEach(i => { if (i.id) vals[i.id] = i.value; });
+  root.replaceChildren(...nodes.flat().filter(Boolean));
+  for (const id in vals) { const i = document.getElementById(id); if (i && root.contains(i)) i.value = vals[id]; }
+  if (fid) {
+    const i = document.getElementById(fid);
+    if (i) { i.focus(); if (sel) try { i.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
+  }
+}
+const rid = (n, abc = 'abcdefghjkmnpqrstuvwxyz23456789') => Array.from({ length: n }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const pts = n => Math.round(n).toLocaleString('en-US');
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const TEAM = ['Team Champagne', 'Team Confetti'];
+const GAME_NAME = { trivia: 'Countdown Trivia', feud: 'Friendly Feud', deal: 'Midnight Deal' };
+
+// ---------- Sound (host screen only) ----------
+const Snd = {
+  ctx: null, muted: false,
+  unlock() { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume(); } catch (e) {} },
+  tone(f, d = 0.15, type = 'sine', vol = 0.12, when = 0) {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  },
+  ding() { this.tone(880, 0.12); this.tone(1320, 0.3, 'sine', 0.12, 0.1); },
+  strike() { this.tone(140, 0.6, 'sawtooth', 0.16); this.tone(110, 0.6, 'square', 0.1); },
+  buzz() { this.tone(520, 0.25, 'square', 0.12); },
+  tick() { this.tone(660, 0.06, 'triangle', 0.08); },
+  low() { this.tone(200, 0.35, 'triangle', 0.14); },
+  fanfare() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, 'triangle', 0.13, i * 0.14)); }
+};
+
+// ---------- Game state (lives on the host screen) ----------
+let F = null;          // full state, host only
+const seen = new Set(); // command ids already handled
+
+function freshState() {
+  return { v: 1, room: rid(4, 'BCDFGHJKLMNPQRSTVWXZ'), key: rid(8), b: 0, screen: 'lobby', players: [],
+    used: { trivia: [], feud: [] }, trivia: null, feud: null, deal: null, lastGains: null, lastLabel: '' };
+}
+const player = id => F.players.find(p => p.id === id);
+function pickUnused(kind, pool, n) {
+  let free = pool.map((_, i) => i).filter(i => !F.used[kind].includes(i));
+  if (free.length < n) { F.used[kind] = []; free = pool.map((_, i) => i); }
+  const out = shuffle(free).slice(0, n);
+  F.used[kind].push(...out);
+  return out;
+}
+function give(gains) { for (const id in gains) { const p = player(id); if (p) p.score += gains[id]; } }
+function autoTeam(p) {
+  const c = [0, 1].map(t => F.players.filter(x => x.team === t).length);
+  p.team = c[0] <= c[1] ? 0 : 1;
+}
+
+// ----- Trivia -----
+function triviaStartQ(i) {
+  const T = F.trivia, src = TRIVIA[T.ids[i]];
+  const order = shuffle([0, 1, 2, 3]);
+  T.i = i; T.cur = { cat: src.c, q: src.q, o: order.map(k => src.o[k]), ans: order.indexOf(0) };
+  T.answers = {}; T.gains = {}; T.endsAt = Date.now() + T.dur * 1000; T.phase = 'question';
+}
+function triviaReveal() {
+  const T = F.trivia; if (!T || T.phase !== 'question') return;
+  T.gains = {};
+  for (const id in T.answers) {
+    const a = T.answers[id];
+    if (a.c !== T.cur.ans) continue;
+    const frac = clamp((T.endsAt - a.t) / (T.dur * 1000), 0, 1);
+    T.gains[id] = a.manual ? 750 : 500 + Math.round(500 * frac);
+    T.totals[id] = (T.totals[id] || 0) + T.gains[id];
+  }
+  give(T.gains); T.phase = 'reveal'; Snd.ding();
+}
+function triviaAnswer(pid, c, manual) {
+  const T = F.trivia;
+  if (!T || T.phase !== 'question' || !player(pid) || ![0, 1, 2, 3].includes(c)) return false;
+  if (T.answers[pid] && !manual) return false;
+  T.answers[pid] = { c, t: Date.now(), manual: !!manual };
+  Snd.tick();
+  if (F.players.length && F.players.every(p => T.answers[p.id])) triviaReveal();
+  return true;
+}
+
+// ----- Feud -----
+const feudMult = (n, r) => ({ 3: [1, 2, 3], 4: [1, 1, 2, 3], 5: [1, 1, 2, 2, 3] }[n] || [1])[r] || 1;
+function feudResetRound() {
+  const G = F.feud;
+  Object.assign(G, { rev: FEUD[G.ids[G.r]].a.map(() => false), pot: 0, strikes: 0, turn: null, buzz: null, guess: null, awardedTo: null, last: null, phase: 'faceoff' });
+}
+function feudAward(team) {
+  const G = F.feud; if (G.phase === 'roundEnd' || G.phase === 'done') return;
+  G.score[team] += G.pot; G.awardedTo = team; G.phase = 'roundEnd'; G.guess = null; Snd.fanfare();
+}
+function feudMatch(text) {
+  // A suggestion for the host, who always makes the call.
+  const G = F.feud, t = text.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (t.length < 2) return -1;
+  const words = t.split(' '), A = FEUD[G.ids[G.r]].a;
+  const hit = k => k.includes(' ') ? t.includes(k) : words.some(w => k.length <= 2 ? w === k : w.startsWith(k));
+  for (let i = 0; i < A.length; i++) if (!G.rev[i] && A[i][2].split('|').some(hit)) return i;
+  return -1;
+}
+function feudCanGuess(p) {
+  const G = F.feud; if (!G || !p) return false;
+  if (G.phase === 'play') return p.team === G.turn;
+  if (G.phase === 'steal') return p.team === 1 - G.turn;
+  if (G.phase === 'faceoff') return !!G.buzz && G.buzz.pid === p.id;
+  return false;
+}
+
+// ----- Deal -----
+function dealOffer() {
+  const D = F.deal;
+  const left = D.vals.filter((_, i) => !D.opened.includes(i));
+  const ev = left.reduce((a, b) => a + b, 0) / left.length;
+  let x = ev * DEAL_FACTOR[D.round] * (0.94 + Math.random() * 0.12);
+  const mag = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(x, 1))) - 1));
+  D.offer = Math.max(1, Math.round(x / mag) * mag); D.votes = {}; D.phase = 'offer'; Snd.low();
+}
+function dealFinish(amount, how) {
+  const D = F.deal; if (D.phase === 'done') return;
+  D.result = { amount, how, ownVal: D.vals[D.own] }; D.phase = 'done';
+  const gains = {};
+  if (D.pid && player(D.pid)) gains[D.pid] = Math.max(10, Math.round(amount / 500));
+  for (const o of D.offers) {
+    const right = o.amt >= D.result.ownVal ? 'd' : 'n';
+    for (const id in o.votes) if (o.votes[id] === right && player(id)) gains[id] = (gains[id] || 0) + 100;
+  }
+  D.gains = gains; give(gains); F.lastGains = gains; F.lastLabel = GAME_NAME.deal; Snd.fanfare();
+}
+function dealPick(i) {
+  const D = F.deal; if (!D || !Number.isInteger(i) || i < 0 || i >= D.vals.length) return;
+  if (D.phase === 'pick') { D.own = i; D.phase = 'open'; D.need = DEAL_ROUNDS[0]; Snd.tick(); }
+  else if (D.phase === 'open' && i !== D.own && !D.opened.includes(i)) {
+    D.opened.push(i); D.last = { i, at: Date.now() }; D.need--;
+    D.vals[i] >= 100000 ? Snd.low() : Snd.ding();
+    if (D.need <= 0) dealOffer();
+  }
+}
+function dealAnswer(deal) {
+  const D = F.deal; if (!D || D.phase !== 'offer') return;
+  D.offers.push({ amt: D.offer, votes: D.votes });
+  if (deal) return dealFinish(D.offer, 'deal');
+  D.round++;
+  if (D.round < DEAL_ROUNDS.length) { D.phase = 'open'; D.need = DEAL_ROUNDS[D.round]; } else D.phase = 'final';
+}
+function dealFinal(swap) {
+  const D = F.deal; if (!D || D.phase !== 'final') return;
+  const other = D.vals.findIndex((_, i) => i !== D.own && !D.opened.includes(i));
+  dealFinish(D.vals[swap ? other : D.own], swap ? 'swapped' : 'kept');
+}
+
+// ----- Host commands -----
+function hostAct(m) {
+  const a = m.a, T = F.trivia, G = F.feud, D = F.deal;
+  switch (a) {
+    case 'addPlayer': {
+      const name = String(m.name || '').trim().slice(0, 14); if (!name) return;
+      const p = { id: 'm' + rid(6), name, score: 0, team: null, phone: false };
+      if (F.screen === 'feud') autoTeam(p);
+      F.players.push(p); break;
+    }
+    case 'removePlayer': F.players = F.players.filter(p => p.id !== m.id); break;
+    case 'bump': { const p = player(m.id); if (p) p.score = Math.max(0, p.score + (Number(m.d) || 0)); break; }
+    case 'setTeam': { const p = player(m.id); if (p) p.team = m.team === 1 ? 1 : 0; break; }
+    case 'shuffleTeams': shuffle(F.players).forEach((p, i) => { p.team = i % 2; }); break;
+    case 'goto': if (['lobby', 'scores', 'final'].includes(m.screen)) { F.screen = m.screen; if (m.screen === 'final') Snd.fanfare(); } break;
+    case 'resetScores': F.players.forEach(p => { p.score = 0; }); F.lastGains = null; break;
+
+    case 'trivia.start': {
+      const n = clamp(parseInt(m.n) || 10, 3, 20), dur = clamp(parseInt(m.dur) || 20, 10, 60);
+      F.trivia = { ids: pickUnused('trivia', TRIVIA, n), i: 0, n, dur, phase: 'intro', cur: null, answers: {}, gains: {}, totals: {}, endsAt: 0 };
+      F.screen = 'trivia'; break;
+    }
+    case 'trivia.go':
+      if (!T) return;
+      if (T.phase === 'intro') triviaStartQ(0);
+      else if (T.phase === 'question') triviaReveal();
+      else if (T.phase === 'reveal') {
+        if (T.i + 1 < T.n) triviaStartQ(T.i + 1);
+        else { T.phase = 'done'; F.lastGains = T.totals; F.lastLabel = GAME_NAME.trivia; Snd.fanfare(); }
+      } break;
+    case 'trivia.reveal': triviaReveal(); break;
+    case 'trivia.mark': if (!triviaAnswer(m.pid, m.c, true)) return; break;
+
+    case 'feud.start': {
+      const n = clamp(parseInt(m.n) || 4, 3, 5);
+      F.players.forEach(p => { if (p.team == null) autoTeam(p); });
+      F.feud = { ids: pickUnused('feud', FEUD, n), r: 0, n, phase: 'setup', score: [0, 0], rev: [], pot: 0, strikes: 0, turn: null, buzz: null, guess: null, awardedTo: null, last: null, gains: null };
+      F.screen = 'feud'; break;
+    }
+    case 'feud.begin': if (G && G.phase === 'setup') feudResetRound(); break;
+    case 'feud.reveal': {
+      if (!G || !G.rev.length) return;
+      const i = parseInt(m.i); if (!(i >= 0 && i < G.rev.length) || G.rev[i]) return;
+      G.rev[i] = true; G.last = { type: 'reveal', i, at: Date.now() }; G.guess = null;
+      if (['faceoff', 'play', 'steal'].includes(G.phase)) {
+        G.pot += FEUD[G.ids[G.r]].a[i][1] * feudMult(G.n, G.r); Snd.ding();
+        if (G.phase === 'steal') feudAward(1 - G.turn);
+        else if (G.phase === 'play' && G.rev.every(Boolean)) feudAward(G.turn);
+      } else Snd.tick();
+      break;
+    }
+    case 'feud.strike':
+      if (!G || !['faceoff', 'play', 'steal'].includes(G.phase)) return;
+      G.last = { type: 'strike', at: Date.now() }; G.guess = null; Snd.strike();
+      if (G.phase === 'play') { G.strikes++; if (G.strikes >= 3) G.phase = 'steal'; }
+      else if (G.phase === 'steal') feudAward(G.turn);
+      else G.buzz = null;
+      break;
+    case 'feud.turn': if (G && ['faceoff', 'play'].includes(G.phase)) { G.turn = m.team === 1 ? 1 : 0; G.phase = 'play'; G.strikes = 0; G.buzz = null; G.guess = null; } break;
+    case 'feud.award': if (G && ['faceoff', 'play', 'steal'].includes(G.phase)) feudAward(m.team === 1 ? 1 : 0); break;
+    case 'feud.clearBuzz': if (G) { G.buzz = null; G.guess = null; } break;
+    case 'feud.swap': if (G && G.phase === 'faceoff' && !G.rev.some(Boolean)) { G.ids[G.r] = pickUnused('feud', FEUD, 1)[0]; feudResetRound(); } break;
+    case 'feud.next':
+      if (!G || G.phase !== 'roundEnd') return;
+      if (G.r + 1 < G.n) { G.r++; feudResetRound(); }
+      else {
+        G.phase = 'done';
+        const w = G.score[0] === G.score[1] ? -1 : (G.score[0] > G.score[1] ? 0 : 1), gains = {};
+        F.players.forEach(p => { if (p.team != null) gains[p.id] = w === -1 ? 700 : (p.team === w ? 1000 : 400); });
+        G.gains = gains; give(gains); F.lastGains = gains; F.lastLabel = GAME_NAME.feud; Snd.fanfare();
+      } break;
+
+    case 'deal.start': {
+      let pid = m.pid;
+      if (!player(pid)) {
+        const prev = (D && D.prev) || [];
+        let pool = F.players.filter(p => !prev.includes(p.id)); if (!pool.length) pool = F.players;
+        pid = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null;
+      }
+      F.deal = { pid, vals: shuffle(DEAL_VALUES), own: null, opened: [], phase: 'pick', round: 0, need: 0, offer: 0, offers: [], votes: {}, result: null, last: null, gains: null,
+        prev: ((D && D.prev) || []).concat(pid ? [pid] : []) };
+      F.screen = 'deal'; break;
+    }
+    case 'deal.pick': dealPick(parseInt(m.i)); break;
+    case 'deal.answer': dealAnswer(!!m.deal); break;
+    case 'deal.final': dealFinal(!!m.swap); break;
+    default: return;
+  }
+  commit();
+}
+
+// ----- Player commands (from phones) -----
+function playerAct(pid, m) {
+  const p = player(pid), T = F.trivia, G = F.feud, D = F.deal;
+  switch (m.a) {
+    case 'join': {
+      const name = String(m.name || '').trim().slice(0, 14); if (!name) return;
+      if (p) { p.name = name; p.phone = true; }
+      else {
+        if (F.players.length >= 40) return;
+        const np = { id: pid, name, score: 0, team: null, phone: true };
+        if (F.screen === 'feud') autoTeam(np);
+        F.players.push(np); Snd.tick();
+      } break;
+    }
+    case 'trivia.answer': if (F.screen !== 'trivia' || !triviaAnswer(pid, m.c, false)) return; break;
+    case 'feud.buzz':
+      if (F.screen !== 'feud' || !p || !G || G.phase !== 'faceoff' || G.buzz || p.team == null) return;
+      G.buzz = { pid, name: p.name, team: p.team }; Snd.buzz(); break;
+    case 'feud.guess': {
+      if (F.screen !== 'feud' || !feudCanGuess(p)) return;
+      const text = String(m.text || '').trim().slice(0, 40); if (!text) return;
+      G.guess = { pid, name: p.name, text, m: feudMatch(text) }; Snd.tick(); break;
+    }
+    case 'deal.pick': if (F.screen !== 'deal' || !D || D.pid !== pid) return; dealPick(parseInt(m.i)); break;
+    case 'deal.answer': if (F.screen !== 'deal' || !D || D.pid !== pid) return; dealAnswer(!!m.deal); break;
+    case 'deal.final': if (F.screen !== 'deal' || !D || D.pid !== pid) return; dealFinal(!!m.swap); break;
+    case 'deal.vote':
+      if (F.screen !== 'deal' || !p || !D || D.phase !== 'offer' || D.pid === pid || !['d', 'n'].includes(m.v)) return;
+      D.votes[pid] = m.v; break;
+    default: return;
+  }
+  commit();
+}
+
+// ----- What phones are allowed to see -----
+function publicView() {
+  const S = { t: Date.now(), room: F.room, screen: F.screen, lastLabel: F.lastLabel, lastGains: F.lastGains,
+    players: F.players.map(p => ({ id: p.id, name: p.name, score: p.score, team: p.team, phone: p.phone })) };
+  const T = F.trivia, G = F.feud, D = F.deal;
+  if (F.screen === 'trivia' && T) {
+    S.trivia = { i: T.i, n: T.n, phase: T.phase, dur: T.dur, totals: T.phase === 'done' ? T.totals : undefined };
+    if (T.cur && T.phase !== 'intro' && T.phase !== 'done') {
+      Object.assign(S.trivia, { cat: T.cur.cat, q: T.cur.q, o: T.cur.o, endsAt: T.endsAt, answered: Object.keys(T.answers) });
+      if (T.phase === 'reveal') {
+        const picks = {}; for (const id in T.answers) picks[id] = T.answers[id].c;
+        Object.assign(S.trivia, { ans: T.cur.ans, picks, gains: T.gains });
+      }
+    }
+  }
+  if (F.screen === 'feud' && G) {
+    S.feud = { r: G.r, n: G.n, phase: G.phase, score: G.score, pot: G.pot, strikes: G.strikes, turn: G.turn, buzz: G.buzz, awardedTo: G.awardedTo, last: G.last, gains: G.gains,
+      guess: G.guess && { pid: G.guess.pid, name: G.guess.name, text: G.guess.text } };
+    if (G.rev.length) {
+      const src = FEUD[G.ids[G.r]];
+      S.feud.mult = feudMult(G.n, G.r); S.feud.q = src.q;
+      S.feud.board = src.a.map((x, i) => G.rev[i] ? { t: x[0], p: x[1] } : null);
+    }
+  }
+  if (F.screen === 'deal' && D) {
+    const done = D.phase === 'done';
+    S.deal = { pid: D.pid, own: D.own, phase: D.phase, round: D.round, need: D.need, offer: D.offer, last: D.last, result: D.result, gains: D.gains,
+      cases: D.vals.map((v, i) => (D.opened.includes(i) || done) ? v : null), opened: D.opened,
+      out: D.opened.map(i => D.vals[i]),
+      votes: D.phase === 'offer' ? D.votes : {},
+      other: D.phase === 'final' ? D.vals.findIndex((_, i) => i !== D.own && !D.opened.includes(i)) : null };
+  }
+  return S;
+}
+// ---------- Relay (how phones reach the host screen) ----------
+const QS = new URLSearchParams(location.search);
+const BROKERS = QS.get('broker') ? [QS.get('broker')] :
+  ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const topic = (room, tail) => 'nyegs1/' + room + '/' + tail;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const Net = { c: null, state: 'off', tries: 0 }; // off | connecting | online | offline
+
+function tryConnect(i) {
+  return new Promise(res => {
+    if (!window.mqtt || !BROKERS[i]) return res(null);
+    let done = false, c;
+    try { c = mqtt.connect(BROKERS[i], { clientId: 'nyegs_' + rid(10), connectTimeout: 6000, reconnectPeriod: 4000, keepalive: 30, clean: true }); }
+    catch (e) { return res(null); }
+    const to = setTimeout(() => { if (!done) { done = true; try { c.end(true); } catch (e) {} res(null); } }, 6500);
+    c.on('error', () => {});
+    c.on('connect', () => { if (!done) { done = true; clearTimeout(to); res(c); } });
+  });
+}
+const brokerOrder = first => [first, ...BROKERS.keys()].filter((v, i, a) => v >= 0 && v < BROKERS.length && a.indexOf(v) === i);
+
+// ---------- Roles ----------
+let role = 'landing', PID = null;
+const C = { room: '', hint: 0, key: '', c: null, last: 0, skew: 0, S: null, busy: false, status: 'looking' };
+const local = { name: '', pick: null, vote: null, sentGuess: '' };   // phone-only, optimistic
+const opts = { tn: '10', td: '20', fr: '4', dc: 'random' };          // host panel choices
+let drawerOpen = false, confirming = '', confettiOn = false;
+
+function save() { store.set('nyegs_host', F); }
+function publish() {
+  if (role !== 'stage' || Net.state !== 'online' || !Net.c) return;
+  const o = { qos: 1, retain: true };
+  try {
+    Net.c.publish(topic(F.room, 's'), JSON.stringify(publicView()), o);
+    Net.c.publish(topic(F.room, 'h/' + F.key), JSON.stringify(F), o);
+  } catch (e) {}
+}
+function commit() { save(); publish(); renderStage(); }
+
+async function hostConnect() {
+  if (!window.mqtt) { Net.state = 'offline'; renderStage(); return; }
+  Net.state = 'connecting'; renderStage();
+  const room = F.room;
+  for (const i of brokerOrder(F.b)) {
+    const c = await tryConnect(i);
+    if (!c) continue;
+    if (F.room !== room) { c.end(true); return; }
+    Net.c = c; F.b = i; Net.state = 'online';
+    const sub = () => c.subscribe(topic(F.room, 'c'), { qos: 1 });
+    c.on('message', (tp, pl) => onCmd(pl));
+    c.on('connect', () => { Net.state = 'online'; sub(); publish(); renderStage(); });
+    c.on('close', () => { if (Net.c === c) { Net.state = 'connecting'; renderStage(); } });
+    sub(); save(); publish(); renderStage();
+    return;
+  }
+  Net.state = 'offline'; renderStage();
+  if (++Net.tries < 3) setTimeout(() => { if (Net.state === 'offline') hostConnect(); }, 20000);
+}
+function onCmd(payload) {
+  let m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
+  if (!m || typeof m !== 'object' || typeof m.id !== 'string' || seen.has(m.id)) return;
+  seen.add(m.id);
+  if (m.k !== undefined) { if (m.k === F.key) hostAct(m); }
+  else if (typeof m.p === 'string' && /^[a-z0-9]{6,16}$/.test(m.p)) playerAct(m.p, m);
+}
+
+async function clientConnect() {
+  if (C.busy) return; C.busy = true; C.status = 'looking'; renderClient();
+  if (!window.mqtt) { C.status = 'norelay'; C.busy = false; renderClient(); return; }
+  const tp = role === 'remote' ? topic(C.room, 'h/' + C.key) : topic(C.room, 's');
+  for (;;) {
+    for (const i of brokerOrder(C.hint)) {
+      const c = await tryConnect(i);
+      if (!c) continue;
+      const got = await new Promise(res => {
+        const to = setTimeout(() => res(false), 4500);
+        c.on('message', (t, pl) => { clearTimeout(to); onClientMsg(pl); res(true); });
+        c.subscribe(tp, { qos: 1 });
+      });
+      if (got) { C.c = c; C.hint = i; C.busy = false; return; }
+      try { c.end(true); } catch (e) {}
+    }
+    C.status = 'notfound'; renderClient();
+    await sleep(2500);
+  }
+}
+function onClientMsg(payload) {
+  let s; try { s = JSON.parse(payload.toString()); } catch (e) { return; }
+  if (!s || s.room !== C.room) return;
+  C.last = Date.now(); C.status = 'ok';
+  if (role === 'remote') { F = s; C.S = s; } else { C.S = s; C.skew = Date.now() - s.t; }
+  renderClient();
+}
+function send(cmd) {
+  if (!C.c) return;
+  const m = Object.assign({ id: rid(10) }, cmd, role === 'remote' ? { k: C.key } : { p: PID });
+  try { C.c.publish(topic(C.room, 'c'), JSON.stringify(m), { qos: 1 }); } catch (e) {}
+}
+// Host actions run directly on the host screen, or go over the relay from the remote.
+const doHost = cmd => role === 'stage' ? hostAct(cmd) : send(cmd);
+
+// ---------- Shared pieces ----------
+function qrCanvas(text, px) {
+  const cv = h('canvas', { class: 'qr', role: 'img', 'aria-label': 'QR code' });
+  try {
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(), pad = 2, s = Math.max(2, Math.floor(px / (n + pad * 2)));
+    cv.width = cv.height = (n + pad * 2) * s;
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#0b0f2e';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + pad) * s, (r + pad) * s, s, s);
+  } catch (e) {}
+  return cv;
+}
+const pageUrl = () => location.origin + location.pathname + location.search;
+const joinUrl = () => pageUrl() + '#j-' + F.room + '-' + F.b;
+const remoteUrl = () => pageUrl() + '#h-' + F.room + '-' + F.b + '-' + F.key;
+const shortUrl = () => (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
+const btn = (label, onclick, cls = '', extra = {}) => h('button', Object.assign({ class: 'btn ' + cls, type: 'button', onclick }, extra), label);
+const fresh = (last, ms = 1600) => last && Date.now() - last.at < ms;
+const nameOf = (S, id) => (S.players.find(p => p.id === id) || {}).name || 'Contestant';
+const ranked = S => S.players.slice().sort((a, b) => b.score - a.score);
+function gainList(S, gains, max = 6) {
+  const rows = Object.keys(gains || {}).filter(id => gains[id] > 0).sort((a, b) => gains[b] - gains[a]).slice(0, max);
+  return h('div', { class: 'gains' }, rows.map(id => h('div', { class: 'gain' }, h('span', null, nameOf(S, id)), h('b', null, '+' + pts(gains[id])))));
+}
+function timerEl(T) {
+  return h('div', { class: 'timer', 'data-ends': T.endsAt, 'data-dur': T.dur }, h('div', { class: 'timer-fill' }), h('span', { class: 'timer-num' }, ''));
+}
+function updateTimers() {
+  const skew = role === 'stage' ? 0 : C.skew;
+  document.querySelectorAll('[data-ends]').forEach(el => {
+    const left = Math.max(0, (+el.dataset.ends - (Date.now() - skew)) / 1000), dur = +el.dataset.dur || 20;
+    const n = el.querySelector('.timer-num'), f = el.querySelector('.timer-fill');
+    if (n) n.textContent = Math.ceil(left);
+    if (f) f.style.width = clamp(left / dur * 100, 0, 100) + '%';
+    el.classList.toggle('hurry', left <= 5);
+  });
+}
+function clockText() {
+  const now = new Date(), ny = new Date(now.getFullYear() + 1, 0, 1), ms = ny - now, d = Math.floor(ms / 864e5);
+  if (d >= 1) return d + (d === 1 ? ' day' : ' days') + ' to ' + ny.getFullYear();
+  const s = Math.floor(ms / 1000), p = n => String(n).padStart(2, '0');
+  return Math.floor(s / 3600) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60) + ' to midnight';
+}
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+// What the host can do right now. Shown on the host screen's bar and in the host panel.
+function actionsFor(S) {
+  const A = [], add = (label, cmd, cls = '') => A.push({ label, cmd, cls });
+  const T = S.trivia, G = S.feud, D = S.deal;
+  if (S.screen === 'lobby') {
+    add('Play ' + GAME_NAME.trivia, { a: 'trivia.start', n: opts.tn, dur: opts.td }, 'primary');
+    add('Play ' + GAME_NAME.feud, { a: 'feud.start', n: opts.fr }, 'primary');
+    add('Play ' + GAME_NAME.deal, { a: 'deal.start', pid: opts.dc }, 'primary');
+    add('Leaderboard', { a: 'goto', screen: 'scores' });
+    add('Crown the champion', { a: 'goto', screen: 'final' });
+  } else if (S.screen === 'trivia' && T) {
+    if (T.phase === 'intro') add('Start question 1', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'question') add('Reveal the answer now', { a: 'trivia.reveal' }, 'primary');
+    if (T.phase === 'reveal') add(T.i + 1 < T.n ? 'Next question' : 'Show trivia results', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
+    add(T.phase === 'done' ? 'Back to lobby' : 'End trivia', { a: 'goto', screen: 'lobby' }, T.phase === 'done' ? '' : 'quiet');
+  } else if (S.screen === 'feud' && G) {
+    const live = ['faceoff', 'play', 'steal'].includes(G.phase);
+    if (G.phase === 'setup') { add('Start round 1', { a: 'feud.begin' }, 'primary'); add('Shuffle teams', { a: 'shuffleTeams' }); }
+    if (G.phase === 'faceoff') {
+      add(TEAM[0] + ' plays', { a: 'feud.turn', team: 0 }, 'primary t0'); add(TEAM[1] + ' plays', { a: 'feud.turn', team: 1 }, 'primary t1');
+      add('Reset buzzers', { a: 'feud.clearBuzz' });
+    }
+    if (live) add(G.phase === 'steal' ? 'Strike (steal fails)' : 'Strike', { a: 'feud.strike' }, 'danger');
+    if (live) { add('Pot to ' + TEAM[0], { a: 'feud.award', team: 0 }, 'quiet'); add('Pot to ' + TEAM[1], { a: 'feud.award', team: 1 }, 'quiet'); }
+    if (G.phase === 'faceoff' && S.feud.board && !S.feud.board.some(Boolean)) add('Swap question', { a: 'feud.swap' }, 'quiet');
+    if (G.phase === 'roundEnd') add(G.r + 1 < G.n ? 'Next round' : 'Final feud scores', { a: 'feud.next' }, 'primary');
+    if (G.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
+    add(G.phase === 'done' ? 'Back to lobby' : 'End feud', { a: 'goto', screen: 'lobby' }, G.phase === 'done' ? '' : 'quiet');
+  } else if (S.screen === 'deal' && D) {
+    if (D.phase === 'offer') { add('DEAL', { a: 'deal.answer', deal: true }, 'primary good'); add('NO DEAL', { a: 'deal.answer', deal: false }, 'primary danger'); }
+    if (D.phase === 'final') { add('Keep case ' + (D.own + 1), { a: 'deal.final', swap: false }, 'primary'); add('Swap for case ' + (D.other + 1), { a: 'deal.final', swap: true }, 'primary'); }
+    if (D.phase === 'done') { add('Next contestant', { a: 'deal.start', pid: 'random' }, 'primary'); add('Leaderboard', { a: 'goto', screen: 'scores' }); }
+    add(D.phase === 'done' ? 'Back to lobby' : 'End deal', { a: 'goto', screen: 'lobby' }, D.phase === 'done' ? '' : 'quiet');
+  } else if (S.screen === 'scores') {
+    add('Back to lobby', { a: 'goto', screen: 'lobby' }, 'primary'); add('Crown the champion', { a: 'goto', screen: 'final' });
+  } else if (S.screen === 'final') add('Back to lobby', { a: 'goto', screen: 'lobby' }, 'primary');
+  return A;
+}
+const actionButtons = S => actionsFor(S).map(x => btn(x.label, () => doHost(x.cmd), x.cls));
+
+// ---------- Views shared by the TV and (in part) phones ----------
+function triviaBoard(S, onPick, mine) {
+  const T = S.trivia, rev = T.phase === 'reveal';
+  const counts = [0, 0, 0, 0]; if (rev) for (const id in T.picks) counts[T.picks[id]]++;
+  return h('div', { class: 'opts' }, T.o.map((t, i) => h(onPick ? 'button' : 'div', {
+    class: 'opt o' + i + (rev ? (i === T.ans ? ' right' : ' wrong') : '') + (mine === i ? ' mine' : ''), type: onPick ? 'button' : null,
+    disabled: onPick && (rev || mine != null), onclick: onPick ? () => onPick(i) : null
+  }, h('span', { class: 'letter' }, LETTERS[i]), h('span', { class: 'opt-text' }, t), rev && !onPick ? h('span', { class: 'count' }, counts[i]) : null)));
+}
+function feudBoard(S) {
+  const G = S.feud;
+  return h('div', { class: 'fboard' }, G.board.map((x, i) => h('div', { class: 'ftile' + (x ? ' open' : '') + (x && G.last && G.last.type === 'reveal' && G.last.i === i && fresh(G.last) ? ' just' : '') },
+    x ? [h('span', { class: 'ftext' }, x.t), h('b', { class: 'fpts' }, x.p)] : h('span', { class: 'fnum' }, i + 1))));
+}
+function dealCases(S, onPick) {
+  const D = S.deal;
+  return h('div', { class: 'cases' }, D.cases.map((v, i) => {
+    const open = D.opened.includes(i), own = D.own === i;
+    const can = onPick && ((D.phase === 'pick') || (D.phase === 'open' && !open && !own));
+    return h(can ? 'button' : 'div', { class: 'case' + (open ? ' open' : '') + (own ? ' own' : '') + (open && D.last && D.last.i === i && fresh(D.last) ? ' just' : ''), type: can ? 'button' : null, onclick: can ? () => onPick(i) : null },
+      open || (v != null && D.phase === 'done') ? h('span', { class: 'case-val' }, money(v)) : h('span', { class: 'case-num' }, i + 1));
+  }));
+}
+function dealStatus(S) {
+  const D = S.deal, who = nameOf(S, D.pid);
+  if (D.phase === 'pick') return who + ', pick a case to keep.';
+  if (D.phase === 'open') return 'Open ' + D.need + ' more ' + (D.need === 1 ? 'case' : 'cases') + '.';
+  if (D.phase === 'offer') return 'The Banker is calling. Deal, or no deal?';
+  if (D.phase === 'final') return 'Two cases left. Keep case ' + (D.own + 1) + ', or swap for case ' + (D.other + 1) + '?';
+  const r = D.result; return who + (r.how === 'deal' ? ' took the deal' : r.how === 'swapped' ? ' swapped cases' : ' kept the case') + ' and wins ' + money(r.amount) + '.';
+}
+function voteBars(S) {
+  const D = S.deal, v = Object.values(D.votes), d = v.filter(x => x === 'd').length, n = v.length - d, tot = Math.max(1, v.length);
+  return h('div', { class: 'votes' },
+    h('div', { class: 'vote' }, h('span', null, 'Audience says DEAL'), h('div', { class: 'vbar' }, h('i', { class: 'good', style: { width: d / tot * 100 + '%' } })), h('b', null, d)),
+    h('div', { class: 'vote' }, h('span', null, 'Audience says NO DEAL'), h('div', { class: 'vbar' }, h('i', { class: 'bad', style: { width: n / tot * 100 + '%' } })), h('b', null, n)));
+}
+
+// ---------- Host screen (the TV) ----------
+function stageMain(S) {
+  const T = S.trivia, G = S.feud, D = S.deal;
+  if (S.screen === 'lobby') {
+    const join = Net.state === 'online'
+      ? [qrCanvas(joinUrl(), 520), h('h2', null, 'Scan to play'), h('p', { class: 'url' }, shortUrl()), h('p', { class: 'code' }, 'Room code ', h('b', null, S.room))]
+      : Net.state === 'connecting'
+        ? [h('div', { class: 'qr ghost' }), h('h2', null, 'Connecting phones…'), h('p', { class: 'muted' }, 'The join code appears here in a few seconds.')]
+        : [h('div', { class: 'qr ghost' }, 'No phones'), h('h2', null, 'Phone play is off here'),
+            h('p', { class: 'muted' }, 'This page cannot reach phones from where it is hosted. Everything still works with the host entering answers. To let guests join by QR code, put this file on a public web address.'),
+            btn('Try connecting again', () => { Net.tries = 0; hostConnect(); }, 'quiet')];
+    return h('div', { class: 'lobby' },
+      h('section', { class: 'joincard' }, join),
+      h('section', { class: 'side' },
+        h('h2', null, 'Players ', h('span', { class: 'muted' }, S.players.length)),
+        h('div', { class: 'chips' }, S.players.length ? S.players.map(p => h('span', { class: 'chip' + (p.phone ? ' phone' : '') }, p.name)) : h('p', { class: 'muted' }, 'Nobody yet. Scan the code, or add names below for anyone playing without a phone.')),
+        h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#addName'); doHost({ a: 'addPlayer', name: i.value }); i.value = ''; } },
+          h('input', { id: 'addName', maxlength: 14, placeholder: 'Add a player by name', autocomplete: 'off', 'aria-label': 'Player name' }), btn('Add', null, '', { type: 'submit' })),
+        h('div', { class: 'games' },
+          gameCard('trivia', 'Everyone answers at once. Faster right answers score more.', { a: 'trivia.start', n: opts.tn, dur: opts.td }),
+          gameCard('feud', 'Two teams guess the top survey answers. Three strikes and the other team can steal.', { a: 'feud.start', n: opts.fr }),
+          gameCard('deal', 'One contestant, 20 cases, and a Banker. Everyone else votes on every offer.', { a: 'deal.start', pid: opts.dc }))));
+  }
+  if (S.screen === 'trivia' && T) {
+    if (T.phase === 'intro') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, T.n + ' questions · ' + T.dur + ' seconds each'), h('h1', { class: 'huge' }, GAME_NAME.trivia), h('p', { class: 'lead' }, 'Tap your answer on your phone. Right answers score 500, plus up to 500 for speed.'));
+    if (T.phase === 'done') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Trivia results'), h('h1', { class: 'big' }, topName(S, T.totals) + ' takes the round'), gainList(S, T.totals, 8));
+    return h('div', { class: 'trivia' },
+      h('div', { class: 'qhead' }, h('span', { class: 'eyebrow' }, 'Question ' + (T.i + 1) + ' of ' + T.n + ' · ' + T.cat),
+        T.phase === 'question' ? timerEl(T) : h('span', { class: 'eyebrow' }, 'Answer')),
+      h('h1', { class: 'question' }, T.q),
+      triviaBoard(S),
+      T.phase === 'question' ? h('p', { class: 'muted foot' }, T.answered.length + ' of ' + S.players.length + ' answered')
+        : (Object.keys(T.gains).length ? gainList(S, T.gains, 5) : h('p', { class: 'muted foot' }, 'Nobody got that one.')));
+  }
+  if (S.screen === 'feud' && G) {
+    if (G.phase === 'setup') return h('div', { class: 'teams' },
+      h('p', { class: 'eyebrow wide' }, GAME_NAME.feud + ' · ' + G.n + ' rounds · tap a name to switch teams'),
+      [0, 1].map(t => h('section', { class: 'teamcol t' + t }, h('h2', null, TEAM[t]),
+        h('div', { class: 'chips' }, S.players.filter(p => p.team === t).map(p => h('button', { class: 'chip', type: 'button', onclick: () => doHost({ a: 'setTeam', id: p.id, team: 1 - t }) }, p.name))))),
+      h('p', { class: 'muted wide note' }, 'Survey answers and points were written for this game. Nobody was actually polled.'));
+    if (G.phase === 'done') {
+      const w = G.score[0] === G.score[1] ? -1 : (G.score[0] > G.score[1] ? 0 : 1);
+      return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Final feud score · ' + G.score[0] + ' to ' + G.score[1]),
+        h('h1', { class: 'big' }, w < 0 ? 'A dead tie' : TEAM[w] + ' wins'), h('p', { class: 'lead' }, w < 0 ? 'Everyone gets 700 points.' : 'Winners get 1,000 points each. Everyone else gets 400.'));
+    }
+    const status = G.phase === 'faceoff' ? (G.buzz ? G.buzz.name + ' buzzed first for ' + TEAM[G.buzz.team] : 'Face-off. Buzz in on your phone, or shout it out.')
+      : G.phase === 'play' ? TEAM[G.turn] + ' is playing'
+      : G.phase === 'steal' ? TEAM[1 - G.turn] + ' can steal with one answer'
+      : TEAM[G.awardedTo] + ' takes ' + G.pot + ' points';
+    return h('div', { class: 'feud' },
+      h('div', { class: 'fscore' },
+        h('div', { class: 'fteam t0' + (G.turn === 0 && G.phase === 'play' || G.turn === 1 && G.phase === 'steal' ? ' on' : '') }, h('span', null, TEAM[0]), h('b', null, G.score[0])),
+        h('div', { class: 'fpot' }, h('span', null, 'Round ' + (G.r + 1) + ' of ' + G.n + (G.mult > 1 ? ' · points ×' + G.mult : '')), h('b', null, G.pot)),
+        h('div', { class: 'fteam t1' + (G.turn === 1 && G.phase === 'play' || G.turn === 0 && G.phase === 'steal' ? ' on' : '') }, h('span', null, TEAM[1]), h('b', null, G.score[1]))),
+      h('h1', { class: 'question' }, G.q),
+      feudBoard(S),
+      h('div', { class: 'ffoot' },
+        h('div', { class: 'strikes', 'aria-label': G.strikes + ' strikes' }, [0, 1, 2].map(i => h('span', { class: 'x' + (i < G.strikes ? ' on' : '') }, '✕'))),
+        h('p', { class: 'status' }, status),
+        G.guess ? h('p', { class: 'guess' }, h('span', null, G.guess.name + ' says'), h('b', null, G.guess.text)) : null),
+      G.last && G.last.type === 'strike' && fresh(G.last, 1300) ? h('div', { class: 'bigx' }, '✕') : null);
+  }
+  if (S.screen === 'deal' && D) {
+    const col = vals => h('div', { class: 'moneycol' }, vals.map(v => h('div', { class: 'money' + (D.out.includes(v) ? ' out' : '') }, money(v))));
+    return h('div', { class: 'deal' },
+      col(DEAL_VALUES.slice(0, 10)),
+      h('div', { class: 'dealmid' },
+        h('p', { class: 'eyebrow' }, GAME_NAME.deal + ' · ' + nameOf(S, D.pid) + (D.own != null ? ' holds case ' + (D.own + 1) : '')),
+        D.phase === 'offer' ? h('div', { class: 'offer' }, h('span', null, 'The Banker offers'), h('b', null, money(D.offer)), voteBars(S))
+          : D.phase === 'done' ? h('div', { class: 'offer' }, h('span', null, dealStatus(S)), h('b', null, money(D.result.amount)), h('span', { class: 'muted' }, 'Case ' + (D.own + 1) + ' held ' + money(D.result.ownVal)), D.gains ? gainList(S, D.gains, 5) : null)
+          : h('h1', { class: 'status' }, dealStatus(S)),
+        dealCases(S, i => doHost({ a: 'deal.pick', i }))),
+      col(DEAL_VALUES.slice(10)));
+  }
+  if (S.screen === 'scores' || S.screen === 'final') {
+    const R = ranked(S), top = Math.max(1, R[0] ? R[0].score : 1);
+    if (S.screen === 'final' && R.length) return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Champion of the night'), h('h1', { class: 'huge' }, R[0].name), h('p', { class: 'lead' }, pts(R[0].score) + ' points'),
+      h('div', { class: 'podium' }, R.slice(1, 5).map((p, i) => h('div', { class: 'gain' }, h('span', null, (i + 2) + '. ' + p.name), h('b', null, pts(p.score))))));
+    return h('div', { class: 'scores' }, h('p', { class: 'eyebrow' }, 'Leaderboard' + (S.lastLabel ? ' · after ' + S.lastLabel : '')),
+      R.length ? R.slice(0, 12).map((p, i) => h('div', { class: 'srow' }, h('span', { class: 'rank' }, i + 1), h('span', { class: 'sname' }, p.name),
+        h('div', { class: 'sbar' }, h('i', { style: { width: p.score / top * 100 + '%' } })), h('b', null, pts(p.score)),
+        h('span', { class: 'sgain' }, S.lastGains && S.lastGains[p.id] ? '+' + pts(S.lastGains[p.id]) : ''))) : h('p', { class: 'muted' }, 'No players yet.'));
+  }
+  return h('div', { class: 'center' }, h('p', { class: 'muted' }, 'Loading…'));
+}
+const topName = (S, g) => { const id = Object.keys(g || {}).sort((a, b) => g[b] - g[a])[0]; return id ? nameOf(S, id) : 'Nobody'; };
+const gameCard = (k, blurb, cmd) => h('article', { class: 'gcard g-' + k }, h('h3', null, GAME_NAME[k]), h('p', null, blurb), btn('Play', () => doHost(cmd), 'primary'));
+
+function renderStage() {
+  if (role !== 'stage' || !F) return;
+  const S = publicView();
+  $('#top-title').textContent = S.screen === 'lobby' ? 'Lobby' : S.screen === 'scores' ? 'Leaderboard' : S.screen === 'final' ? 'Finale' : GAME_NAME[S.screen];
+  mount($('#top-join'), S.screen !== 'lobby' && Net.state === 'online' ? [qrCanvas(joinUrl(), 90), h('span', null, 'Join ', h('b', null, S.room))] : []);
+  mount($('#main'), stageMain(S));
+  mount($('#bar-actions'), actionButtons(S));
+  $('#drawer').hidden = !drawerOpen;
+  if (drawerOpen) mount($('#drawer'), panelView(S, true));
+  updateTimers();
+  const wantConfetti = S.screen === 'final';
+  if (wantConfetti && !confettiOn) confetti(); confettiOn = wantConfetti;
+}
+
+// ---------- Host panel (drawer on the host screen, or the whole remote) ----------
+function twoStep(key, label, fn, cls = 'danger') {
+  return btn(confirming === key ? 'Tap again to confirm' : label, () => {
+    if (confirming === key) { confirming = ''; fn(); }
+    else { confirming = key; setTimeout(() => { if (confirming === key) { confirming = ''; rerender(); } }, 3000); rerender(); }
+  }, cls);
+}
+const rerender = () => role === 'stage' ? renderStage() : renderClient();
+const sel = (id, label, key, choices) => h('label', { class: 'field' }, h('span', null, label),
+  h('select', { id, onchange: e => { opts[key] = e.target.value; rerender(); } }, choices.map(([v, t]) => h('option', { value: v, selected: opts[key] === String(v) }, t))));
+
+function panelView(S, onStage) {
+  const T = F.trivia, G = F.feud, out = [];
+  out.push(h('div', { class: 'p-head' }, h('b', null, 'Host panel'), h('span', { class: 'muted' }, 'Room ' + F.room + ' · ' + F.players.length + ' players'),
+    onStage ? btn('Close', () => { drawerOpen = false; renderStage(); }, 'quiet small') : null));
+  out.push(h('div', { class: 'p-actions' }, actionButtons(S)));
+
+  if (S.screen === 'trivia' && T && T.cur && T.phase !== 'intro' && T.phase !== 'done') {
+    out.push(h('h4', null, 'Correct answer'), h('p', { class: 'secret' }, LETTERS[T.cur.ans] + '. ' + T.cur.o[T.cur.ans]));
+    if (T.phase === 'question') {
+      const waiting = F.players.filter(p => !T.answers[p.id]);
+      out.push(h('h4', null, 'Enter an answer for someone'), waiting.length ? h('div', { class: 'p-list' }, waiting.map(p => h('div', { class: 'p-row' }, h('span', { class: 'grow' }, p.name),
+        LETTERS.map((L, c) => btn(L, () => doHost({ a: 'trivia.mark', pid: p.id, c }), 'small o' + c))))) : h('p', { class: 'muted' }, 'Everyone has answered.'));
+    }
+  }
+  if (S.screen === 'feud' && G && G.rev.length && G.phase !== 'done') {
+    const src = FEUD[G.ids[G.r]];
+    if (G.guess) out.push(h('p', { class: 'p-guess' }, G.guess.name + ' says: ', h('b', null, G.guess.text), G.guess.m < 0 ? ' (no match found)' : ''));
+    out.push(h('h4', null, 'Answers. Tap to reveal'), h('div', { class: 'p-list' }, src.a.map((x, i) => h('button', { type: 'button', class: 'p-ans' + (G.rev[i] ? ' done' : '') + (G.guess && G.guess.m === i ? ' hint' : ''), disabled: G.rev[i], onclick: () => doHost({ a: 'feud.reveal', i }) },
+      h('span', { class: 'grow' }, (i + 1) + '. ' + x[0]), h('b', null, x[1])))));
+    if (onStage) out.push(h('p', { class: 'muted small' }, 'If the TV mirrors this laptop, guests can read this panel. Run the game from the host remote on a phone to keep answers hidden.'));
+  }
+  if (S.screen === 'feud' && G && G.phase === 'setup') out.push(h('h4', null, 'Teams. Tap to switch'), h('div', { class: 'p-list' }, F.players.map(p => h('div', { class: 'p-row' }, h('span', { class: 'grow' }, p.name), btn(TEAM[p.team] || 'No team', () => doHost({ a: 'setTeam', id: p.id, team: p.team === 0 ? 1 : 0 }), 'small t' + p.team)))));
+  if (S.screen === 'deal' && S.deal && ['pick', 'open'].includes(S.deal.phase)) out.push(h('h4', null, dealStatus(S)), dealCases(S, i => doHost({ a: 'deal.pick', i })));
+
+  if (S.screen === 'lobby') {
+    out.push(h('h4', null, 'Game options'),
+      sel('opt-tn', 'Trivia questions', 'tn', [[5, '5'], [10, '10'], [15, '15']]),
+      sel('opt-td', 'Seconds per question', 'td', [[15, '15'], [20, '20'], [30, '30']]),
+      sel('opt-fr', 'Feud rounds', 'fr', [[3, '3'], [4, '4'], [5, '5']]),
+      sel('opt-dc', 'Deal contestant', 'dc', [['random', 'Pick at random']].concat(F.players.map(p => [p.id, p.name]))));
+    out.push(h('h4', null, 'Players'),
+      h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#p-add'); doHost({ a: 'addPlayer', name: i.value }); i.value = ''; } },
+        h('input', { id: 'p-add', maxlength: 14, placeholder: 'Add a player by name', autocomplete: 'off', 'aria-label': 'Player name' }), btn('Add', null, '', { type: 'submit' })),
+      h('div', { class: 'p-list' }, F.players.map(p => h('div', { class: 'p-row' }, h('span', { class: 'grow' }, p.name, h('span', { class: 'muted' }, ' ' + pts(p.score))),
+        btn('−100', () => doHost({ a: 'bump', id: p.id, d: -100 }), 'small quiet'), btn('+100', () => doHost({ a: 'bump', id: p.id, d: 100 }), 'small quiet'),
+        twoStep('rm' + p.id, 'Remove', () => doHost({ a: 'removePlayer', id: p.id }), 'small danger')))));
+    if (onStage && Net.state === 'online') out.push(h('h4', null, 'Host remote'), h('p', { class: 'muted small' }, 'Scan with the host or co-host phone to run the show without showing answers on the TV. Keep this one away from guests.'), qrCanvas(remoteUrl(), 220));
+    out.push(h('h4', null, 'Start over'), h('div', { class: 'p-actions' }, twoStep('rs', 'Reset all scores', () => doHost({ a: 'resetScores' })),
+      onStage ? twoStep('nr', 'Close this room and open a new one', newRoom) : null));
+  }
+  return out;
+}
+function newRoom() {
+  try { if (Net.c) Net.c.end(true); } catch (e) {}
+  Net.c = null; Net.tries = 0; F = freshState(); drawerOpen = false; save(); renderStage(); hostConnect();
+}
+
+// ---------- Phones ----------
+function phoneView(S) {
+  const me = S.players.find(p => p.id === PID);
+  if (!me) return h('form', { class: 'join', onsubmit: e => { e.preventDefault(); const n = $('#name').value.trim(); if (!n) return; local.name = n; store.set('nyegs_name', n); send({ a: 'join', name: n }); renderClient(); } },
+    h('p', { class: 'eyebrow' }, 'Room ' + S.room), h('h1', null, 'What should we call you?'),
+    h('input', { id: 'name', maxlength: 14, placeholder: 'Your name', autocomplete: 'off', value: local.name || store.get('nyegs_name') || '', 'aria-label': 'Your name' }),
+    btn(local.name ? 'Joining…' : 'Join the game', null, 'primary block', { type: 'submit' }));
+  const T = S.trivia, G = S.feud, D = S.deal, body = [];
+  const wait = (big, small) => body.push(h('div', { class: 'wait' }, h('h1', null, big), small ? h('p', { class: 'muted' }, small) : null));
+  if (S.screen === 'lobby') wait('You\u2019re in, ' + me.name + '.', 'Watch the TV. The host picks the next game.');
+  else if (S.screen === 'trivia' && T) {
+    if (T.phase === 'intro') wait('Trivia is up next', 'Answer here when the question appears.');
+    else if (T.phase === 'done') wait('You scored ' + pts((T.totals || {})[PID] || 0), 'in this trivia round.');
+    else {
+      const mine = T.phase === 'reveal' ? (T.picks[PID] != null ? T.picks[PID] : null) : (T.answered.includes(PID) ? (local.pick && local.pick.i === T.i ? local.pick.c : -1) : (local.pick && local.pick.i === T.i ? local.pick.c : null));
+      body.push(h('div', { class: 'p-q' }, h('span', { class: 'eyebrow' }, 'Question ' + (T.i + 1) + ' of ' + T.n), T.phase === 'question' ? timerEl(T) : null), h('h2', { class: 'pq' }, T.q),
+        triviaBoard(S, c => { local.pick = { i: T.i, c }; send({ a: 'trivia.answer', c }); renderClient(); }, mine));
+      if (T.phase === 'reveal') body.push(h('p', { class: 'verdict ' + (T.gains[PID] ? 'good' : 'bad') }, T.gains[PID] ? 'Correct. +' + pts(T.gains[PID]) : (mine == null ? 'Time ran out.' : 'Not this time.')));
+      else if (mine != null) body.push(h('p', { class: 'verdict' }, 'Locked in.'));
+    }
+  } else if (S.screen === 'feud' && G) {
+    const myTeam = me.team != null ? TEAM[me.team] : 'no team yet';
+    const canGuess = G.phase === 'play' ? me.team === G.turn : G.phase === 'steal' ? me.team === 1 - G.turn : G.phase === 'faceoff' ? !!G.buzz && G.buzz.pid === PID : false;
+    body.push(h('p', { class: 'eyebrow team t' + me.team }, 'You are on ' + myTeam));
+    if (G.phase === 'setup') wait('Feud is up next', 'Find your teammates.');
+    else if (G.phase === 'done') wait(G.gains && G.gains[PID] ? '+' + pts(G.gains[PID]) + ' points' : 'Feud is over', G.score[0] + ' to ' + G.score[1]);
+    else {
+      body.push(h('h2', { class: 'pq' }, G.q));
+      if (G.phase === 'faceoff' && !G.buzz) body.push(h('button', { class: 'buzzer', type: 'button', onclick: () => send({ a: 'feud.buzz' }) }, 'BUZZ'));
+      else if (canGuess) body.push(h('form', { class: 'guessform', onsubmit: e => { e.preventDefault(); const i = $('#guess'); if (!i.value.trim()) return; send({ a: 'feud.guess', text: i.value }); i.value = ''; } },
+        h('p', { class: 'muted' }, G.phase === 'steal' ? 'Your team can steal. One answer, agree first.' : G.phase === 'faceoff' ? 'You buzzed first. Give your answer.' : 'Your team is up. Send an answer, or say it out loud.'),
+        h('input', { id: 'guess', maxlength: 40, placeholder: 'Type an answer', autocomplete: 'off', 'aria-label': 'Your answer' }), btn('Send answer', null, 'primary block', { type: 'submit' })));
+      else if (G.phase === 'faceoff') wait(G.buzz.name + ' buzzed first', 'Eyes on the TV.');
+      else if (G.phase === 'roundEnd') wait(TEAM[G.awardedTo] + ' takes ' + G.pot, 'Next round coming up.');
+      else wait('The other team is up', 'Stay quiet and hope for strikes.');
+      if (G.guess && G.phase !== 'roundEnd') body.push(h('p', { class: 'verdict' }, G.guess.name + ' says: ' + G.guess.text));
+    }
+  } else if (S.screen === 'deal' && D) {
+    const star = D.pid === PID;
+    body.push(h('p', { class: 'eyebrow' }, star ? 'You are the contestant' : nameOf(S, D.pid) + ' is playing'), h('h2', { class: 'pq' }, dealStatus(S)));
+    if (star && ['pick', 'open'].includes(D.phase)) body.push(dealCases(S, i => send({ a: 'deal.pick', i })));
+    else if (D.phase === 'offer') {
+      body.push(h('p', { class: 'bigmoney' }, money(D.offer)));
+      if (star) body.push(h('div', { class: 'two' }, btn('DEAL', () => send({ a: 'deal.answer', deal: true }), 'primary good tall'), btn('NO DEAL', () => send({ a: 'deal.answer', deal: false }), 'primary danger tall')));
+      else {
+        const v = D.votes[PID] || (local.vote && local.vote.r === D.round ? local.vote.v : null);
+        body.push(h('p', { class: 'muted' }, 'What should ' + nameOf(S, D.pid) + ' do? Call it right for 100 points.'),
+          h('div', { class: 'two' }, ['d', 'n'].map(x => btn(x === 'd' ? 'DEAL' : 'NO DEAL', () => { local.vote = { r: D.round, v: x }; send({ a: 'deal.vote', v: x }); renderClient(); }, 'tall ' + (x === 'd' ? 'good' : 'danger') + (v === x ? ' primary' : '')))));
+      }
+    } else if (star && D.phase === 'final') body.push(h('div', { class: 'two' }, btn('Keep case ' + (D.own + 1), () => send({ a: 'deal.final', swap: false }), 'primary tall'), btn('Swap for case ' + (D.other + 1), () => send({ a: 'deal.final', swap: true }), 'primary tall')));
+    else if (D.phase === 'done') body.push(h('p', { class: 'verdict good' }, D.gains && D.gains[PID] ? 'You earned +' + pts(D.gains[PID]) : 'Case ' + (D.own + 1) + ' held ' + money(D.result.ownVal)));
+  } else {
+    const R = ranked(S), pos = R.findIndex(p => p.id === PID) + 1;
+    wait(S.screen === 'final' && pos === 1 ? 'You are the champion' : 'You are #' + pos + ' of ' + R.length, pts(me.score) + ' points');
+  }
+  return [h('header', { class: 'p-top' }, h('b', null, me.name), h('span', null, pts(me.score) + ' pts')), h('div', { class: 'p-body' }, body)];
+}
+
+let lastKey = '';
+function renderClient() {
+  if (role !== 'phone' && role !== 'remote') return;
+  const root = $('#client'), S = C.S;
+  const key = JSON.stringify([C.status, confirming, local, opts, S && Object.assign({}, S, { t: 0 })]);
+  if (key === lastKey) return; lastKey = key;
+  if (!S) {
+    const msg = C.status === 'norelay' ? ['Can\u2019t load the game', 'Check your connection, then reload this page.']
+      : C.status === 'notfound' ? ['Looking for room ' + C.room + '…', 'Make sure the host screen is open. This page keeps trying.']
+      : ['Connecting…', 'Room ' + C.room];
+    return mount(root, h('div', { class: 'wait' }, h('h1', null, msg[0]), h('p', { class: 'muted' }, msg[1])));
+  }
+  if (role === 'remote') mount(root, h('div', { class: 'panel remote' }, panelView(publicView(), false)));
+  else mount(root, phoneView(S));
+  updateTimers();
+}
+
+// ---------- Confetti ----------
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#confetti'); if (!cv) return;
+  const g = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight, cols = ['#ffd166', '#ff3d81', '#3ee0ff', '#fff6e0', '#b58cff'];
+  const P = Array.from({ length: 160 }, () => ({ x: Math.random() * W, y: -Math.random() * H, v: 2 + Math.random() * 4, w: 6 + Math.random() * 8, a: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  (function frame(t) {
+    g.clearRect(0, 0, W, H);
+    if (t - t0 > 9000 || !confettiOn) return;
+    for (const p of P) { p.y += p.v; p.a += 0.08; if (p.y > H) p.y = -10; g.fillStyle = p.c; g.fillRect(p.x + Math.sin(p.a) * 12, p.y, p.w, p.w * 0.5); }
+    requestAnimationFrame(frame);
+  })(t0);
+}
+
+// ---------- Boot ----------
+function showOnly(id) { for (const x of ['landing', 'stage', 'client']) $('#' + x).hidden = x !== id; }
+function startStage(state) {
+  role = 'stage'; F = state || freshState();
+  if (!['lobby', 'trivia', 'feud', 'deal', 'scores', 'final'].includes(F.screen)) F.screen = 'lobby';   // e.g. a saved room from a removed game
+  delete F.buzzer; showOnly('stage'); save(); renderStage(); hostConnect();
+  setInterval(publish, 8000);
+  setInterval(() => {
+    updateTimers(); $('#clock').textContent = clockText();
+    const T = F.trivia;
+    if (F.screen === 'trivia' && T && T.phase === 'question' && Date.now() >= T.endsAt) hostAct({ a: 'trivia.reveal' });
+    const G = F.feud; // clear the strike overlay once it has had its moment
+    if (F.screen === 'feud' && G && G.last && G.last.type === 'strike' && !fresh(G.last, 1300) && $('.bigx')) renderStage();
+  }, 250);
+}
+function startClient(r, room, hint, key) {
+  role = r; C.room = room.toUpperCase(); C.hint = +hint || 0; C.key = key || '';
+  showOnly('client'); document.body.classList.add(r === 'remote' ? 'is-remote' : 'is-phone');
+  if (r === 'phone') {
+    PID = store.get('nyegs_pid_' + C.room) || ('p' + rid(9)); store.set('nyegs_pid_' + C.room, PID);
+  }
+  clientConnect();
+  setInterval(() => {
+    updateTimers();
+    if (C.c && C.last && Date.now() - C.last > 30000) { try { C.c.end(true); } catch (e) {} C.c = null; C.last = 0; clientConnect(); }
+  }, 250);
+}
+function start(hot) {
+  let m;
+  if ((m = /^#j-([A-Za-z]{4})-(\d)$/.exec(location.hash))) return startClient('phone', m[1], m[2]);
+  if ((m = /^#h-([A-Za-z]{4})-(\d)-([a-z0-9]{8})$/.exec(location.hash))) return startClient('remote', m[1], m[2], m[3]);
+  const saved = (hot && hot.room && hot.players) ? hot : store.get('nyegs_host');
+  if (saved && saved.v === 1 && saved.room) return startStage(saved);
+  showOnly('landing');
+  $('#host-btn').addEventListener('click', () => { Snd.unlock(); startStage(null); });
+  $('#code-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const code = $('#code').value.trim().toUpperCase();
+    if (!/^[A-Z]{4}$/.test(code)) { $('#code-err').textContent = 'Room codes are four letters. Check the TV.'; return; }
+    location.hash = 'j-' + code + '-0'; startClient('phone', code, 0);
+  });
+}
+document.addEventListener('click', () => Snd.unlock(), { once: true });
+$('#btn-panel').addEventListener('click', () => { drawerOpen = !drawerOpen; renderStage(); });
+$('#btn-mute').addEventListener('click', e => { Snd.muted = !Snd.muted; e.currentTarget.textContent = Snd.muted ? 'Sound off' : 'Sound on'; });
+$('#btn-full').addEventListener('click', () => { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } catch (e) {} });
+try { window.claude && claude.hot && claude.hot.snapshot && claude.hot.snapshot(() => (role === 'stage' && F) ? F : {}); } catch (e) {}
+if (window.claude && claude.hot && claude.hot.ready) claude.hot.ready(start); else start({});
+</script>
+</body>
+</html>
