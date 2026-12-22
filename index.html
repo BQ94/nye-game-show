@@ -560,14 +560,14 @@ const clone = x => JSON.parse(JSON.stringify(x));
 function loadContent() {
   const st = store.get('nyegs_content') || {};
   CONTENT = { trivia: st.trivia || clone(TRIVIA), feud: st.feud || FEUD.map(f => ({ q: f.q, a: clone(f.a) })), jeop: st.jeop || clone(JEOPARDY),
-    rates: st.rates || clone(DEFAULT_RATES), gone: st.gone || [], edited: st.edited || {} };
+    rates: st.rates || clone(DEFAULT_RATES), gone: st.gone || [], edited: st.edited || {}, src: st.src || {} };
   // Prizes merge: what was changed on this laptop wins, and prizes added to the game file later still show up.
   const mine = st.prizes || [];
   CONTENT.prizes = mine.concat(clone(DEFAULT_PRIZES).filter(d => !mine.some(m => m.id === d.id) && !CONTENT.gone.includes(d.id)));
 }
 function saveContent(kind) {
   CONTENT.edited[kind] = true;
-  const out = { gone: CONTENT.gone, edited: CONTENT.edited };
+  const out = { gone: CONTENT.gone, edited: CONTENT.edited, src: CONTENT.src };
   for (const k of ['trivia', 'feud', 'jeop', 'prizes', 'rates']) if (CONTENT.edited[k]) out[k] = CONTENT[k];
   store.set('nyegs_content', out);
 }
@@ -596,7 +596,7 @@ let F = null;          // full state, host only
 const seen = new Set(); // command ids already handled
 
 function freshState() {
-  return { v: 2, room: rid(4, 'BCDFGHJKLMNPQRSTVWXZ'), key: rid(8), adminKey: rid(8), b: 0, screen: 'lobby', players: [],
+  return { v: 2, room: rid(4, 'BCDFGHJKLMNPQRSTVWXZ'), key: rid(8), b: 0, screen: 'lobby', players: [],
     used: { trivia: [], feud: [] }, trivia: null, feud: null, deal: null, jeop: null, lastGains: null, lastLabel: '', shopOpen: false, claims: [] };
 }
 function migrate(old) {   // a room saved by an earlier version: keep the room, players and scores
@@ -870,8 +870,10 @@ function hostAct(m) {
       if (!['trivia', 'feud', 'jeop'].includes(m.kind) || !(i >= 0 && i < list.length)) return;
       list.splice(i, 1); saveContent(m.kind); contentChanged(); break;
     }
+    case 'content.fetch': sourceAll(m.which === 'feud' ? 'feud' : m.which === 'otdb' ? 'otdb' : 'all'); return;
     case 'content.reset':
       if (!['trivia', 'feud', 'jeop'].includes(m.kind)) return;
+      delete CONTENT.src[m.kind]; F.src = CONTENT.src;
       CONTENT[m.kind] = m.kind === 'trivia' ? clone(TRIVIA) : m.kind === 'feud' ? FEUD.map(f => ({ q: f.q, a: clone(f.a) })) : clone(JEOPARDY);
       saveContent(m.kind); contentChanged(); break;
     case 'content.import': {
@@ -976,7 +978,7 @@ function playerAct(pid, m) {
 
 // ----- What phones are allowed to see -----
 function publicView() {
-  const S = { t: Date.now(), room: F.room, screen: F.screen, lastLabel: F.lastLabel, lastGains: F.lastGains, shopOpen: !!F.shopOpen,
+  const S = { t: Date.now(), room: F.room, screen: F.screen, lastLabel: F.lastLabel, lastGains: F.lastGains, shopOpen: !!F.shopOpen, src: F.src || {},
     players: F.players.map(p => ({ id: p.id, name: p.name, score: p.score, spent: p.spent || 0, team: p.team, phone: p.phone })),
     prizes: (CONTENT && CONTENT.prizes) || F.prizeCopy || [],
     claims: (F.claims || []).slice(-80).map(c => ({ id: c.id, pid: c.pid, name: c.name, prizeId: c.prizeId, prizeName: c.prizeName, cost: c.cost, status: c.status })) };
@@ -1036,6 +1038,92 @@ function tryConnect(i) {
 }
 const brokerOrder = first => [first, ...BROKERS.keys()].filter((v, i, a) => v >= 0 && v < BROKERS.length && a.indexOf(v) === i);
 
+// ---------- Where questions come from ----------
+// Trivia and the clue board: Open Trivia Database (CC BY-SA 4.0). Surveys: ProtoQA, a research dataset of real Family Feud surveys (CC BY 4.0).
+const OTDB_CATS = [[9, 'General knowledge'], [11, 'Film'], [12, 'Music'], [14, 'Television'], [17, 'Science & nature'], [21, 'Sports'], [22, 'Geography'], [23, 'History']];
+const Src = { busy: false };
+const dec = x => { try { return decodeURIComponent(x); } catch (e) { return String(x); } };
+async function fetchJson(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+async function loadOtdb() {
+  const trivia = [], cats = [], gap = QS.get('fast') ? 30 : 5300, rank = { easy: 0, medium: 1, hard: 2 };
+  // a clue is answered out loud, so skip questions that only make sense with the four choices in view
+  const openOk = x => !/which (one )?of|following|these|\bnot\b/i.test(x.q) && x.o[0].length <= 40;
+  for (let k = 0; k < OTDB_CATS.length; k++) {
+    const [id, name] = OTDB_CATS[k];
+    if (k) await sleep(gap);   // the database allows one request every five seconds
+    let d = await fetchJson('https://opentdb.com/api.php?amount=20&type=multiple&encode=url3986&category=' + id);
+    if (d.response_code === 5) { await sleep(gap + 1000); d = await fetchJson('https://opentdb.com/api.php?amount=20&type=multiple&encode=url3986&category=' + id); }
+    if (d.response_code !== 0 || !Array.isArray(d.results)) continue;
+    const qs = d.results.map(x => ({ c: name, q: dec(x.question), o: [dec(x.correct_answer)].concat((x.incorrect_answers || []).map(dec)), d: x.difficulty })).filter(x => x.o.length === 4);
+    const clues = qs.filter(openOk).sort((a, b) => rank[a.d] - rank[b.d]).slice(0, 5);
+    if (clues.length === 5) cats.push({ name, clues: clues.map(x => ({ q: x.q, a: x.o[0] })) });
+    trivia.push(...qs.filter(x => !clues.includes(x)).slice(0, 10));
+  }
+  return { trivia, jeop: shuffle(cats).slice(0, 6) };
+}
+async function loadFeud() {
+  const off = Math.floor(Math.random() * 8600), cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const d = await fetchJson('https://datasets-server.huggingface.co/rows?dataset=community-datasets%2Fproto_qa&config=proto_qa&split=train&offset=' + off + '&length=100');
+  const rude = /\b(sex|sexy|naked|nude|strip|bra|panties|hooker|porn|condom|viagra|breast|boob|butt|drunk driving)\b/i, out = [];
+  for (const r of d.rows || []) {
+    const row = r.row || {}, cl = row['answer-clusters'] || {}, q = String(row.question || '').trim();
+    const a = (cl.answers || []).map((x, i) => [cap(String((x && x[0]) || '').trim()), (cl.count || [])[i] || 0, (x || []).join('|').toLowerCase()]).filter(x => x[0] && x[1] > 1);
+    if (q.length < 12 || q.length > 150 || a.length < 4 || a.every(x => /^[\d\s.,$%]+$/.test(x[0])) || rude.test(q + ' ' + a.map(x => x[0]).join(' '))) continue;
+    out.push({ q: /[.?!]$/.test(q) ? q : q + '.', a });
+  }
+  return shuffle(out).slice(0, 40);
+}
+async function sourceAll(which) {
+  if (Src.busy || role !== 'stage') return;
+  Src.busy = true; const failed = [];
+  F.srcNote = 'Fetching real questions. This takes about a minute.'; commit();
+  if (which !== 'feud') try {
+    const r = await loadOtdb(), t = r.trivia.map(x => cleanItem('trivia', x)).filter(Boolean), j = r.jeop.map(x => cleanItem('jeop', x)).filter(Boolean);
+    if (t.length < 20) throw new Error('too few');
+    CONTENT.trivia = t; CONTENT.src.trivia = 'Open Trivia Database'; saveContent('trivia');
+    if (j.length >= 4) { CONTENT.jeop = j; CONTENT.src.jeop = 'Open Trivia Database'; saveContent('jeop'); } else failed.push('a full clue board');
+  } catch (e) { failed.push('trivia'); }
+  if (which !== 'otdb') try {
+    const f = (await loadFeud()).map(x => cleanItem('feud', x)).filter(Boolean);
+    if (f.length < 8) throw new Error('too few');
+    CONTENT.feud = f; CONTENT.src.feud = 'ProtoQA dataset of real Family Feud surveys'; saveContent('feud');
+  } catch (e) { failed.push('surveys'); }
+  Src.busy = false; F.src = CONTENT.src;
+  F.srcNote = failed.length ? 'Could not fetch ' + failed.join(' or ') + ' just now. Using what was already here.' : '';
+  contentChanged(); commit();
+}
+
+// ---------- Admin password ----------
+// The password never leaves the device it is typed on. Both sides derive a key from it and the room code; admin commands are signed with that key.
+const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(b => b.toString(16).padStart(2, '0')).join('');
+const ADMIN = { hash: null, K: null, topic: null, unlocked: false, err: '' };
+const pwHash = pw => sha('nyegs-admin:' + pw);
+async function adminDerive(hash, room) { const K = await sha(hash + ':' + room); return { K, topic: (await sha(K + ':topic')).slice(0, 20) }; }
+async function adminInitStage() {
+  ADMIN.hash = store.get('nyegs_admin'); ADMIN.K = ADMIN.topic = null;
+  if (ADMIN.hash && window.crypto && crypto.subtle) { Object.assign(ADMIN, await adminDerive(ADMIN.hash, F.room)); publish(); }
+  renderStage();
+}
+async function adminSetPassword(a, b) {
+  if (a.length < 4) ADMIN.err = 'Use at least 4 characters.';
+  else if (a !== b) ADMIN.err = 'The two entries do not match.';
+  else { store.set('nyegs_admin', await pwHash(a)); ADMIN.err = ''; ADMIN.unlocked = true; ADMIN.changing = false; await adminInitStage(); }
+  renderStage();
+}
+async function adminUnlock(pw) { ADMIN.unlocked = (await pwHash(pw)) === ADMIN.hash; ADMIN.err = ADMIN.unlocked ? '' : 'That is not the admin password.'; renderStage(); }
+async function verifyAdmin(m) {
+  if (!ADMIN.K || typeof m.body !== 'string' || Math.abs(Date.now() - m.ts) > 180000) return;
+  if ((await sha(ADMIN.K + '|' + m.mid + '|' + m.ts + '|' + m.body)) !== m.sig) return;
+  let cmd; try { cmd = JSON.parse(m.body); } catch (e) { return; }
+  if (cmd && typeof cmd === 'object') adminAct(cmd);
+}
+async function adminLogin(pw) {
+  C.status = 'looking'; renderClient();
+  const hash = await pwHash(pw); Object.assign(C, await adminDerive(hash, C.room));
+  try { sessionStorage.setItem('nyegs_adm_' + C.room, hash); } catch (e) {}
+  clientConnect();
+}
+
 // ---------- Roles ----------
 let role = 'landing', PID = null;
 const C = { room: '', hint: 0, key: '', c: null, last: 0, skew: 0, S: null, busy: false, status: 'looking' };
@@ -1048,11 +1136,10 @@ function publish() {
   if (role !== 'stage' || Net.state !== 'online' || !Net.c) return;
   const o = { qos: 1, retain: true };
   try {
-    const full = Object.assign({}, F, { prizeCopy: CONTENT.prizes, ratesCopy: CONTENT.rates });
-    const forHosts = Object.assign({}, full); delete forHosts.adminKey;   // co-hosts never get the admin key
+    const full = JSON.stringify(Object.assign({}, F, { prizeCopy: CONTENT.prizes, ratesCopy: CONTENT.rates }));
     Net.c.publish(topic(F.room, 's'), JSON.stringify(publicView()), o);
-    Net.c.publish(topic(F.room, 'h/' + F.key), JSON.stringify(forHosts), o);
-    Net.c.publish(topic(F.room, 'a/' + F.adminKey), JSON.stringify(full), o);
+    Net.c.publish(topic(F.room, 'h/' + F.key), full, o);
+    if (ADMIN.topic) Net.c.publish(topic(F.room, 'a/' + ADMIN.topic), full, o);
   } catch (e) {}
 }
 function publishContent() {
@@ -1086,7 +1173,7 @@ function onCmd(payload) {
   let m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
   if (!m || typeof m !== 'object' || typeof m.mid !== 'string' || seen.has(m.mid)) return;
   seen.add(m.mid);   // mid identifies the message; id inside a command means a player, prize or request
-  if (m.ak !== undefined) { if (m.ak === F.adminKey) adminAct(m); }
+  if (typeof m.sig === 'string') verifyAdmin(m);   // signed with the admin password's key
   else if (m.k !== undefined) { if (m.k === F.key) hostAct(m); }
   else if (typeof m.p === 'string' && /^[a-z0-9]{6,16}$/.test(m.p)) playerAct(m.p, m);
 }
@@ -1094,7 +1181,7 @@ function onCmd(payload) {
 async function clientConnect() {
   if (C.busy) return; C.busy = true; C.status = 'looking'; renderClient();
   if (!window.mqtt) { C.status = 'norelay'; C.busy = false; renderClient(); return; }
-  const tp = role === 'remote' ? topic(C.room, 'h/' + C.key) : role === 'admin' ? topic(C.room, 'a/' + C.key) : topic(C.room, 's');
+  const tp = role === 'remote' ? topic(C.room, 'h/' + C.key) : role === 'admin' ? topic(C.room, 'a/' + C.topic) : topic(C.room, 's');
   for (;;) {
     for (const i of brokerOrder(C.hint)) {
       const c = await tryConnect(i);
@@ -1107,6 +1194,7 @@ async function clientConnect() {
       if (got) { C.c = c; C.hint = i; C.busy = false; return; }
       try { c.end(true); } catch (e) {}
     }
+    if (role === 'admin') { C.busy = false; C.K = null; C.status = 'notfound'; renderClient(); return; }   // wrong password, or the host screen is closed: ask again
     C.status = 'notfound'; renderClient();
     await sleep(2500);
   }
@@ -1120,14 +1208,16 @@ function onClientMsg(t, payload) {
   else { C.S = s; C.skew = Date.now() - s.t; }
   renderClient();
 }
-function send(cmd) {
+async function send(cmd) {
   if (!C.c) return;
-  const m = Object.assign({ mid: rid(10) }, cmd, role === 'remote' ? { k: C.key } : role === 'admin' ? { ak: C.key } : { p: PID });
+  let m;
+  if (role === 'admin') { m = { mid: rid(10), ts: Date.now(), body: JSON.stringify(cmd) }; m.sig = await sha(C.K + '|' + m.mid + '|' + m.ts + '|' + m.body); }
+  else m = Object.assign({ mid: rid(10) }, cmd, role === 'remote' ? { k: C.key } : { p: PID });
   try { C.c.publish(topic(C.room, 'c'), JSON.stringify(m), { qos: 1 }); } catch (e) {}
 }
 // Host actions run directly on the host screen, or go over the relay from the remote.
 const doHost = cmd => role === 'stage' ? hostAct(cmd) : send(cmd);
-const doAdmin = cmd => role === 'stage' ? adminAct(cmd) : send(cmd);
+const doAdmin = cmd => role === 'stage' ? (ADMIN.unlocked && adminAct(cmd)) : send(cmd);
 
 // ---------- Shared pieces ----------
 function qrCanvas(text, px) {
@@ -1144,7 +1234,7 @@ function qrCanvas(text, px) {
 const pageUrl = () => location.origin + location.pathname + location.search;
 const joinUrl = () => pageUrl() + '#j-' + F.room + '-' + F.b;
 const remoteUrl = () => pageUrl() + '#h-' + F.room + '-' + F.b + '-' + F.key;
-const adminUrl = () => pageUrl() + '#a-' + F.room + '-' + F.b + '-' + F.adminKey;
+const adminUrl = () => pageUrl() + '#a-' + F.room + '-' + F.b;
 const shortUrl = () => (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
 const btn = (label, onclick, cls = '', extra = {}) => h('button', Object.assign({ class: 'btn ' + cls, type: 'button', onclick }, extra), label);
 const fresh = (last, ms = 1600) => last && Date.now() - last.at < ms;
@@ -1302,7 +1392,8 @@ function stageMain(S) {
           gameCard('trivia', 'Everyone answers at once. Faster right answers score more.', { a: 'trivia.start', n: opts.tn, dur: opts.td }),
           gameCard('feud', 'Two teams guess the top survey answers. Three strikes and the other team can steal.', { a: 'feud.start', n: opts.fr }),
           gameCard('deal', 'One contestant, 20 cases, and a Banker. Everyone else votes on every offer.', { a: 'deal.start', pid: opts.dc }),
-          gameCard('jeop', 'Pick a category and a value, then race to buzz. Wrong answers lose the points.', { a: 'jeop.start' }))));
+          gameCard('jeop', 'Pick a category and a value, then race to buzz. Wrong answers lose the points.', { a: 'jeop.start' })),
+        h('p', { class: 'muted small' }, (S.src.trivia ? 'Trivia and clues: Open Trivia Database (CC BY-SA 4.0). ' : 'Trivia: backup set written for this game. ') + (S.src.feud ? 'Surveys: ProtoQA dataset (CC BY 4.0).' : 'Surveys: backup set.'))));
   }
   if (S.screen === 'trivia' && T) {
     if (T.phase === 'intro') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, T.n + ' questions · ' + T.dur + ' seconds each'), h('h1', { class: 'huge' }, GAME_NAME.trivia), h('p', { class: 'lead' }, 'Tap your answer on your phone. Right answers score 500, plus up to 500 for speed.'));
@@ -1320,7 +1411,7 @@ function stageMain(S) {
       h('p', { class: 'eyebrow wide' }, GAME_NAME.feud + ' · ' + G.n + ' rounds · tap a name to switch teams'),
       [0, 1].map(t => h('section', { class: 'teamcol t' + t }, h('h2', null, TEAM[t]),
         h('div', { class: 'chips' }, S.players.filter(p => p.team === t).map(p => h('button', { class: 'chip', type: 'button', onclick: () => doHost({ a: 'setTeam', id: p.id, team: 1 - t }) }, p.name))))),
-      h('p', { class: 'muted wide note' }, 'Survey answers and points were written for this game. Nobody was actually polled.'));
+      h('p', { class: 'muted wide note' }, S.src.feud ? 'Surveys come from the ' + S.src.feud + ' (CC BY 4.0).' : 'These are backup surveys written for this game. Nobody was actually polled.'));
     if (G.phase === 'done') {
       const w = G.score[0] === G.score[1] ? -1 : (G.score[0] > G.score[1] ? 0 : 1);
       return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Final feud score · ' + G.score[0] + ' to ' + G.score[1]),
@@ -1395,7 +1486,7 @@ function renderStage() {
   mount($('#main'), stageMain(S));
   mount($('#bar-actions'), actionButtons(S));
   $('#drawer').hidden = !drawerOpen;
-  if (drawerOpen) mount($('#drawer'), drawerMode === 'admin' ? adminView(true) : panelView(S, true));
+  if (drawerOpen) mount($('#drawer'), drawerMode === 'admin' ? adminGate() : panelView(S, true));
   updateTimers();
   const wantConfetti = S.screen === 'final';
   if (wantConfetti && !confettiOn) confetti(); confettiOn = wantConfetti;
@@ -1455,6 +1546,10 @@ function panelView(S, onStage) {
       btn('Trivia' + cnt('trivia'), () => { edit = { kind: 'trivia', i: null }; rerender(); }),
       btn('Feud surveys' + cnt('feud'), () => { edit = { kind: 'feud', i: null }; rerender(); }),
       btn('Clue board' + cnt('jeop'), () => { edit = { kind: 'jeop', i: null }; rerender(); })));
+    const src = F.src || {};
+    out.push(h('p', { class: 'muted small' }, 'Trivia and clue board: ' + (src.trivia || 'backup set written for this game') + '. Surveys: ' + (src.feud || 'backup set written for this game') + '.'),
+      h('div', { class: 'p-actions' }, twoStep('fx1', 'Fetch fresh trivia and clues', () => doHost({ a: 'content.fetch', which: 'otdb' }), ''), twoStep('fx2', 'Fetch fresh real surveys', () => doHost({ a: 'content.fetch', which: 'feud' }), '')),
+      h('p', { class: 'muted small' }, F.srcNote || 'Fetching replaces the current list, including your edits to it.'));
     out.push(h('h4', null, 'Players'),
       h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#p-add'); doHost({ a: 'addPlayer', name: i.value }); i.value = ''; } },
         h('input', { id: 'p-add', maxlength: 14, placeholder: 'Add a player by name', autocomplete: 'off', 'aria-label': 'Player name' }), btn('Add', null, '', { type: 'submit' })),
@@ -1462,7 +1557,7 @@ function panelView(S, onStage) {
         btn('−100', () => doHost({ a: 'bump', id: p.id, d: -100 }), 'small quiet'), btn('+100', () => doHost({ a: 'bump', id: p.id, d: 100 }), 'small quiet'),
         twoStep('rm' + p.id, 'Remove', () => doHost({ a: 'removePlayer', id: p.id }), 'small danger')))));
     if (onStage && Net.state === 'online') out.push(h('h4', null, 'Host remote'), h('p', { class: 'muted small' }, 'Scan with the host or co-host phone to run the show without showing answers on the TV. Keep this one away from guests.'), qrCanvas(remoteUrl(), 220),
-      h('h4', null, 'Prize admin'), h('p', { class: 'muted small' }, 'For the one person who hands out prizes. Co-hosts with the host remote cannot approve or change prizes.'), qrCanvas(adminUrl(), 220));
+      h('h4', null, 'Prize admin'), h('p', { class: 'muted small' }, ADMIN.hash ? 'Scan, then enter the admin password. Co-hosts with the host remote cannot approve or change prizes.' : 'Set an admin password first: tap Prize admin at the top of this panel.'), ADMIN.hash ? qrCanvas(adminUrl(), 220) : null);
     out.push(h('h4', null, 'Start over'), h('div', { class: 'p-actions' }, twoStep('rs', 'Reset all scores', () => doHost({ a: 'resetScores' })),
       onStage ? twoStep('nr', 'Close this room and open a new one', newRoom) : null));
   }
@@ -1508,6 +1603,17 @@ function editorView() {
 }
 
 // ---------- Prize admin (the host laptop, or the one admin phone) ----------
+function pwField(id, label) { return h('label', { class: 'vfield' }, h('span', null, label), h('input', { id, type: 'password', maxlength: 60, autocomplete: 'off' })); }
+function adminGate() {   // host laptop: set a password once, then unlock with it
+  const head = h('div', { class: 'p-head' }, h('b', null, 'Prize admin'), h('span', { class: 'p-actions' }, btn('Host panel', () => { drawerMode = 'host'; renderStage(); }, 'small'), btn('Close', () => { drawerOpen = false; renderStage(); }, 'quiet small')));
+  const err = ADMIN.err ? h('p', { class: 'verdict bad' }, ADMIN.err) : null;
+  if (!(window.crypto && crypto.subtle)) return [head, h('p', { class: 'muted' }, 'The admin password needs a secure (https) page. Open the game from its web address.')];
+  if (!ADMIN.hash || ADMIN.changing) return [head, h('h4', null, ADMIN.hash ? 'Change the admin password' : 'Set an admin password'),
+    h('p', { class: 'muted small' }, 'Whoever has this password can open the prize shop, approve requests and change prizes. It is kept on this laptop only and there is no reset, so pick one you will remember.'),
+    h('form', { class: 'panel', onsubmit: e => { e.preventDefault(); adminSetPassword($('#apw1').value, $('#apw2').value); } }, pwField('apw1', 'Password'), pwField('apw2', 'Same password again'), err, btn('Save password', null, 'primary', { type: 'submit' }))];
+  if (!ADMIN.unlocked) return [head, h('form', { class: 'panel', onsubmit: e => { e.preventDefault(); adminUnlock($('#apw').value); } }, pwField('apw', 'Admin password'), err, btn('Unlock', null, 'primary', { type: 'submit' }))];
+  return adminView(true).concat([h('h4', null, 'Password'), h('div', { class: 'p-actions' }, btn('Lock the admin panel', () => { ADMIN.unlocked = false; renderStage(); }), btn('Change password', () => { ADMIN.changing = true; renderStage(); }, 'quiet'))]);
+}
 function adminView(onStage) {
   const out = [], P = (CONTENT && CONTENT.prizes) || [], rates = (CONTENT && CONTENT.rates) || DEFAULT_RATES;
   const bal = id => { const p = F.players.find(x => x.id === id); return p ? p.score - (p.spent || 0) : 0; };
@@ -1562,7 +1668,7 @@ function adminView(onStage) {
 
 function newRoom() {
   try { if (Net.c) Net.c.end(true); } catch (e) {}
-  Net.c = null; Net.tries = 0; F = freshState(); drawerOpen = false; save(); renderStage(); hostConnect();
+  Net.c = null; Net.tries = 0; F = freshState(); F.src = CONTENT.src; drawerOpen = false; ADMIN.unlocked = false; save(); renderStage(); hostConnect(); adminInitStage();
 }
 
 // ---------- Phones ----------
@@ -1659,6 +1765,9 @@ function renderClient() {
   const root = $('#client'), S = C.S;
   const key = JSON.stringify([C.status, confirming, local, opts, edit, editErr, pedit, contentRev, S && Object.assign({}, S, { t: 0 })]);
   if (key === lastKey) return; lastKey = key;
+  if (role === 'admin' && !C.K) return mount(root, h('form', { class: 'join', onsubmit: e => { e.preventDefault(); const v = $('#apw').value; if (v) adminLogin(v); } },
+    h('p', { class: 'eyebrow' }, 'Room ' + C.room), h('h1', null, 'Prize admin'), pwField('apw', 'Admin password'),
+    C.status === 'notfound' ? h('p', { class: 'verdict bad' }, 'That did not work. Check the password, and that the host screen is open.') : null, btn('Sign in', null, 'primary block', { type: 'submit' })));
   if (!S) {
     const msg = C.status === 'norelay' ? ['Can\u2019t load the game', 'Check your connection, then reload this page.']
       : C.status === 'notfound' ? ['Looking for room ' + C.room + '…', 'Make sure the host screen is open. This page keeps trying.']
@@ -1689,9 +1798,10 @@ function confetti() {
 // ---------- Boot ----------
 function showOnly(id) { for (const x of ['landing', 'stage', 'client']) $('#' + x).hidden = x !== id; }
 function startStage(state) {
-  role = 'stage'; loadContent(); F = state || freshState();
+  role = 'stage'; loadContent(); F = state || freshState(); delete F.adminKey; F.src = CONTENT.src; F.srcNote = '';
   if (!['lobby', 'trivia', 'feud', 'deal', 'jeop', 'prizes', 'scores', 'final'].includes(F.screen)) F.screen = 'lobby';
-  showOnly('stage'); save(); renderStage(); hostConnect();
+  showOnly('stage'); save(); renderStage(); hostConnect(); adminInitStage();
+  if (!CONTENT.src.trivia && !CONTENT.src.feud && !CONTENT.edited.trivia && !CONTENT.edited.feud) sourceAll('all');   // first run: fetch real questions
   setInterval(publish, 8000);
   setInterval(() => {
     updateTimers(); $('#clock').textContent = clockText();
@@ -1707,7 +1817,10 @@ function startClient(r, room, hint, key) {
   if (r === 'phone') {
     PID = store.get('nyegs_pid_' + C.room) || ('p' + rid(9)); store.set('nyegs_pid_' + C.room, PID);
   }
-  clientConnect();
+  if (r === 'admin') {
+    let h0 = null; try { h0 = sessionStorage.getItem('nyegs_adm_' + C.room); } catch (e) {}
+    if (h0 && window.crypto && crypto.subtle) adminDerive(h0, C.room).then(d => { Object.assign(C, d); clientConnect(); }); else { C.status = 'login'; renderClient(); }
+  } else clientConnect();
   setInterval(() => {
     updateTimers();
     if (C.c && C.last && Date.now() - C.last > 30000) { try { C.c.end(true); } catch (e) {} C.c = null; C.last = 0; clientConnect(); }
@@ -1717,7 +1830,7 @@ function start(hot) {
   let m;
   if ((m = /^#j-([A-Za-z]{4})-(\d)$/.exec(location.hash))) return startClient('phone', m[1], m[2]);
   if ((m = /^#h-([A-Za-z]{4})-(\d)-([a-z0-9]{8})$/.exec(location.hash))) return startClient('remote', m[1], m[2], m[3]);
-  if ((m = /^#a-([A-Za-z]{4})-(\d)-([a-z0-9]{8})$/.exec(location.hash))) return startClient('admin', m[1], m[2], m[3]);
+  if ((m = /^#a-([A-Za-z]{4})-(\d)$/.exec(location.hash))) return startClient('admin', m[1], m[2]);
   const saved = (hot && hot.room && hot.players) ? hot : store.get('nyegs_host');
   if (saved && saved.room) return startStage(saved.v === 2 ? saved : migrate(saved));
   showOnly('landing');
