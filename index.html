@@ -227,6 +227,67 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
   .huge{font-size:3.4em}.question{font-size:2em}.opts{grid-template-columns:1fr}.fboard{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}
   .srow{grid-template-columns:1.6em 6em 1fr 4em 3.5em}
 }
+
+/* ===== Host panel: header with tabs, page, dock. Used by the drawer and the host remote ===== */
+#drawer{padding:0;display:block;font-size:16px;width:min(35rem,100%);gap:0}.is-remote #client{padding:0}
+.panel.remote{display:grid;gap:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:100%;width:100%;max-width:none;margin:0;align-content:stretch}
+.ph{position:sticky;top:0;z-index:4;background:#0a0f33;border-bottom:1px solid #2b3273;padding:.7em max(1em,calc((100% - 70rem)/2));display:grid;grid-template-columns:minmax(0,1fr);gap:.6em}
+.ph .p-head{flex-wrap:nowrap;min-height:2em}.ph .p-head b{white-space:nowrap}.ph .p-head .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.ph .p-head .btn{flex:none}
+.pbody{container-type:inline-size;padding:1em max(1em,calc((100% - 70rem)/2)) 1.5em;display:grid;gap:1.4em;align-content:start;grid-template-columns:minmax(0,1fr)}
+.dock{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;gap:.6em;padding:.7em max(1em,calc((100% - 70rem)/2)) calc(.7em + env(safe-area-inset-bottom));background:#0a0f33;border-top:1px solid #2b3273}
+.dock .btn{flex:1 1 9em;min-height:3em}.dock .verdict{flex-basis:100%}
+.psec{display:grid;gap:.65em;grid-template-columns:minmax(0,1fr);align-content:start}.col{display:grid;gap:1.4em;align-content:start;grid-template-columns:minmax(0,1fr)}.split{display:grid;gap:1.4em;grid-template-columns:minmax(0,1fr)}
+.panel h4,#drawer h4{margin:0;font-size:1.05em;letter-spacing:0;text-transform:none;color:var(--gold)}
+.lhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5em}.mid{align-self:center}
+.cards{display:grid;gap:.7em;grid-template-columns:repeat(auto-fill,minmax(min(100%,19em),1fr));align-items:start}.cards.tight{gap:.45em}
+.seg.nav button{padding:.55em .2em}.seg.tabs button{min-height:3em}
+.flds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}.fld{display:grid;gap:.3em;font-size:.9em;color:var(--muted)}.fld select{color:var(--ink);font-size:1.1em;width:100%;padding-inline:.6em}
+.chips.own{display:none}.chips.own.open{display:flex}.chip.tog{border-style:dashed;color:var(--ink)}
+.scard header .grow{min-width:0;flex:1 1 8em}.scard header select{padding:.35em .5em;min-height:2.3em}.scard{align-content:start}
+.qlist{list-style:none;margin:0;padding:0;display:grid}.qrow{border-top:1px solid #1f2765;display:grid;gap:.4em}.qrow:first-child{border-top:0}.qrow.on{background:#141b52;margin-inline:-.5em;padding-inline:.5em;border-radius:.5em}.qrow.past{opacity:.45}.qrow .p-actions{padding-bottom:.6em}
+.qmain{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6em;align-items:baseline;width:100%;padding:.5em 0;text-align:left;font:400 1em/1.3 var(--body);color:var(--ink);background:none;border:0}button.qmain{cursor:pointer}button.qmain:focus-visible{outline:.15em solid var(--cyan);outline-offset:.1em;border-radius:.3em}
+.qtag{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.9em}.qt b{display:block;color:var(--good);margin-top:.1em}.qmain .lv{align-self:start;margin-top:.15em}
+.pickable{grid-template-columns:minmax(0,1fr) auto;align-items:center}.qlist.cards2{column-gap:2em}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:.5em}.names .chip.pick{border-radius:.6em;min-height:2.8em}
+.pmove{display:flex;flex-wrap:wrap;column-gap:.5em;row-gap:0;justify-content:space-between;align-items:center;gap:.5em;text-align:left;font:600 1em var(--body);color:var(--ink);background:var(--panel);border:.12em solid #3a4391;border-radius:.5em;padding:.5em .7em;min-height:2.7em;cursor:pointer;min-width:0}.pmove span{overflow:hidden;text-overflow:ellipsis}.pmove small{color:var(--muted);white-space:nowrap}.pmove.done{opacity:.4}.pmove.hint{border-color:var(--good);box-shadow:0 0 .7em #3ddc9777}.pmove:disabled{cursor:default}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.6em}.scard.side1 header b{color:var(--cyan)}
+.tarow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.5em;align-items:center;background:#0d1238;border:.12em solid #2b3273;border-radius:.5em;padding:.5em .7em}.tarow.in{border-color:var(--good)}.tarow input{width:100%}
+.prow{display:flex;align-items:center;gap:.4em;background:#0d1238;border-radius:.5em;padding:.45em .6em .45em .8em}.prow .grow{overflow:hidden;text-overflow:ellipsis}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}.tiles .btn{min-height:3.2em}.tiles .btn.on{border-color:var(--gold);color:var(--gold)}.tiles .btn.primary{grid-column:1/-1}
+.libs{display:grid;gap:.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr))}.lib{display:grid;gap:.2em;text-align:left;font:400 1em/1.3 var(--body);color:var(--ink);background:var(--panel);border:.12em solid #3a4391;border-radius:.6em;padding:.8em 1em;cursor:pointer}.lib:hover{border-color:var(--gold)}
+.filters{display:grid;gap:.5em;grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.pair{display:grid;gap:.6em;grid-template-columns:minmax(0,1fr) 8em;align-items:end}
+.vals{display:grid;grid-template-columns:repeat(5,1fr);gap:.35em}.vals .jtile{font:700 1.05em var(--body);min-height:2.7em;padding:0}.vals .jtile.gone{color:#39427f;text-decoration:line-through}
+.resume{display:flex;flex-wrap:wrap;gap:.6em;align-items:center;border:.12em solid var(--cyan);border-radius:.6em;padding:.6em .8em}.answers{display:grid;gap:.4em}.yes{color:var(--good)}.no{color:var(--bad)}.panel .p-ans small,.p-ans div{font-weight:400}.btn.sq1{min-width:2.3em}
+.panel .cases{font-size:.85em}.panel .gains{width:100%}.panel textarea{min-height:0}.rest .btn{font-size:.92em}
+@container (min-width:40em){.split{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1.8em}.chips.own{display:flex}.chip.tog{display:none}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.filters{grid-template-columns:2fr 1fr 1fr}.filters input{grid-column:auto}.answers{grid-template-columns:1fr 1fr}.qlist.cards2{grid-template-columns:1fr 1fr}.qlist.cards2 .qrow:nth-child(2){border-top:0}}
+@container (max-width:24em){.tarow{grid-template-columns:minmax(0,1fr) auto}.tarow>div{grid-column:1/-1}.qmain{gap:.45em}.pair{grid-template-columns:minmax(0,1fr) 7em}}
+
+/* ===== TV and laptop ===== */
+.gcard{grid-template-columns:minmax(0,1fr);gap:.5em;padding:.8em 1em}.gimg{height:5.4em}.gtext{display:grid;gap:.25em}.gbtns{display:flex;gap:.5em}#stage.tv .gbtns,#stage.tv .side .addrow{display:none}.wm{padding:.3em 1em .35em}.wm-b{font-size:2em}
+.fboard{grid-template-rows:repeat(var(--r,4),auto)}
+.jeop{align-content:center;gap:1.2em}.jcat{font-size:1.15em;overflow-wrap:break-word;hyphens:manual;min-height:3.9em;min-width:0}.jcol{min-width:0}.jtile{font-size:2.5em;min-height:1.95em}
+.teams>.lead{justify-self:center}.pwset{display:grid;gap:.6em;width:min(100%,22em);text-align:left}.pwset p{text-align:center}.bar{gap:.5em}
+@media (max-height:700px) and (min-width:821px){.gimg{height:4.3em}.wm-b{font-size:1.7em}.side{gap:.7em}.games{gap:.6em}.joincard .qr{width:16em}#main{padding-block:1em}}
+/* foldables, tablets and small windows: two columns where they fit, readable sizes, nothing hidden under the bar */
+@media (max-width:820px){
+  #stage{font-size:clamp(12px,1.9vw,15px)}.games{grid-template-columns:1fr 1fr}.hcards,.tcards{grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr))}.teams{grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr))}
+  .lobby{gap:1.2em;align-content:start}.joincard{grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:1.5em;justify-items:start;text-align:left;padding:1.1em;border-radius:1em}.joincard .qr{width:12em;grid-row:1/-1}.joincard>:nth-child(2){grid-row:2}.joincard>:nth-child(3){grid-row:3}.joincard>:nth-child(4){grid-row:4;align-self:start}.joincard h2{align-self:end}
+  .bar{flex-wrap:wrap;padding:.6em 1em}#bar-actions{flex:1 1 100%}#bar-actions:empty{display:none}.bar>.btn.small{flex:1;font-size:.95em}.top{padding:.6em 1em}
+  .jboard{font-size:1em;gap:.35em}.jcol{gap:.35em}.jcat{font:700 clamp(.78em,1.75vw,1.1em)/1.15 var(--body);padding:.4em .2em}.jtile{font-size:1.7em;min-height:2.6em}
+  .deal{gap:.8em;align-content:start}.moneycol{grid-column:1/-1;grid-template-columns:repeat(5,1fr);gap:.3em}.money{text-align:center;padding:.35em .1em;font-size:1.02em}.question{font-size:2.2em}.fboard{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--r,4),auto)}.srow{grid-template-columns:1.6em 8em 1fr 4em 3.5em}
+  #drawer{width:100%;border-left:0}
+}
+@media (max-width:560px){.games,.fboard{grid-template-columns:1fr}.fboard{grid-auto-flow:row;grid-template-rows:none}.joincard{grid-template-columns:1fr;grid-template-rows:none;justify-items:center;text-align:center}.joincard>*{grid-row:auto!important}.moneycol{grid-template-columns:repeat(4,1fr)}.jcat{font-size:.68em}.jtile{font-size:1.15em}.srow{grid-template-columns:1.6em 6em 1fr 4em}.sgain{display:none}}
+
+/* ===== Player phones ===== */
+.is-phone .p-body{width:100%;max-width:36em;margin-inline:auto}.is-phone .p-top{padding-inline:max(16px,calc((100% - 36em)/2 + 16px))}.is-phone .buzzer{width:min(70vw,300px,56vh)}.is-phone .pgrid{grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr))}.is-phone .p-body>.muted.small{text-align:center}
+.is-phone .cases{font-size:.85em}.join{width:min(100%,26em);margin-inline:auto}
+.p-actions>select.full{flex:1 1 16em}
+@container (max-width:30em){.fld select,.scard select,.pair select{padding-inline:.45em .1em}}
+.hsetup .lead{max-width:44em}
+.pair:has(>.vfield>select[id$='-k']){grid-template-columns:minmax(0,1fr) 10em}
+@container (max-width:24em){.pair:has(>.vfield>select[id$='-k']){grid-template-columns:minmax(0,1fr)}}
+.panel textarea{field-sizing:content;min-height:3.6em}
 </style>
 </head>
 <body>
@@ -264,7 +325,7 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
     <button class="btn small" id="btn-panel" type="button">Host panel</button>
   </footer>
   <button id="tv-peek" type="button" aria-label="Show host buttons">Host</button>
-  <aside id="drawer" class="panel" hidden></aside>
+  <aside id="drawer" hidden></aside>
 </div>
 <div id="client" hidden></div>
 <canvas id="confetti"></canvas>
@@ -1177,12 +1238,12 @@ const TKIND = { 'Science & space': 'know', Geography: 'know', 'History & myth': 
 const SUBJ = { 'Boy Wizard Business': 'Sci-fi & fantasy', 'A Galaxy Far, Far Away': 'Sci-fi & fantasy', 'Great Scott!': 'Movies', 'Pocket Monsters': 'Video games', 'Roll for Initiative': 'Video games', 'Springfield Residents': 'Animation', 'Name That Disney Movie': 'Animation',
   'Central Perk Regulars': 'TV shows', 'Dunder Mifflin': 'TV shows', 'Pop Stars of Y2K': 'Music', 'Dino-mite': 'Science & space', 'Greek Week': 'History & myth', 'Executive Decisions': 'History & myth', 'Capital Gains': 'Geography', 'Behind the Bar': 'Food & drink', 'Snack Attack': 'Food & drink', 'Hella Bay Area': 'California' };
 const subj = n => SUBJ[n] || n;
-const defSet = () => ({ tr: '3', tp: '5', td: '45', fr: '4', dc: 'random', tl: 'party', fl: 'party', jl: 'party', tc: null, fc: null, board: [], fq: [] });
+const defSet = () => ({ tr: '3', tp: '5', td: '45', fr: '4', dc: 'random', tl: 'party', fl: 'party', jl: 'party', tc: null, fc: null, board: [], fq: [], tqs: [] });
 function ensureSet() {
   F.set = Object.assign(defSet(), F.set);
   F.used = Object.assign({ trivia: [], feud: [], clues: [], jcats: [], tcats: [] }, F.used);
   if (!F.set.board.length) F.set.board = autoBoard();
-  dealFeud(true);
+  dealFeud(true); if (!F.set.tqs.length) dealTrivia();
 }
 const catsOf = kind => [...new Set((CONTENT[kind] || []).map(x => x.c || 'Custom'))];
 const inCats = (key, x) => !F.set[key] || F.set[key].includes(x.c || 'Custom');
@@ -1207,14 +1268,25 @@ function triviaPool(cat, n, avoid) {
 }
 const asQ = x => ({ q: x.q, a: x.o[0], alt: x.alt, d: x.d || 2 });
 const triviaRound = (cat, per, avoid) => ({ cat, qs: byLevel(triviaPool(cat, per, avoid), LEVELS[F.set.tl].mix, per).map(asQ) });
-function triviaRounds(nr, per) {
+function triviaRounds(nr, per, skip = [], cats0 = []) {   // cats0: categories to keep, in order
   const big = catsOf('trivia').filter(c => inCats('tc', { c }) && CONTENT.trivia.filter(x => (x.c || 'Custom') === c).length >= per);
-  let order = shuffle(big.filter(c => !F.used.tcats.includes(c)));
-  if (order.length < Math.min(nr, big.length)) { F.used.tcats = []; order = order.concat(shuffle(big.filter(c => !order.includes(c)))); }
-  const rounds = [], avoid = [];
+  let order = shuffle(big.filter(c => !F.used.tcats.includes(c) && !cats0.includes(c)));
+  if (order.length < Math.min(nr - cats0.length, big.length)) { F.used.tcats = []; order = order.concat(shuffle(big.filter(c => !order.includes(c) && !cats0.includes(c)))); }
+  order = cats0.concat(order.length ? order : big);
+  const rounds = [], avoid = skip.slice();
   for (let i = 0; i < nr; i++) { const r = triviaRound(order.length ? order[i % order.length] : MIXED, per, avoid); if (!r.qs.length) break; avoid.push(...r.qs.map(x => x.q)); rounds.push(r); }
   return rounds;
 }
+const triviaSize = () => [clamp(parseInt(F.set.tr) || 3, 1, 6), clamp(parseInt(F.set.tp) || 5, 3, 8)];
+// Tonight's trivia rounds. keep: 'cats' holds the categories and asks different questions, 'all' only adds or drops rounds.
+function dealTrivia(keep, skip) {
+  const [nr, per] = triviaSize(), old = (F.set.tqs || []).slice(0, nr);
+  if (keep === 'all') { const more = triviaRounds(nr, per, old.flatMap(R => R.qs.map(x => x.q)), old.map(R => R.cat)).slice(old.length); F.set.tqs = old.concat(more); }
+  else F.set.tqs = triviaRounds(nr, per, skip || [], keep === 'cats' ? old.map(R => R.cat) : []);
+}
+const trivOn = () => F.screen === 'trivia' && F.trivia && F.trivia.phase !== 'done';
+const trivQs = () => trivOn() ? F.trivia.rounds : F.set.tqs;
+const trivOpen = r => trivOn() ? (F.trivia.phase === 'setup' || r > F.trivia.r) : true;   // rounds that can still be changed
 function feudPick(n, avoid) {
   const lv = LEVELS[F.set.fl].feud, ok = x => !avoid.includes(x.q), fresh1 = x => ok(x) && !F.used.feud.includes(x.q);
   const tiers = [x => fresh1(x) && inCats('fc', x) && lv.includes(x.d || 2), x => fresh1(x) && inCats('fc', x), x => ok(x) && inCats('fc', x), ok];
@@ -1265,6 +1337,9 @@ function refreshBoard() {   // after an edit: keep columns whose clues still exi
   F.set.board = F.set.board.map(col => { const c = pool.find(x => x.name === col.name); return !c ? null : col.clues.every(x => !x.q || c.clues.some(y => y.q === x.q && y.a === x.a)) ? col : boardCol(col.name, pool); }).filter(Boolean);
   if (!F.set.board.length) F.set.board = autoBoard();
   F.set.fq = F.set.fq.filter(x => CONTENT.feud.some(y => y.q === x.q)); dealFeud(true);
+  const have = new Set(CONTENT.trivia.map(x => x.q));
+  F.set.tqs.forEach(R => { R.qs = R.qs.map(x => { if (have.has(x.q)) return x; const y = byLevel(triviaPool(R.cat, 1, F.set.tqs.flatMap(Z => Z.qs.map(z => z.q))), [x.d || 2], 1)[0]; return y ? asQ(y) : null; }).filter(Boolean); });
+  if (!F.set.tqs.length || F.set.tqs.some(R => !R.qs.length)) dealTrivia();
 }
 const setLine = k => { const L = LEVELS[F.set[{ trivia: 'tl', feud: 'fl', jeop: 'jl' }[k]] || 'party'].name; return L + ' level · ' + (k === 'trivia' ? F.set.tr + ' rounds of ' + F.set.tp : k === 'feud' ? F.set.fr + ' rounds' : F.set.board.length + ' categories'); };
 
@@ -1320,7 +1395,7 @@ function ptRemove(t) {
   F.players.forEach(p => { if (p.pt === t) p.pt = null; else if (p.pt > t) p.pt--; });
   return true;
 }
-function triviaStartQ() { const T = F.trivia; F.used.trivia.push(T.rounds[T.r].qs[T.i].q); if (!T.i && !F.used.tcats.includes(T.rounds[T.r].cat)) F.used.tcats.push(T.rounds[T.r].cat); T.answers = {}; T.drafts = {}; T.marks = {}; T.endsAt = T.dur ? Date.now() + T.dur * 1000 : 0; T.phase = 'question'; Snd.tick(); }
+function triviaStartQ() { const T = F.trivia; F.used.trivia.push(T.rounds[T.r].qs[T.i].q); T.answers = {}; T.drafts = {}; T.marks = {}; T.endsAt = T.dur ? Date.now() + T.dur * 1000 : 0; T.phase = 'question'; Snd.tick(); }
 function triviaLock() {
   const T = F.trivia; if (!T || T.phase !== 'question') return;
   const cur = T.rounds[T.r].qs[T.i], N = F.pt.names.length;
@@ -1449,6 +1524,7 @@ function hostAct(m) {
     case 'shuffleTeams': shuffle(F.players).forEach((p, i) => { p.team = i % 2; }); break;
     case 'goto': if (['lobby', 'scores', 'final', 'prizes'].includes(m.screen)) {
       if (F.screen === 'jeop' && J && J.phase !== 'done') jeopWrapUp();
+      if (GAME_NAME[F.screen] && F[F.screen]) F.back = F[F.screen].phase === 'done' ? null : F.screen;
       F.screen = m.screen; if (m.screen === 'final') Snd.fanfare(); } break;
     case 'resetScores': F.players.forEach(p => { p.score = 0; p.spent = 0; }); F.lastGains = null; F.claims = []; break;
 
@@ -1459,7 +1535,7 @@ function hostAct(m) {
 
       else if (['tr', 'tp', 'td', 'fr'].includes(k) && /^\d{1,3}$/.test(String(v))) F.set[k] = String(v);
       else if (k === 'dc') F.set.dc = str(v, 20) || 'random'; else return;
-      if (k === 'fl' || k === 'fc') dealFeud(false); else if (k === 'fr') dealFeud(true);
+      if (k === 'fl' || k === 'fc') dealFeud(false); else if (k === 'fr') dealFeud(true); else if (k === 'tc') dealTrivia(); else if (k === 'tl' || k === 'tp') dealTrivia('cats'); else if (k === 'tr') dealTrivia('all');
       break;
     }
     case 'board.deal': F.set.board = autoBoard(); break;
@@ -1474,23 +1550,41 @@ function hostAct(m) {
       col.clues[r] = { q: pick.q, a: pick.a, d: pick.d || 2 }; break;
     }
 
+    case 'board.put': {   // a clue chosen by hand; one already on the board trades places
+      const col = F.set.board[parseInt(m.i)], r = parseInt(m.r), c = col && boardPool().find(x => x.name === col.name), x = c && c.clues.find(y => y.q === m.q); if (!x || !col.clues[r]) return;
+      const at = col.clues.findIndex(y => y.q === m.q); if (at >= 0) col.clues[at] = col.clues[r];
+      col.clues[r] = { q: x.q, a: x.a, d: x.d || 2 }; break;
+    }
+    case 'resume': {   // go back to a game left half way
+      const k = F.back; if (!k || !F[k]) return; F.screen = k; F.back = null;
+      if (k === 'trivia' && F.trivia.phase === 'question' && F.trivia.dur) F.trivia.endsAt = Date.now() + F.trivia.dur * 1000; break;
+    }
+
     case 'trivia.start': {
-      const o = F.set, nr = clamp(parseInt(o.tr) || 3, 1, 6), per = clamp(parseInt(o.tp) || 5, 3, 8), dur = String(o.td) === '0' ? 0 : clamp(parseInt(o.td) || 45, 15, 180);
+      const o = F.set, dur = String(o.td) === '0' ? 0 : clamp(parseInt(o.td) || 45, 15, 180);
       if (!CONTENT.trivia.length) return;
-      const rounds = triviaRounds(nr, per); if (!rounds.length) return;
+      if (!o.tqs.length) dealTrivia(); const rounds = clone(o.tqs); if (!rounds.length) return;
       F.trivia = { v3: 1, rounds, r: 0, i: 0, dur, phase: 'setup', answers: {}, drafts: {}, marks: {}, score: [], endsAt: 0, gains: null };
+      F.used.tcats.push(...rounds.map(R => R.cat)); dealTrivia('', rounds.flatMap(R => R.qs.map(x => x.q)));   // line up different ones for a second game
       F.screen = 'trivia'; break;
     }
-    case 'trivia.cat': {
-      const r = parseInt(m.r), cat = str(m.cat, 40); if (!T || T.phase !== 'setup' || !T.rounds[r]) return;
-      const R = triviaRound(cat, T.rounds[r].qs.length, T.rounds.flatMap(x => x.qs.map(y => y.q))); if (!R.qs.length) return;
-      T.rounds[r] = R; break;
+    case 'tq.deal': if (trivOn()) return; dealTrivia('', F.set.tqs.flatMap(R => R.qs.map(x => x.q))); break;
+    case 'tq.cat': {
+      const r = parseInt(m.r), Q = trivQs(); if (!Q[r] || !trivOpen(r)) return;
+      const R = triviaRound(str(m.cat, 40), Q[r].qs.length, Q.flatMap(x => x.qs.map(y => y.q))); if (!R.qs.length) return; Q[r] = R; break;
     }
-    case 'trivia.swap': {   // a different question of the same category and difficulty
-      const live = T && T.phase === 'question', r = live ? T.r : parseInt(m.r), i = live ? T.i : parseInt(m.i);
-      if (!T || !(live || T.phase === 'setup') || !T.rounds[r] || !T.rounds[r].qs[i]) return;
-      const R = T.rounds[r], pick = byLevel(triviaPool(R.cat, 1, T.rounds.flatMap(x => x.qs.map(y => y.q))), [R.qs[i].d || 2], 1)[0]; if (!pick) return;
-      R.qs[i] = asQ(pick); if (live) triviaStartQ(); break;
+    case 'tq.swap': {   // a different question of the same category and difficulty
+      const r = parseInt(m.r), i = parseInt(m.i), Q = trivQs(); if (!Q[r] || !trivOpen(r) || !Q[r].qs[i]) return;
+      const x = byLevel(triviaPool(Q[r].cat, 1, Q.flatMap(z => z.qs.map(y => y.q))), [Q[r].qs[i].d || 2], 1)[0]; if (!x) return; Q[r].qs[i] = asQ(x); break;
+    }
+    case 'tq.put': {
+      const r = parseInt(m.r), i = parseInt(m.i), Q = trivQs(), x = CONTENT.trivia.find(y => y.q === m.q); if (!x || !Q[r] || !trivOpen(r) || !Q[r].qs[i] || Q.some(R => R.qs.some(y => y.q === m.q))) return;
+      Q[r].qs[i] = asQ(x); break;
+    }
+    case 'trivia.swap': {   // the question on screen right now
+      if (!T || T.phase !== 'question') return;
+      const R0 = T.rounds[T.r], x = byLevel(triviaPool(R0.cat, 1, T.rounds.flatMap(z => z.qs.map(y => y.q))), [R0.qs[T.i].d || 2], 1)[0]; if (!x) return;
+      R0.qs[T.i] = asQ(x); triviaStartQ(); break;
     }
     case 'pt.add': if (!ptSetup() || ptAdd(m.name, null) < 0) return; break;
     case 'pt.remove': if (!ptSetup() || !ptRemove(parseInt(m.t))) return; break;
@@ -1618,6 +1712,7 @@ function hostAct(m) {
     case 'content.save': {
       const kind = m.kind, it = cleanItem(kind, m.item), list = CONTENT[kind]; let i = parseInt(m.i); if (m.was && list) { i = list.findIndex(x => qKey(kind, x) === m.was); if (i < 0) return; }
       if (!it || !Array.isArray(list)) return;
+      if (kind === 'trivia' && list[i]) trivQs().concat(F.set.tqs).forEach((R, r) => R.qs.forEach((x, j) => { if (x.q === list[i].q) R.qs[j] = asQ(it); }));
       if (kind === 'feud' && list[i]) [F.set.fq, feudOn() ? F.feud.qs : []].forEach(Q => Q.forEach((x, r) => { if (x.q === list[i].q && (Q === F.set.fq || feudOpen(r))) Q[r] = Object.assign(clone(it), x.pin ? { pin: 1 } : {}); }));   // a lined-up survey follows its edit
       if (i >= 0 && i < list.length) list[i] = it; else { if (list.length >= (kind === 'jeop' ? 80 : 900)) return; list.unshift(it); }
       saveContent(kind); contentChanged(); break;
@@ -1647,6 +1742,7 @@ function hostAct(m) {
     }
     default: return;
   }
+  if (/^(trivia|feud|deal|jeop)\.start$/.test(a)) F.back = null;
   commit();
 }
 
@@ -1883,7 +1979,7 @@ const local = { name: '', pick: null, vote: null, sentGuess: '', tab: 'game' }; 
 const tn = t => { const P = role === 'phone' ? (C.S && C.S.pt) : (F && F.pt); return (P && P.names[t]) || 'No team'; };
 const NT = () => { const P = role === 'phone' ? (C.S && C.S.pt) : (F && F.pt); return P ? P.names.length : 0; };
 let draftTimer = 0;          // host panel choices
-let gtab = 'trivia', peek = false, veil = false, efil = { c: '', d: '', s: '' };   // host panel: open tab, preview, editor filter
+let ptab = 'play', gtab = 'trivia', picked = '', chipsOpen = false, veil = { trivia: true, feud: false, jeop: true }, efil = { c: '', d: '', s: '' };   // host panel: open tab, preview, editor filter
 let drawerOpen = false, drawerMode = 'host', confirming = '', confettiOn = false, edit = null, editErr = '', pedit = null, contentRev = 0;
 
 function save() { store.set('nyegs_host', F); }
@@ -2025,20 +2121,17 @@ function actionsFor(S) {
   const A = [], add = (label, cmd, cls = '') => A.push({ label, cmd, cls });
   const T = S.trivia, G = S.feud, D = S.deal;
   if (S.screen === 'lobby') {
-    add('Play ' + GAME_NAME.trivia, { a: 'trivia.start' }, 'primary');
-    add('Play ' + GAME_NAME.feud, { a: 'feud.start' }, 'primary');
-    add('Play ' + GAME_NAME.deal, { a: 'deal.start', pid: F.set.dc }, 'primary');
-    add('Play ' + GAME_NAME.jeop, { a: 'jeop.start' }, 'primary');
+    if (F.back) add('Go back to ' + GAME_NAME[F.back], { a: 'resume' }, 'primary');
     add('Leaderboard', { a: 'goto', screen: 'scores' });
     add('Show prizes', { a: 'goto', screen: 'prizes' });
     add('Crown the champion', { a: 'goto', screen: 'final' });
   } else if (S.screen === 'trivia' && T) {
     const lastQ = T.i + 1 >= T.per;
     if (T.phase === 'setup') add('Start round 1', { a: 'trivia.go' }, 'primary');
-    if (T.phase === 'question') add('Lock answers and show the answer', { a: 'trivia.go' }, 'primary');
-    if (T.phase === 'mark') add(lastQ ? 'Give points and show round scores' : 'Give points, next question', { a: 'trivia.go' }, 'primary');
-    if (T.phase === 'question') add('Swap in a different question', { a: 'trivia.swap' }, 'quiet');
-    if (T.phase === 'question' || T.phase === 'mark') add('Skip this question, score nobody', { a: 'trivia.skip' }, 'quiet');
+    if (T.phase === 'question') add('Lock answers', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'mark') add(lastQ ? 'Give points, end round' : 'Give points, next question', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'question') add('Swap question', { a: 'trivia.swap' }, 'quiet');
+    if (T.phase === 'question' || T.phase === 'mark') add('Skip, no points', { a: 'trivia.skip' }, 'quiet');
     if (T.phase === 'roundEnd') add(T.r + 1 < T.nr ? 'Start round ' + (T.r + 2) : 'Final trivia scores', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
     add(T.phase === 'done' ? 'Back to lobby' : 'End trivia', { a: 'goto', screen: 'lobby' }, T.phase === 'done' ? '' : 'quiet');
@@ -2064,7 +2157,7 @@ function actionsFor(S) {
     const J = S.jeop;
     if (J.phase === 'clue') {
       if (J.queue.length) { add('Right, +' + J.cur.v, { a: 'jeop.right' }, 'primary good'); add('Wrong, \u2212' + J.cur.v, { a: 'jeop.wrong' }, 'primary danger'); }
-      add('Nobody got it, show the answer', { a: 'jeop.reveal' }, J.queue.length ? '' : 'primary');
+      add('Nobody got it', { a: 'jeop.reveal' }, J.queue.length ? '' : 'primary');
     }
     if (J.phase === 'answer') add('Back to the board', { a: 'jeop.board' }, 'primary');
     if (J.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
@@ -2074,7 +2167,6 @@ function actionsFor(S) {
   } else if (S.screen === 'scores') {
     add('Back to lobby', { a: 'goto', screen: 'lobby' }, 'primary'); add('Show prizes', { a: 'goto', screen: 'prizes' }); add('Crown the champion', { a: 'goto', screen: 'final' });
   } else if (S.screen === 'final') add('Back to lobby', { a: 'goto', screen: 'lobby' }, 'primary');
-  if (role !== 'stage') add(F.tv ? 'Show host buttons on the TV' : 'Hide host buttons on the TV', { a: 'tv', on: !F.tv }, 'quiet');
   return A;
 }
 const actionButtons = S => actionsFor(S).map(x => btn(x.label, () => doHost(x.cmd), x.cls));
@@ -2087,7 +2179,7 @@ function teamStandings(S) {
 }
 function feudBoard(S) {
   const G = S.feud;
-  return h('div', { class: 'fboard' }, G.board.map((x, i) => h('div', { class: 'ftile' + (x ? ' open' : '') + (x && G.last && G.last.type === 'reveal' && G.last.i === i && fresh(G.last) ? ' just' : '') },
+  return h('div', { class: 'fboard', style: '--r:' + Math.ceil(G.board.length / 2) }, G.board.map((x, i) => h('div', { class: 'ftile' + (x ? ' open' : '') + (x && G.last && G.last.type === 'reveal' && G.last.i === i && fresh(G.last) ? ' just' : '') },
     x ? [h('span', { class: 'ftext' }, x.t), h('b', { class: 'fpts' }, x.p)] : h('span', { class: 'fnum' }, i + 1))));
 }
 function dealCases(S, onPick) {
@@ -2096,7 +2188,7 @@ function dealCases(S, onPick) {
     const open = D.opened.includes(i), own = D.own === i;
     const can = onPick && ((D.phase === 'pick') || (D.phase === 'open' && !open && !own));
     return h(can ? 'button' : 'div', { class: 'case' + (open ? ' open' : '') + (own ? ' own' : '') + (open && D.last && D.last.i === i && fresh(D.last) ? ' just' : ''), type: can ? 'button' : null, onclick: can ? () => onPick(i) : null },
-      open || (v != null && D.phase === 'done') ? h('span', { class: 'case-val' }, money(v)) : h('span', { class: 'case-num' }, i + 1));
+      open || (v != null && D.phase === 'done') ? h('span', { class: 'case-val' }, role === 'stage' || v < 1000 ? money(v) : v >= 1e6 ? '$1M' : '$' + v / 1000 + 'K') : h('span', { class: 'case-num' }, i + 1));
   }));
 }
 function dealStatus(S) {
@@ -2156,8 +2248,8 @@ function stageMain(S) {
         h('div', { class: 'games' },
           gameCard('trivia', 'Pub-quiz style. Teams talk it over and send one answer per question. No points for speed.', { a: 'trivia.start' }, setLine('trivia')),
           gameCard('feud', 'Two teams guess the top survey answers. Three strikes and the other team can steal.', { a: 'feud.start' }, setLine('feud')),
-          gameCard('deal', 'One contestant, 20 cases, and a Banker. Everyone else votes on every offer.', { a: 'deal.start', pid: F.set.dc }),
-          gameCard('jeop', 'Pick a category and a value, then race to buzz. Wrong answers lose the points.', { a: 'jeop.start' }, setLine('jeop'))),
+          gameCard('jeop', 'Pick a category and a value, then race to buzz. Wrong answers lose the points.', { a: 'jeop.start' }, setLine('jeop')),
+          gameCard('deal', 'One contestant, 20 cases, and a Banker. Everyone else votes on every offer.', { a: 'deal.start', pid: F.set.dc })),
         h('p', { class: 'muted small' }, CREDIT)));
   }
   if (S.screen === 'trivia' && T) {
@@ -2267,7 +2359,8 @@ function cardHead(k) {
   wrap.append(h('img', { class: 'gimg', src: LOGO_IMG[k], alt: GAME_NAME[k], onerror: () => wrap.replaceChildren(wordmark(k)) }));   // no picture file: fall back to the sign
   return wrap;
 }
-const gameCard = (k, blurb, cmd, line) => h('article', { class: 'gcard g-' + k }, cardHead(k), h('p', null, blurb), line ? h('p', { class: 'gline' }, line) : null, btn('Play', () => doHost(cmd), 'primary'));
+const gameCard = (k, blurb, cmd, line) => h('article', { class: 'gcard g-' + k }, cardHead(k), h('div', { class: 'gtext' }, h('p', null, blurb), line ? h('p', { class: 'gline' }, line) : null),
+  h('div', { class: 'gbtns' }, btn('Play', () => doHost(cmd), 'primary grow'), btn('Set up', () => { gtab = k; ptab = 'play'; edit = null; drawerMode = 'host'; drawerOpen = true; renderStage(); }, '')));
 
 function hostSetupView() {
   const on = Net.state === 'online';
@@ -2279,7 +2372,8 @@ function hostSetupView() {
         on ? qrCanvas(remoteUrl(), 300) : h('p', { class: 'muted' }, Net.state === 'connecting' ? 'Connecting. The code appears in a few seconds.' : 'Needs phone play, which is off on this page.'),
         h('p', { class: 'muted' }, 'On a laptop: open ', h('b', null, shortUrl()), ', choose Host controls, then enter room ', h('b', null, F.room), ' and host code ', h('b', { class: 'hcode' }, F.key.toUpperCase()), '.')),
       h('section', { class: 'teamcol k1' }, h('h2', null, 'Prize admin'), h('p', null, 'Approves and hands out prizes. For one person only.'),
-        ADMIN.hash && on ? qrCanvas(adminUrl(), 300) : h('p', { class: 'muted' }, ADMIN.hash ? 'Needs phone play, which is off on this page.' : 'Set the admin password first: Keep host buttons here, then Host panel, then Prize admin.'),
+        ADMIN.hash && on ? qrCanvas(adminUrl(), 300) : ADMIN.hash ? h('p', { class: 'muted' }, 'Needs phone play, which is off on this page.') : !(window.crypto && crypto.subtle) ? h('p', { class: 'muted' }, 'Needs a secure (https) page.')
+          : h('form', { class: 'pwset', onsubmit: e => { e.preventDefault(); adminSetPassword($('#apw1').value, $('#apw2').value); } }, h('p', { class: 'muted' }, 'Choose a password to turn this on. There is no reset, so pick one you will remember.'), pwField('apw1', 'Password'), pwField('apw2', 'Same password again'), ADMIN.err ? h('p', { class: 'verdict bad' }, ADMIN.err) : null, btn('Save password', null, '', { type: 'submit' })),
         ADMIN.hash ? h('p', { class: 'muted' }, 'It asks for the admin password you set.') : null)),
     h('div', { class: 'p-actions' }, btn('Done. Hide host buttons on this screen', () => hostAct({ a: 'setup', seen: true, tv: true }), 'primary'), btn('Done. Keep host buttons here', () => hostAct({ a: 'setup', seen: true, tv: false }))));
 }
@@ -2294,7 +2388,7 @@ function renderStage() {
   mount($('#main'), stageMain(S));
   mount($('#bar-actions'), actionButtons(S));
   $('#drawer').hidden = !drawerOpen;
-  if (drawerOpen) mount($('#drawer'), drawerMode === 'admin' ? adminGate() : panelView(S, true));
+  if (drawerOpen) mount($('#drawer'), h('div', { class: 'panel remote' }, drawerMode === 'admin' ? flat(adminGate()) : panelView(S, true)));
   updateTimers();
   const wantConfetti = S.screen === 'final';
   if (wantConfetti && !confettiOn) confetti(); confettiOn = wantConfetti;
@@ -2308,203 +2402,235 @@ function twoStep(key, label, fn, cls = 'danger') {
   }, cls);
 }
 const rerender = () => role === 'stage' ? renderStage() : renderClient();
-// ---------- Game setup in the host panel: one tab per game ----------
+// ---------- Host panel. One layout for the drawer on the host screen and for the host remote: a header with four tabs, the page, and a dock with the next step. ----------
 const setOpt = (opt, v) => doHost({ a: 'set', opt, v });   // not "k": that field carries the host key
-const sel = (label, key, choices) => h('label', { class: 'field' }, h('span', null, label),   // no id: it always shows the shared setting
+const sel = (label, key, choices) => h('label', { class: 'fld' }, h('span', null, label),   // no id: it always shows the shared setting
   h('select', { onchange: e => setOpt(key, e.target.value) }, choices.map(([v, t]) => h('option', { value: v, selected: String(F.set[key]) === String(v) }, t))));
-const levelPick = (key, hint) => [h('h4', null, 'Difficulty'), h('div', { class: 'seg', role: 'group', 'aria-label': 'Difficulty' }, Object.keys(LEVELS).map(k => h('button', { type: 'button', class: F.set[key] === k ? 'on' : '', 'aria-pressed': String(F.set[key] === k), onclick: () => setOpt(key, k) }, LEVELS[k].name))),
-  h('p', { class: 'muted small' }, LEVELS[F.set[key]][hint])];
+const dots = d => h('span', { class: 'lv l' + (d || 2) }, ['', 'Easy', 'Medium', 'Hard'][d || 2]);
+const shell = (head, body, dock) => { const D = [].concat(dock || []).filter(Boolean); return [h('header', { class: 'ph' }, head), h('div', { class: 'pbody' }, body), D.length ? h('footer', { class: 'dock' }, D) : null]; };
+const flat = L => shell(L[0], L.slice(1));   // older views: a heading followed by content
+const seg = (items, cur, pick, cls = '', label = '') => h('div', { class: 'seg ' + cls, role: 'group', 'aria-label': label }, items.map(([k, t]) => h('button', { type: 'button', class: cur === k ? 'on' : '', 'aria-pressed': String(cur === k), onclick: () => pick(k) }, t)));
+const sect = (title, ...kids) => h('section', { class: 'psec' }, title ? (typeof title === 'string' ? h('h4', null, title) : title) : null, kids);
+const spoil = onStage => onStage ? h('p', { class: 'warn small' }, 'If guests can see this screen, hide the answers or use the host remote on your phone.') : null;
+
+function levelPick(key, hint) {
+  return sect('Difficulty', seg(Object.keys(LEVELS).map(k => [k, LEVELS[k].name]), F.set[key], k => setOpt(key, k), '', 'Difficulty'), h('p', { class: 'muted small' }, LEVELS[F.set[key]][hint]));
+}
 function catPick(kind, key, title, presets) {
   const all = catsOf(kind), cur = F.set[key], lv = kind === 'feud' ? LEVELS[F.set.fl].feud : null;
   const num = c => CONTENT[kind].filter(x => (x.c || 'Custom') === c && (!lv || lv.includes(x.d || 2))).length;
   const same = L => cur && L.length === cur.length && L.every(x => cur.includes(x));
-  const chip = (label, on, fn, n) => h('button', { type: 'button', class: 'chip pick' + (on ? ' on' : ''), 'aria-pressed': String(!!on), onclick: fn }, label, n != null ? h('span', { class: 'n' }, n) : null);
-  return [h('h4', null, title), h('div', { class: 'chips' }, chip('All', !cur, () => setOpt(key, null)), Object.entries(presets || {}).map(([n, L]) => { const l = L.filter(c => all.includes(c)); return l.length ? chip(n, same(l), () => setOpt(key, l)) : null; })),
-    h('div', { class: 'chips' }, all.map(c => chip(c, cur && cur.includes(c), () => {
+  const chip = (label, on, fn, n, cls = '') => h('button', { type: 'button', class: 'chip pick ' + cls + (on ? ' on' : ''), 'aria-pressed': String(!!on), onclick: fn }, label, n != null ? h('span', { class: 'n' }, n) : null);
+  const sets = Object.entries(presets || {}).map(([n, L]) => [n, L.filter(c => all.includes(c))]).filter(x => x[1].length), custom = cur && !sets.some(x => same(x[1])), open = custom || chipsOpen;
+  return sect(title, h('div', { class: 'chips' }, chip('All', !cur, () => setOpt(key, null)), sets.map(([n, l]) => chip(n, same(l), () => setOpt(key, l))),
+      !custom ? chip(chipsOpen ? 'Fewer options' : 'Pick my own…', false, () => { chipsOpen = !chipsOpen; rerender(); }, null, 'tog') : null),
+    h('div', { class: 'chips own' + (open ? ' open' : '') }, all.map(c => chip(c, cur && cur.includes(c), () => {
       const next = !cur ? [c] : cur.includes(c) ? cur.filter(x => x !== c) : cur.concat(c); setOpt(key, next.length ? next : null);
-    }, num(c)))),
-    h('p', { class: 'muted small' }, cur ? 'Only the lit ones are used. Tap to add or remove.' : 'Using everything. Tap one to narrow it down.')];
+    }, num(c)))));
 }
-const peekBtn = label => btn(peek ? 'Hide answers' : label, () => { peek = !peek; rerender(); });
-const mirrorNote = onStage => onStage && peek ? h('p', { class: 'muted small' }, 'If the TV mirrors this laptop, everyone can read this.') : null;
-const dots = d => h('span', { class: 'lv l' + (d || 2) }, ['', 'Easy', 'Medium', 'Hard'][d || 2]);
-
-function gameSetup(S, onStage) {
-  const out = [h('div', { class: 'seg tabs', role: 'tablist' }, ['trivia', 'feud', 'jeop', 'deal'].map(k => h('button', { type: 'button', role: 'tab', 'aria-selected': String(gtab === k), class: gtab === k ? 'on' : '', onclick: () => { gtab = k; peek = false; rerender(); } }, GAME_NAME[k])))];
-  if (gtab === 'trivia') out.push(levelPick('tl', 'hint'), catPick('trivia', 'tc', 'Categories', PRESETS),
-    h('h4', null, 'Length'), sel('Rounds', 'tr', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]), sel('Questions per round', 'tp', [[4, '4'], [5, '5'], [6, '6'], [8, '8']]),
-    sel('Timer', 'td', [[0, 'No timer'], [30, '30 seconds'], [45, '45 seconds'], [60, '60 seconds'], [90, '90 seconds']]),
-    h('div', { class: 'p-actions' }, btn('Set up ' + GAME_NAME.trivia, () => doHost({ a: 'trivia.start' }), 'primary')), h('p', { class: 'muted small' }, 'You can change each round’s category, or swap single questions, while teams form.'));
-  if (gtab === 'feud') out.push(levelPick('fl', 'fhint'), catPick('feud', 'fc', 'Survey themes'),
-    h('h4', null, 'Length'), sel('Rounds', 'fr', [[3, '3'], [4, '4'], [5, '5']]),
-    feudLineup(onStage), h('div', { class: 'p-actions' }, btn('Set up ' + GAME_NAME.feud, () => doHost({ a: 'feud.start' }), 'primary'), btn('Deal new surveys', () => doHost({ a: 'fq.deal' }))),
-    h('p', { class: 'muted small' }, 'Changing the difficulty or themes deals again but keeps surveys you picked yourself. You can still change them while teams form.'));
-  if (gtab === 'jeop') {
-    const pool = boardPool(), names = F.set.board.map(c => c.name);
-    out.push(levelPick('jl', 'hint'), h('h4', null, 'The board'), h('div', { class: 'p-list' }, F.set.board.map((col, i) => h('div', { class: 'p-claim' },
-      h('select', { class: 'grow', 'aria-label': 'Category ' + (i + 1), onchange: e => doHost({ a: 'board.set', i, name: e.target.value }) }, Object.keys(KINDS).map(k => { const L = pool.filter(c => c.k === k && (c.name === col.name || !names.includes(c.name))); return L.length ? h('optgroup', { label: KINDS[k] }, L.map(c => h('option', { value: c.name, selected: c.name === col.name }, c.name))) : null; })),
-      btn('Shuffle', () => doHost({ a: 'board.swap', i }), 'small'),
-      peek ? h('ol', { class: 'review wideList' }, col.clues.map((x, r) => h('li', null, dots(x.d), ' ' + x.q, h('b', null, ' ' + x.a + ' '), btn('Swap', () => doHost({ a: 'board.clue', i, r }), 'tiny')))) : null))),
-      h('div', { class: 'p-actions' }, btn('Deal a new board', () => doHost({ a: 'board.deal' })), peekBtn('Show clues and answers'), btn('Play ' + GAME_NAME.jeop, () => doHost({ a: 'jeop.start' }), 'primary')), mirrorNote(onStage),
-      h('p', { class: 'muted small' }, 'A new board mixes pop culture, knowledge, lifestyle and wordplay, and skips categories you have already played.'));
-  }
-  if (gtab === 'deal') out.push(sel('Contestant', 'dc', [['random', 'Pick at random']].concat(F.players.map(p => [p.id, p.name]))), h('div', { class: 'p-actions' }, btn('Play ' + GAME_NAME.deal, () => doHost({ a: 'deal.start', pid: F.set.dc }), 'primary')));
+// ----- Lineups: what will be asked, round by round. Same controls for every game. -----
+const answersBtn = k => btn(veil[k] ? 'Show answers' : 'Hide answers', () => { veil[k] = !veil[k]; picked = ''; rerender(); }, 'small');
+const lineHead = (title, k, deal) => h('div', { class: 'lhead' }, h('h4', null, title), h('span', { class: 'p-actions' }, answersBtn(k), deal ? btn('Deal again', () => doHost({ a: deal }), 'small') : null));
+const editItem = (kind, key) => () => { const i = CONTENT[kind].findIndex(y => qKey(kind, y) === key); if (i >= 0) { edit = { kind, i, back: true }; rerender(); } };
+// One question or clue. Tap it for Swap, Choose another and Edit.
+function qRow(id, x, tag, acts) {
+  const on = picked === id;
+  return h('li', { class: 'qrow' + (on ? ' on' : '') + (x.gone ? ' past' : '') },
+    h(acts ? 'button' : 'div', { type: acts ? 'button' : null, class: 'qmain', 'aria-expanded': acts ? String(on) : null, onclick: acts ? () => { picked = on ? '' : id; rerender(); } : null },
+      h('span', { class: 'qtag' }, tag), h('span', { class: 'qt' }, x.q, h('b', null, x.a)), dots(x.d)),
+    on && acts ? h('div', { class: 'p-actions' }, acts.map(a => Array.isArray(a) ? btn(a[0], () => { picked = ''; a[1](); }, 'small') : a)) : null);
+}
+function triviaLineup(onStage) {
+  const Q = trivQs(), live = trivOn() && F.trivia.phase !== 'setup', per = parseInt(F.set.tp) || 5, V = veil.trivia;
+  const cats = [MIXED].concat(catsOf('trivia').filter(c => CONTENT.trivia.filter(x => (x.c || 'Custom') === c).length >= Math.min(per, 4)));
+  return sect(lineHead(live ? 'All rounds' : 'Tonight’s rounds', 'trivia', trivOn() ? null : 'tq.deal'), V ? null : spoil(onStage),
+    h('div', { class: 'cards' }, Q.map((R, r) => { const open = trivOpen(r), now = live && r === F.trivia.r, past = live && r < F.trivia.r; return h('article', { class: 'scard' + (now ? ' now' : '') + (past ? ' past' : '') },
+      h('header', null, h('b', null, 'Round ' + (r + 1)), open
+        ? [h('select', { class: 'grow', 'aria-label': 'Round ' + (r + 1) + ' category', onchange: e => doHost({ a: 'tq.cat', r, cat: e.target.value }) }, (cats.includes(R.cat) ? cats : [R.cat].concat(cats)).map(c => h('option', { value: c, selected: c === R.cat }, c))), btn('Swap all', () => doHost({ a: 'tq.cat', r, cat: R.cat }), 'small')]
+        : h('span', { class: 'muted' }, R.cat + (now ? ' · playing now' : ' · played'))),
+      V ? h('p', { class: 'muted small' }, mixText(R.qs)) : h('ol', { class: 'qlist' }, R.qs.map((x, i) => qRow('t' + r + '-' + i, x, i + 1, open ? [['Swap', () => doHost({ a: 'tq.swap', r, i })], ['Choose another', () => { edit = { kind: 'trivia', i: null, slot: { r, i } }; efil = { c: R.cat === MIXED ? '' : R.cat, d: '', s: '' }; rerender(); }], ['Edit', editItem('trivia', x.q)]] : null))));
+    })));
+}
+const mixText = L => { const n = [1, 2, 3].map(k => L.filter(x => (x.d || 2) === k).length); return ['easy', 'medium', 'hard'].map((t, i) => n[i] ? n[i] + ' ' + t : '').filter(Boolean).join(', '); };
+const surveyAnswers = x => h('ol', { class: 'sans' }, x.a.map(a => h('li', null, h('span', null, a[0]), h('b', null, a[1]))));
+function feudLineup(onStage) {
+  const Q = feudQs(), G = feudOn() ? F.feud : null, live = G && G.phase !== 'setup', V = veil.feud;
+  return sect(lineHead(live ? 'The other rounds' : 'Tonight’s surveys', 'feud', G ? null : 'fq.deal'), V ? null : spoil(onStage),
+    h('div', { class: 'cards' }, Q.map((x, r) => { const now = live && r === G.r, past = live && r < G.r, mult = feudMult(Q.length, r); if (now) return null; return h('article', { class: 'scard' + (past ? ' past' : '') },
+      h('header', null, h('b', null, 'Round ' + (r + 1)), mult > 1 ? h('span', { class: 'mult' }, 'points ×' + mult) : null, dots(x.d), h('span', { class: 'muted small' }, past ? 'Played' : x.c || 'Custom')),
+      h('p', { class: 'sq' }, x.q), V ? h('p', { class: 'muted small' }, x.a.length + ' answers') : surveyAnswers(x),
+      feudOpen(r) ? h('div', { class: 'p-actions' }, btn('Swap', () => doHost({ a: 'fq.swap', r }), 'small'), btn('Choose another', () => { edit = { kind: 'feud', i: null, slot: { r } }; efil = { c: '', d: '', s: '' }; rerender(); }, 'small'), btn('Edit', editItem('feud', x.q), 'small')) : null); })));
+}
+function boardLineup(onStage) {
+  const J = F.screen === 'jeop' && F.jeop && F.jeop.phase !== 'done' ? F.jeop : null, B = J ? J.cats : F.set.board, V = veil.jeop, pool = J ? [] : boardPool(), names = B.map(c => c.name);
+  return sect(lineHead(J ? 'All clues' : 'Tonight’s board', 'jeop', J ? null : 'board.deal'), V ? null : spoil(onStage),
+    J && V ? null : h('div', { class: 'cards' }, B.map((col, i) => h('article', { class: 'scard' },
+      h('header', null, J ? h('b', null, col.name) : [h('select', { class: 'grow', 'aria-label': 'Category ' + (i + 1), onchange: e => doHost({ a: 'board.set', i, name: e.target.value }) }, Object.keys(KINDS).map(k => { const L = pool.filter(c => c.k === k && (c.name === col.name || !names.includes(c.name))); return L.length ? h('optgroup', { label: KINDS[k] }, L.map(c => h('option', { value: c.name, selected: c.name === col.name }, c.name))) : null; })),
+        btn('Swap', () => doHost({ a: 'board.swap', i }), 'small')]),
+      V ? null : h('ol', { class: 'qlist' }, col.clues.map((x, r) => x.q ? qRow('b' + i + '-' + r, Object.assign({}, x, { gone: J && J.done[i][r] }), JEOP_VALUES[r], J ? null : [['Swap', () => doHost({ a: 'board.clue', i, r })], ['Choose another', () => { edit = { kind: 'clues', i2: i, r }; rerender(); }],
+        ['Edit', CONTENT.jeop.some(c => c.name === col.name) ? editItem('jeop', col.name) : editItem('trivia', x.q)]]) : null))))));
+}
+// ----- Play tab in the lobby: pick a game, set it up, start it -----
+function gameSetup(onStage) {
+  const S1 = [seg(['trivia', 'feud', 'jeop', 'deal'].map(k => [k, GAME_NAME[k].replace('The ', '')]), gtab, k => { gtab = k; picked = ''; rerender(); }, 'tabs', 'Game')];
+  if (F.back) S1.unshift(h('div', { class: 'resume' }, h('span', { class: 'grow' }, h('b', null, GAME_NAME[F.back]), ' is paused where you left it.'), btn('Go back to it', () => doHost({ a: 'resume' }), 'small primary')));
+  const two = (l, r) => S1.concat(h('div', { class: 'split' }, h('div', { class: 'col' }, l), h('div', { class: 'col' }, r)));
+  if (gtab === 'trivia') return two([levelPick('tl', 'hint'), catPick('trivia', 'tc', 'Categories', PRESETS),
+    sect('Length', h('div', { class: 'flds' }, sel('Rounds', 'tr', [2, 3, 4, 5, 6].map(n => [n, n])), sel('Per round', 'tp', [4, 5, 6, 8].map(n => [n, n])), sel('Timer', 'td', [[0, 'Off'], [30, '30 sec'], [45, '45 sec'], [60, '60 sec'], [90, '90 sec']])))], triviaLineup(onStage));
+  if (gtab === 'feud') return two([levelPick('fl', 'fhint'), catPick('feud', 'fc', 'Themes'), sect('Length', h('div', { class: 'flds' }, sel('Rounds', 'fr', [3, 4, 5].map(n => [n, n]))))], feudLineup(onStage));
+  if (gtab === 'jeop') return two([levelPick('jl', 'hint'), sect(null, h('p', { class: 'muted small' }, 'Six categories of five clues, easiest at 200. A new deal mixes pop culture, knowledge, lifestyle and wordplay, and skips categories you have played.'))], boardLineup(onStage));
+  return S1.concat(sect('Contestant', h('div', { class: 'names' }, [['random', 'Pick at random']].concat(F.players.map(p => [p.id, p.name])).map(([v, t]) => h('button', { type: 'button', class: 'chip pick' + (F.set.dc === v ? ' on' : ''), 'aria-pressed': String(F.set.dc === v), onclick: () => setOpt('dc', v) }, t))),
+    h('p', { class: 'muted small' }, 'No questions to set up. The contestant keeps one of 20 cases, worth ' + money(DEAL_VALUES[0]) + ' to ' + money(DEAL_VALUES[19]) + ', and opens the rest while the Banker makes offers.')));
+}
+// ----- Play tab during a game: what the host needs to read out and tap, first -----
+const nowCard = (meta, ...kids) => h('section', { class: 'flive' }, h('div', { class: 'fmeta' }, meta), kids);
+function triviaLive(S, T, onStage) {
+  const teams = Array.from({ length: NT() }, (_, t) => t);
+  if (T.phase === 'setup') return h('div', { class: 'split' }, h('div', { class: 'col' }, sect('Teams', h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#pt-new'); if (i.value.trim()) doHost({ a: 'pt.add', name: i.value }); i.value = ''; } },
+      h('input', { id: 'pt-new', maxlength: 18, placeholder: 'Add a team by name', autocomplete: 'off', 'aria-label': 'Team name' }), btn('Add', null, '', { type: 'submit' })),
+    h('div', { class: 'p-actions' }, h('span', { class: 'muted small mid' }, 'Or split everyone into'), [2, 3, 4].map(n => twoStep('pta' + n, n + ' teams', () => doHost({ a: 'pt.auto', n }), 'small'))),
+    h('div', { class: 'p-list' }, teams.map(t => h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, h('b', null, tn(t)), h('div', { class: 'muted small' }, F.players.filter(p => p.pt === t).map(p => p.name).join(', ') || 'Nobody yet')),
+      btn(F.pt.locked[t] ? 'Unlock' : 'Lock', () => doHost({ a: 'pt.lock', t, on: !F.pt.locked[t] }), 'small'), twoStep('ptx' + t, 'Remove', () => doHost({ a: 'pt.remove', t }), 'small danger'))))),
+    F.players.length ? sect('Players. Tap to move', h('div', { class: 'names' }, F.players.map(p => h('button', { type: 'button', class: 'pmove', onclick: () => doHost({ a: 'setPT', id: p.id, t: p.pt == null ? 0 : p.pt + 1 }) }, h('span', null, p.name), h('small', null, p.pt == null ? 'No team' : tn(p.pt)))))) : null), h('div', { class: 'col' }, triviaLineup(onStage)));
+  const R = T.rounds[T.r], cur = R.qs[T.i], out = [];
+  if (T.phase === 'question' || T.phase === 'mark') out.push(nowCard([h('b', null, 'Round ' + (T.r + 1) + ' of ' + T.rounds.length), h('span', null, R.cat), h('span', null, 'Question ' + (T.i + 1) + ' of ' + R.qs.length)],
+    h('p', { class: 'sq big1' }, cur.q), h('p', { class: 'secret' }, cur.a, cur.alt ? h('span', { class: 'muted small' }, ' also ' + cur.alt.join(', ')) : null),
+    T.phase === 'question' ? h('div', { class: 'p-list' }, teams.map(t => { const id = 'te-' + T.r + '-' + T.i + '-' + t, a = T.answers[t]; return h('form', { class: 'tarow' + (a ? ' in' : ''), onsubmit: e => { e.preventDefault(); const i = $('#' + id); if (i.value.trim()) doHost({ a: 'trivia.enter', t, text: i.value }); i.value = ''; } },
+        h('div', null, h('b', null, tn(t)), h('div', { class: 'small ' + (a ? '' : 'muted') }, a ? '“' + a.text + '” from ' + a.by : 'Nothing yet')), h('input', { id, maxlength: 60, placeholder: 'Type it for them', autocomplete: 'off', 'aria-label': 'Answer for ' + tn(t) }), btn('Set', null, 'small', { type: 'submit' })); }))
+      : h('div', { class: 'p-list' }, teams.map(t => h('button', { type: 'button', class: 'p-ans' + (T.marks[t] ? ' hint' : ''), onclick: () => doHost({ a: 'trivia.mark', t }) }, h('span', { class: 'grow' }, h('b', null, tn(t)), h('div', null, T.answers[t] ? T.answers[t].text : 'No answer')), h('b', { class: T.marks[t] ? 'yes' : 'no' }, T.marks[t] ? 'Right' : 'Wrong')))),
+    T.phase === 'mark' ? h('p', { class: 'muted small' }, 'Tap a team to flip its mark.') : null, spoil(onStage)));
+  else out.push(sect(T.phase === 'done' ? 'Final scores' : 'Scores after round ' + (T.r + 1), h('div', { class: 'p-list' }, teams.map(t => ({ t, v: T.score[t] })).sort((a, b) => b.v - a.v).map(x => h('div', { class: 'p-claim' }, h('b', { class: 'grow' }, tn(x.t)), h('b', { class: 'yes' }, x.v))))));
+  if (T.phase !== 'done') out.push(triviaLineup(false));
   return out;
 }
-function triviaLineup(T, onStage) {
-  const cats = [MIXED].concat(catsOf('trivia').filter(c => CONTENT.trivia.filter(x => (x.c || 'Custom') === c).length >= 4));
-  return [h('h4', null, 'Rounds. Change anything before you start'), h('div', { class: 'p-list' }, T.rounds.map((R, r) => h('div', { class: 'p-claim' }, h('b', null, r + 1),
-    h('select', { class: 'grow', 'aria-label': 'Round ' + (r + 1) + ' category', onchange: e => doHost({ a: 'trivia.cat', r, cat: e.target.value }) }, (cats.includes(R.cat) ? cats : [R.cat].concat(cats)).map(c => h('option', { value: c, selected: c === R.cat }, c))),
-    btn('New questions', () => doHost({ a: 'trivia.cat', r, cat: R.cat }), 'small'),
-    peek ? h('ol', { class: 'review wideList' }, R.qs.map((x, i) => h('li', null, dots(x.d), ' ' + x.q, h('b', null, ' ' + x.a + ' '), btn('Swap', () => doHost({ a: 'trivia.swap', r, i }), 'tiny')))) : null))),
-    h('div', { class: 'p-actions' }, peekBtn('Show questions and answers')), mirrorNote(onStage)];
-}
-// ----- Feud: every survey with its answers, before and during the game -----
-const browseFeud = slot => () => { edit = { kind: 'feud', i: null, slot }; efil = { c: '', d: '', s: '' }; rerender(); };
-const surveyAnswers = x => h('ol', { class: 'sans' }, x.a.map(a => h('li', null, h('span', null, a[0]), h('b', null, a[1]))));
-function surveyCard(x, r, n) {
-  const G = feudOn() ? F.feud : null, open = feudOpen(r), now = G && G.phase !== 'setup' && r === G.r, past = G && G.phase !== 'setup' && r < G.r, mult = feudMult(n, r);
-  return h('article', { class: 'scard' + (now ? ' now' : '') + (past ? ' past' : '') },
-    h('header', null, h('b', null, 'Round ' + (r + 1)), mult > 1 ? h('span', { class: 'mult' }, 'points ×' + mult) : null, dots(x.d), h('span', { class: 'muted small' }, now ? 'Playing now' : past ? 'Played' : x.pin ? 'Your pick · ' + x.c : x.c || 'Custom')),
-    h('p', { class: 'sq' }, x.q), veil ? h('p', { class: 'muted small' }, x.a.length + ' answers, hidden') : surveyAnswers(x),
-    open ? h('div', { class: 'p-actions' }, btn('Swap', () => doHost({ a: 'fq.swap', r }), 'small'), btn('Choose another', browseFeud(r), 'small'),
-      btn('Edit', () => { const i = CONTENT.feud.findIndex(y => y.q === x.q); if (i >= 0) { edit = { kind: 'feud', i, back: true }; rerender(); } }, 'small')) : null);
-}
-function feudLineup(onStage) {
-  const Q = feudQs(), live = feudOn() && F.feud.phase !== 'setup';
-  return [h('div', { class: 'p-row' }, h('h4', { class: 'grow' }, live ? 'All rounds' : 'Tonight’s surveys and answers'), btn(veil ? 'Show answers' : 'Hide answers', () => { veil = !veil; rerender(); }, 'small quiet')),
-    onStage && !veil ? h('p', { class: 'warn small' }, 'This laptop’s screen shows the answers. If guests can see it, hide them or use the host remote on your phone.') : null,
-    h('div', { class: 'p-list' }, Q.map((x, r) => surveyCard(x, r, Q.length))),
-    btn('Browse all ' + CONTENT.feud.length + ' surveys', browseFeud(null), 'block')];
-}
-// The round being played: question, answers and strike together at the top of the panel.
 function feudLive(S, G, onStage) {
+  if (G.phase === 'done') return sect('Final score', h('div', { class: 'p-list' }, [0, 1].map(t => h('div', { class: 'p-claim' }, h('b', { class: 'grow' }, TEAM[t]), h('b', { class: 'yes' }, G.score[t])))));
+  if (G.phase === 'setup') return h('div', { class: 'split' }, h('div', { class: 'col' }, sect('Teams. Tap a name to switch', h('div', { class: 'duo' }, [0, 1].map(t => h('div', { class: 'scard side' + t }, h('header', null, h('b', null, TEAM[t])), F.players.filter(p => p.team === t).map(p => h('button', { type: 'button', class: 'pmove', onclick: () => doHost({ a: 'setTeam', id: p.id, team: 1 - t }) }, p.name))))),
+      F.players.some(p => p.team == null) ? h('div', { class: 'names' }, F.players.filter(p => p.team == null).map(p => h('button', { type: 'button', class: 'pmove', onclick: () => doHost({ a: 'setTeam', id: p.id, team: 0 }) }, h('span', null, p.name), h('small', null, 'No team')))) : null)), h('div', { class: 'col' }, feudLineup(onStage)));
   const src = G.qs[G.r], mult = feudMult(G.n, G.r), live = ['faceoff', 'play', 'steal'].includes(G.phase), g = G.guess, hit = g && g.m >= 0 && !G.rev[g.m] ? src.a[g.m] : null;
   const who = G.phase === 'faceoff' ? (G.buzz ? G.buzz.name + ' buzzed first' : 'Face-off') : G.phase === 'play' ? TEAM[G.turn] + ' is playing' : G.phase === 'steal' ? TEAM[1 - G.turn] + ' can steal' : TEAM[G.awardedTo] + ' won ' + G.pot;
-  return h('section', { class: 'flive' },
-    h('div', { class: 'fmeta' }, h('b', null, 'Round ' + (G.r + 1) + ' of ' + G.n + (mult > 1 ? ' ×' + mult : '')), h('span', null, who), h('span', null, 'Pot ', h('b', null, G.pot)), h('span', { class: 'fx', 'aria-label': G.strikes + ' strikes' }, [0, 1, 2].map(i => h('i', { class: i < G.strikes ? 'on' : '' }, '✕')))),
+  return [nowCard([h('b', null, 'Round ' + (G.r + 1) + ' of ' + G.n + (mult > 1 ? ' ×' + mult : '')), h('span', null, who), h('span', null, 'Pot ', h('b', null, G.pot)), h('span', { class: 'fx', 'aria-label': G.strikes + ' strikes' }, [0, 1, 2].map(i => h('i', { class: i < G.strikes ? 'on' : '' }, '✕')))],
     h('p', { class: 'sq big1' }, src.q),
     g ? h('div', { class: 'p-guess' }, h('div', null, g.name + ' says: ', h('b', null, g.text)), h('div', { class: 'p-actions' }, hit ? btn('Yes: ' + hit[0] + ' (' + hit[1] + ')', () => doHost({ a: 'feud.reveal', i: g.m }), 'primary good') : h('span', { class: 'muted small' }, 'No match found. Tap an answer below if you disagree.'), btn('Not up there', () => doHost({ a: 'feud.strike' }), 'danger'))) : null,
-    h('div', { class: 'p-list' }, src.a.map((x, i) => h('button', { type: 'button', class: 'p-ans fa' + (G.rev[i] ? ' shown' : '') + (g && g.m === i ? ' hint' : ''), disabled: G.rev[i], onclick: () => doHost({ a: 'feud.reveal', i }) },
-      h('span', { class: 'fi' }, i + 1), h('span', { class: 'grow' }, x[0]), h('span', { class: 'fs' }, G.rev[i] ? 'On the board' : live ? 'Tap to reveal' : 'Not guessed'), h('b', null, x[1])))),
+    h('div', { class: 'answers' }, src.a.map((x, i) => h('button', { type: 'button', class: 'p-ans fa' + (G.rev[i] ? ' shown' : '') + (g && g.m === i ? ' hint' : ''), disabled: G.rev[i], onclick: () => doHost({ a: 'feud.reveal', i }) },
+      h('span', { class: 'fi' }, i + 1), h('span', { class: 'grow' }, x[0]), G.rev[i] ? h('span', { class: 'fs' }, 'On the TV') : null, h('b', null, x[1])))),
     h('div', { class: 'two' }, live ? btn(G.phase === 'steal' ? 'Steal fails ✕' : 'Strike ✕', () => doHost({ a: 'feud.strike' }), 'danger grow') : !G.rev.every(Boolean) ? btn('Show the rest on the TV', () => doHost({ a: 'feud.revealAll' }), 'grow') : null,
-      G.undo ? btn('Undo last tap', () => doHost({ a: 'feud.undo' }), 'grow') : null),
-    onStage ? h('p', { class: 'warn small' }, 'If the TV mirrors this laptop, guests can read these. Use the host remote on a phone instead.') : null);
+      G.undo ? btn('Undo last tap', () => doHost({ a: 'feud.undo' }), 'grow') : null), live ? h('p', { class: 'muted small' }, 'Tap an answer to show it on the TV.') : null, spoil(onStage)), feudLineup(false)];
 }
-
+function jeopLive(S, J, onStage) {
+  if (J.phase === 'done') return sect('Final', gainList(S, J.totals, 9));
+  if (J.phase === 'board') return [sect('Pick the clue' + (J.picker ? '. ' + nameOf(S, J.picker) + ' chooses' : ''), h('div', { class: 'cards' }, J.cats.map((col, c) => h('article', { class: 'scard' }, h('header', null, h('b', null, col.name)), h('div', { class: 'vals' }, JEOP_VALUES.map((v, r) => h('button', { type: 'button', class: 'jtile' + (J.done[c][r] ? ' gone' : ''), disabled: J.done[c][r], onclick: () => doHost({ a: 'jeop.pick', c, r }) }, v))))))), boardLineup(onStage)];
+  const cl = J.cats[J.cur.c].clues[J.cur.r];
+  return nowCard([h('b', null, J.cats[J.cur.c].name), h('span', null, JEOP_VALUES[J.cur.r] + ' points')], h('p', { class: 'sq big1' }, cl.q), h('p', { class: 'secret' }, cl.a),
+    J.phase === 'clue' ? [h('h4', null, J.queue.length ? nameOf(S, J.queue[0]) + ' buzzed first' : 'Who buzzed? Tap a name'), h('div', { class: 'names' }, F.players.map(p => h('button', { type: 'button', class: 'pmove' + (J.out.includes(p.id) ? ' done' : '') + (J.queue[0] === p.id ? ' hint' : ''), disabled: J.out.includes(p.id) || J.queue.includes(p.id), onclick: () => doHost({ a: 'jeop.hit', pid: p.id }) }, h('span', null, p.name), J.queue.includes(p.id) ? h('small', null, '#' + (J.queue.indexOf(p.id) + 1)) : J.out.includes(p.id) ? h('small', null, 'Missed') : null)))] : h('p', null, J.last && J.last.ok ? nameOf(S, J.last.pid) + ' got it.' : 'Nobody got it.'), spoil(onStage));
+}
+function dealLive(S, D) {
+  return nowCard([h('b', null, nameOf(S, D.pid)), D.own != null ? h('span', null, 'Holds case ' + (D.own + 1)) : null, D.offers && D.offers.length ? h('span', null, 'Last offer ' + money(D.offers[D.offers.length - 1])) : null],
+    h('p', { class: 'sq big1' }, dealStatus(S)), D.phase === 'offer' ? [h('p', { class: 'bigmoney' }, money(D.offer)), voteBars(S)] : null, ['pick', 'open'].includes(D.phase) ? dealCases(S, i => doHost({ a: 'deal.pick', i })) : null);
+}
+// ----- Other tabs -----
+function questionsTab() {
+  const go = kind => () => { edit = { kind, i: null }; efil = { c: '', d: '', s: '' }; rerender(); };
+  return [sect('All questions and answers', h('div', { class: 'libs' }, [['trivia', 'Trivia questions', CONTENT.trivia.length, 'questions'], ['feud', 'Feud surveys', CONTENT.feud.length, 'surveys'], ['jeop', 'Board categories', CONTENT.jeop.length, 'themed categories']].map(([k, t, n, u]) => h('button', { type: 'button', class: 'lib', onclick: go(k) }, h('b', null, t), h('span', { class: 'muted small' }, n + ' ' + u + '. Read, search, add or edit'))))),
+    sect('Add fresh ones', h('div', { class: 'p-actions' }, h('select', { id: 'fx-cat', class: 'full', 'aria-label': 'Topic to fetch' }, Object.entries(TTA_CATS).map(([v, t]) => h('option', { value: v }, t))),
+        btn('Fetch trivia', () => doHost({ a: 'content.fetch', which: 'trivia', cat: $('#fx-cat').value })), btn('Fetch surveys', () => doHost({ a: 'content.fetch', which: 'feud' }))),
+      h('p', { class: 'muted small', role: 'status' }, F.srcNote || 'Fetched questions match your trivia difficulty and get their own category. Nobody has checked them.'),
+      CONTENT.trivia.concat(CONTENT.feud).some(x => FRESH.test(x.c)) ? h('div', { class: 'p-actions' }, twoStep('dropf', 'Remove fetched questions', () => doHost({ a: 'content.dropFresh' }), 'small danger')) : null),
+    sect('Backup', h('p', { class: 'muted small' }, 'Your changes are saved in the host laptop’s browser. Copy them if you might clear it or switch laptops.'),
+      h('div', { class: 'p-actions' }, btn('Copy my changes', () => { const t = JSON.stringify(deltaAll()); try { navigator.clipboard.writeText(t).catch(() => { $('#imp').value = t; }); } catch (e) { $('#imp').value = t; } })),
+      h('textarea', { id: 'imp', rows: 2, placeholder: 'Paste a copied backup here', 'aria-label': 'Backup text' }), h('div', { class: 'p-actions' }, btn('Load the pasted backup', () => { const i = $('#imp'); if (i.value.trim()) doHost({ a: 'content.import', text: i.value }); i.value = ''; }))),
+    h('p', { class: 'muted small' }, CREDIT)];
+}
+function playersTab() {
+  return sect('Players', h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#p-add'); doHost({ a: 'addPlayer', name: i.value }); i.value = ''; } },
+      h('input', { id: 'p-add', maxlength: 14, placeholder: 'Add a player by name', autocomplete: 'off', 'aria-label': 'Player name' }), btn('Add', null, 'primary', { type: 'submit' })),
+    F.players.length ? h('div', { class: 'cards tight' }, F.players.map(p => h('div', { class: 'prow' }, h('div', { class: 'grow' }, h('b', null, p.name), h('div', { class: 'muted small' }, pts(p.score) + ' points' + (p.phone ? ' · on a phone' : ''))),
+      btn('−100', () => doHost({ a: 'bump', id: p.id, d: -100 }), 'small', { 'aria-label': 'Take 100 points from ' + p.name }), btn('+100', () => doHost({ a: 'bump', id: p.id, d: 100 }), 'small', { 'aria-label': 'Give 100 points to ' + p.name }), twoStep('rm' + p.id, 'Remove', () => doHost({ a: 'removePlayer', id: p.id }), 'small danger')))) : h('p', { class: 'muted' }, 'Nobody yet. Guests appear here when they scan the code. Add names for anyone without a phone.'));
+}
+function moreTab(S, onStage) {
+  const games = ['trivia', 'feud', 'jeop', 'deal'];
+  return [sect('Show on the TV', h('div', { class: 'tiles' }, [['lobby', 'Lobby'], ['scores', 'Leaderboard'], ['prizes', 'Prizes'], ['final', 'Champion']].map(([k, t]) => btn(t, () => doHost({ a: 'goto', screen: k }), S.screen === k ? 'on' : '')), F.back ? btn('Back to ' + GAME_NAME[F.back], () => doHost({ a: 'resume' }), 'primary') : null),
+      games.includes(S.screen) ? h('p', { class: 'muted small' }, 'Your game is kept. You can go back to it from here.') : null),
+    sect('TV screen', h('div', { class: 'p-actions' }, onStage ? btn('Hide host buttons on this screen', () => doHost({ a: 'tv', on: true })) : btn(F.tv ? 'Show host buttons on the TV' : 'Hide host buttons on the TV', () => doHost({ a: 'tv', on: !F.tv })))),
+    onStage ? sect('Host devices', h('div', { class: 'p-actions' }, btn('Host remote and admin codes', () => { drawerOpen = false; hostAct({ a: 'setup', seen: false }); }), btn('Prize admin', () => { drawerMode = 'admin'; renderStage(); }))) : null,
+    sect('Start over', h('div', { class: 'p-actions' }, twoStep('rs', 'Reset all scores', () => doHost({ a: 'resetScores' })), onStage ? twoStep('nr', 'New room', newRoom) : null))];
+}
 function panelView(S, onStage) {
   if (edit) return editorView();
-  const T = F.trivia, G = F.feud, out = [];
-  out.push(h('div', { class: 'p-head' }, h('b', null, 'Host panel'), h('span', { class: 'muted' }, 'Room ' + F.room + ' · ' + F.players.length + ' players'),
-    onStage ? h('span', { class: 'p-actions' }, btn('Prize admin', () => { drawerMode = 'admin'; renderStage(); }, 'small'), btn('Close', () => { drawerOpen = false; renderStage(); }, 'quiet small')) : null));
-  const fl = S.screen === 'feud' && G && G.rev.length && G.phase !== 'done' && G.phase !== 'setup';
-  if (fl) out.push(feudLive(S, G, onStage));
-  out.push(h('div', { class: 'p-actions' }, actionsFor(S).filter(x => !(fl && x.cmd.a === 'feud.strike')).map(x => btn(x.label, () => doHost(x.cmd), x.cls))));
-  if (fl) out.push(feudLineup(false));
-
-  if (S.screen === 'trivia' && T) {
-    const cur = T.rounds[T.r].qs[T.i], teams = Array.from({ length: NT() }, (_, t) => t);
-    if (T.phase === 'question' || T.phase === 'mark') out.push(h('h4', null, 'Correct answer'), h('p', { class: 'secret' }, cur.a));
-    if (T.phase === 'question') out.push(h('h4', null, 'Team answers. Type one in for a team without a phone'), h('div', { class: 'p-list' }, teams.map(t => {
-      const id = 'te-' + T.r + '-' + T.i + '-' + t;
-      return h('form', { class: 'p-claim', onsubmit: e => { e.preventDefault(); const i = $('#' + id); if (i.value.trim()) doHost({ a: 'trivia.enter', t, text: i.value }); i.value = ''; } },
-        h('div', { class: 'grow' }, h('b', null, tn(t)), h('div', { class: 'muted small' }, T.answers[t] ? '“' + T.answers[t].text + '” from ' + T.answers[t].by : 'Nothing yet')),
-        h('input', { id, class: 'grow', maxlength: 60, placeholder: 'Their answer', autocomplete: 'off', 'aria-label': 'Answer for ' + tn(t) }), btn('Set', null, 'small', { type: 'submit' }));
-    })));
-    if (T.phase === 'mark') out.push(h('h4', null, 'Marks. Tap to flip'), h('div', { class: 'p-list' }, teams.map(t => h('button', { type: 'button', class: 'p-ans' + (T.marks[t] ? ' hint' : ''), onclick: () => doHost({ a: 'trivia.mark', t }) },
-      h('span', { class: 'grow' }, tn(t) + ': ' + (T.answers[t] ? T.answers[t].text : 'no answer')), h('b', null, T.marks[t] ? 'Right' : 'Wrong')))));
-    if (T.phase === 'setup') out.push(triviaLineup(T, onStage), h('h4', null, 'Teams'),
-      h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#pt-new'); if (i.value.trim()) doHost({ a: 'pt.add', name: i.value }); i.value = ''; } },
-        h('input', { id: 'pt-new', maxlength: 18, placeholder: 'Add a team by name', autocomplete: 'off', 'aria-label': 'Team name' }), btn('Add', null, '', { type: 'submit' })),
-      h('div', { class: 'p-list' }, teams.map(t => h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, h('b', null, tn(t)), h('div', { class: 'muted small' }, F.players.filter(p => p.pt === t).map(p => p.name).join(', ') || 'Nobody yet')),
-        btn(F.pt.locked[t] ? 'Unlock' : 'Lock', () => doHost({ a: 'pt.lock', t, on: !F.pt.locked[t] }), 'small'), twoStep('ptx' + t, 'Remove', () => doHost({ a: 'pt.remove', t }), 'small danger')))),
-      h('h4', null, 'Players. Tap to move'), h('div', { class: 'p-list' }, F.players.map(p => h('div', { class: 'p-row' }, h('span', { class: 'grow' }, p.name), btn(p.pt == null ? 'No team' : tn(p.pt), () => doHost({ a: 'setPT', id: p.id, t: p.pt == null ? 0 : p.pt + 1 }), 'small')))),
-      h('p', { class: 'muted small' }, 'In a hurry? Split everyone at random:'), h('div', { class: 'p-actions' }, [2, 3, 4].map(n => twoStep('pta' + n, n + ' random teams', () => doHost({ a: 'pt.auto', n }), 'small'))));
-  }
-  if (S.screen === 'feud' && G && G.phase === 'setup') out.push(feudLineup(onStage), h('h4', null, 'Teams. Tap to switch'), h('div', { class: 'p-list' }, F.players.map(p => h('div', { class: 'p-row' }, h('span', { class: 'grow' }, p.name), btn(TEAM[p.team] || 'No team', () => doHost({ a: 'setTeam', id: p.id, team: p.team === 0 ? 1 : 0 }), 'small t' + p.team)))));
-  if (S.screen === 'jeop' && F.jeop) {
-    const J = F.jeop;
-    if (J.cur) out.push(h('h4', null, 'Answer'), h('p', { class: 'secret' }, J.cats[J.cur.c].clues[J.cur.r].a));
-    if (J.phase === 'clue') out.push(h('h4', null, 'Who buzzed? Tap a name'), h('div', { class: 'p-list' }, F.players.map(p => h('button', { type: 'button', class: 'p-ans' + (J.out.includes(p.id) ? ' done' : '') + (J.queue[0] === p.id ? ' hint' : ''), disabled: J.out.includes(p.id) || J.queue.includes(p.id), onclick: () => doHost({ a: 'jeop.hit', pid: p.id }) },
-      h('span', { class: 'grow' }, p.name), h('b', null, J.queue.includes(p.id) ? '#' + (J.queue.indexOf(p.id) + 1) : '')))));
-    if (J.phase === 'board') out.push(h('h4', null, 'Pick the clue'), jeopBoard(S));
-  }
-  if (S.screen === 'deal' && S.deal && ['pick', 'open'].includes(S.deal.phase)) out.push(h('h4', null, dealStatus(S)), dealCases(S, i => doHost({ a: 'deal.pick', i })));
-
-  if (S.screen === 'lobby') {
-    out.push(h('h4', null, 'Game setup'), gameSetup(S, onStage));
-    const cnt = k => ' (' + CONTENT[k].length + ')', go = kind => () => { edit = { kind, i: null }; efil = { c: '', d: '', s: '' }; rerender(); };
-    out.push(h('h4', null, 'All questions and answers. Browse or change'), h('div', { class: 'p-actions' }, btn('Trivia' + cnt('trivia'), go('trivia')), btn('Feud surveys' + cnt('feud'), go('feud')), btn('Big Board' + cnt('jeop'), go('jeop'))),
-      h('p', { class: 'muted small' }, CREDIT),
-      h('div', { class: 'p-claim' }, h('select', { id: 'fx-cat', class: 'grow', 'aria-label': 'Topic to fetch' }, Object.entries(TTA_CATS).map(([v, t]) => h('option', { value: v }, t))),
-        btn('Fetch more trivia', () => doHost({ a: 'content.fetch', which: 'trivia', cat: $('#fx-cat').value }), 'small'), btn('Fetch more surveys', () => doHost({ a: 'content.fetch', which: 'feud' }), 'small')),
-      h('p', { class: 'muted small', role: 'status' }, F.srcNote || 'Fetched questions match your trivia difficulty and get their own category. Nobody has checked them.'),
-      CONTENT.trivia.concat(CONTENT.feud).some(x => FRESH.test(x.c)) ? h('div', { class: 'p-actions' }, twoStep('dropf', 'Remove fetched questions', () => doHost({ a: 'content.dropFresh' }), 'small danger')) : null);
-    out.push(h('h4', null, 'Players'),
-      h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#p-add'); doHost({ a: 'addPlayer', name: i.value }); i.value = ''; } },
-        h('input', { id: 'p-add', maxlength: 14, placeholder: 'Add a player by name', autocomplete: 'off', 'aria-label': 'Player name' }), btn('Add', null, '', { type: 'submit' })),
-      h('div', { class: 'p-list' }, F.players.map(p => h('div', { class: 'p-row' }, h('span', { class: 'grow' }, p.name, h('span', { class: 'muted' }, ' ' + pts(p.score))),
-        btn('−100', () => doHost({ a: 'bump', id: p.id, d: -100 }), 'small quiet'), btn('+100', () => doHost({ a: 'bump', id: p.id, d: 100 }), 'small quiet'),
-        twoStep('rm' + p.id, 'Remove', () => doHost({ a: 'removePlayer', id: p.id }), 'small danger')))));
-    if (onStage) out.push(h('h4', null, 'Host devices'), btn('Show the host remote and admin codes', () => { drawerOpen = false; hostAct({ a: 'setup', seen: false }); }));
-    out.push(h('h4', null, 'Start over'), h('div', { class: 'p-actions' }, twoStep('rs', 'Reset all scores', () => doHost({ a: 'resetScores' })),
-      onStage ? twoStep('nr', 'Close this room and open a new one', newRoom) : null));
-  }
-  return out;
+  const G = S.screen, playing = ['trivia', 'feud', 'jeop', 'deal'].includes(G) && F[G], acts = actionsFor(S).filter(x => x.cmd.a !== 'feud.strike');
+  const head = [h('div', { class: 'p-head' }, h('b', null, 'Host'), h('span', { class: 'muted' }, 'Room ' + F.room + ' · ' + F.players.length + (F.players.length === 1 ? ' player' : ' players')), onStage ? btn('Close', () => { drawerOpen = false; renderStage(); }, 'small') : null),
+    seg([['play', playing ? 'Game' : 'Games'], ['questions', 'Questions'], ['players', 'Players'], ['more', 'More']], ptab, k => { ptab = k; picked = ''; rerender(); const s = onStage ? $('#drawer') : $('#client'); if (s) s.scrollTop = 0; }, 'nav', 'Host panel')];
+  if (ptab === 'questions') return shell(head, questionsTab());
+  if (ptab === 'players') return shell(head, playersTab());
+  if (ptab === 'more') return shell(head, moreTab(S, onStage));
+  if (G === 'lobby') return shell(head, gameSetup(onStage), btn('Start ' + GAME_NAME[gtab], () => { picked = ''; doHost(gtab === 'deal' ? { a: 'deal.start', pid: F.set.dc } : { a: gtab + '.start' }); }, 'primary grow'));
+  const main = acts.filter(x => /primary/.test(x.cls)), rest = acts.filter(x => !/primary/.test(x.cls)), b = x => btn(x.label, () => doHost(x.cmd), x.cls);
+  const body = !playing ? sect('On the TV now', h('p', { class: 'sq big1' }, { scores: 'Leaderboard', prizes: 'Prizes', final: 'Champion of the night' }[G] || '')) : G === 'trivia' ? triviaLive(S, F.trivia, onStage) : G === 'feud' ? feudLive(S, F.feud, onStage) : G === 'jeop' ? jeopLive(S, F.jeop, onStage) : dealLive(S, F.deal && Object.assign({}, S.deal, { offers: F.deal.offers }));
+  const list = [].concat(body), at = list.length > 1 ? 1 : list.length;
+  if (rest.length) list.splice(at, 0, h('div', { class: 'p-actions rest' }, rest.map(b)));
+  return shell(head, list, main.map(x => btn(x.label, () => doHost(x.cmd), x.cls + ' grow')));
 }
+// ----- Browsing, choosing and editing questions -----
 function editorView() {
-  const kind = edit.kind, list = CONTENT && CONTENT[kind], out = [];
-  const slot = kind === 'feud' && edit.slot != null ? edit.slot : null, leave = () => { if (edit.i != null && !edit.back) edit.i = null; else edit = null; editErr = ''; rerender(); };
-  const title = slot != null && edit.i == null ? 'Pick round ' + (slot + 1) : { trivia: 'Trivia questions', feud: 'Feud surveys', jeop: 'Big Board categories' }[kind];
-  out.push(h('div', { class: 'p-head' }, h('b', null, title), btn(edit.i != null && !edit.back ? 'Back to the list' : edit.back || slot != null ? 'Cancel' : 'Done', leave, 'small')));
-  if (!list) { out.push(h('p', { class: 'muted' }, 'Loading the questions from the host screen…')); return out; }
-  if (edit.i == null) {
-    if (slot == null) out.push(btn(kind === 'jeop' ? 'Add a category' : 'Add a new one', () => { edit.i = -1; rerender(); }, 'primary'));
-    const D3 = [['', 'Any difficulty'], ['1', 'Easy'], ['2', 'Medium'], ['3', 'Hard']], pickF = (key, label, L) => h('select', { class: 'grow', 'aria-label': label, onchange: e => { efil[key] = e.target.value; rerender(); } }, L.map(([v, t]) => h('option', { value: v, selected: efil[key] === v }, t)));
-    out.push(h('div', { class: 'p-row' }, kind !== 'jeop' ? [pickF('c', 'Category', [['', 'All categories']].concat(catsOf(kind).map(c => [c, c]))), pickF('d', 'Difficulty', D3)] : null,
-      h('input', { id: 'ed-find', class: 'grow find', type: 'search', placeholder: 'Search', 'aria-label': 'Search', value: efil.s, autocomplete: 'off', oninput: e => { efil.s = e.target.value; rerender(); } })));
-    const q = efil.s.trim().toLowerCase(), hits = list.map((it, i) => ({ it, i })).filter(({ it }) => (kind === 'jeop' || ((!efil.c || (it.c || 'Custom') === efil.c) && (!efil.d || String(it.d || 2) === efil.d))) && (!q || JSON.stringify(it).toLowerCase().includes(q)));
-    out.push(h('p', { class: 'muted small' }, hits.length > 40 && !efil.all ? 'Showing 40 of ' + hits.length + '. Filter, search, or show them all below.' : hits.length + ' shown'));
-    const Qn = kind === 'feud' ? feudQs() : [], where = q => Qn.findIndex(x => x.q === q), used = q => F.used && F.used.feud.includes(q);
-    out.push(h('div', { class: 'p-list' }, hits.slice(0, efil.all ? 9999 : 40).map(({ it, i }) => kind === 'feud' ? h('article', { class: 'scard' }, h('header', null, dots(it.d), h('span', { class: 'muted small' }, it.c || 'Custom'), where(it.q) >= 0 ? h('span', { class: 'mult' }, 'In round ' + (where(it.q) + 1)) : used(it.q) ? h('span', { class: 'muted small' }, 'Played') : null),
-      h('p', { class: 'sq' }, it.q), surveyAnswers(it), h('div', { class: 'p-actions' },
-        slot != null ? btn('Use in round ' + (slot + 1), () => { doHost({ a: 'fq.put', r: slot, q: it.q }); edit = null; rerender(); }, 'small primary')
-          : [h('span', { class: 'muted small useIn' }, 'Use in round'), Qn.map((_, r) => feudOpen(r) ? btn(r + 1, () => doHost({ a: 'fq.put', r, q: it.q }), 'small' + (where(it.q) === r ? ' primary' : ''), { 'aria-label': 'Use in round ' + (r + 1) }) : null), btn('Edit', () => { edit.i = i; rerender(); }, 'small'), twoStep('del' + kind + i, 'Delete', () => doHost({ a: 'content.del', kind, i, was: qKey(kind, it) }), 'small danger')])) : [h('div', { class: 'p-row' }, h('span', { class: 'grow qtext' }, kind === 'jeop' ? [it.name, h('span', { class: 'muted' }, ' · ' + KINDS[it.k || 'mine'])] : [dots(it.d), h('span', { class: 'muted' }, ' ' + it.c + ' · '), it.q]),
-      btn('Edit', () => { edit.i = i; rerender(); }, 'small'), twoStep('del' + kind + i, 'Delete', () => doHost({ a: 'content.del', kind, i, was: qKey(kind, it) }), 'small danger')),
-      kind === 'jeop' ? h('ol', { class: 'review' }, it.clues.map(c => h('li', null, dots(c.d), ' ' + c.q, h('b', null, ' ' + c.a)))) : kind === 'trivia' ? h('p', { class: 'review' }, h('b', null, it.o[0])) : null])));
-    if (hits.length > 40 && !efil.all) out.push(btn('Show all ' + hits.length, () => { efil.all = 1; rerender(); }, 'block'));
-    if (slot == null) out.push(h('h4', null, 'Backup'), h('p', { class: 'muted small' }, 'Your changes are saved in the host laptop\u2019s browser. Copy a backup if you might clear it or switch laptops.'),
-      h('div', { class: 'p-actions' }, btn('Copy my changes', () => { const t = JSON.stringify(deltaAll()); try { navigator.clipboard.writeText(t).catch(() => { $('#imp').value = t; }); } catch (e) { $('#imp').value = t; } }),
-        twoStep('rst' + kind, 'Reset to the built-in set', () => doHost({ a: 'content.reset', kind }))),
-      h('textarea', { id: 'imp', rows: 3, placeholder: 'Paste a copied backup here', 'aria-label': 'Backup text' }), btn('Load the pasted backup', () => { const i = $('#imp'); if (i.value.trim()) doHost({ a: 'content.import', text: i.value }); i.value = ''; }));
-    return out;
+  const close = () => { edit = null; editErr = ''; picked = ''; rerender(); }, headOf = (t, label, fn, sub) => h('div', { class: 'p-head' }, h('b', null, t), sub ? h('span', { class: 'muted' }, sub) : null, btn(label, fn, 'small'));
+  if (edit.kind === 'clues') {   // another clue from the same category for one square of the board
+    const col = F.set.board[edit.i2], c = col && boardPool().find(x => x.name === col.name), now = col && col.clues[edit.r]; if (!c || !now) return shell(headOf('Board', 'Back', close), null);
+    return shell(headOf('Choose the ' + JEOP_VALUES[edit.r] + ' clue', 'Cancel', close, col.name), h('div', { class: 'cards' }, c.clues.slice().sort((a, b) => (a.d || 2) - (b.d || 2)).map(x => { const at = col.clues.findIndex(y => y.q === x.q); return h('article', { class: 'scard' + (at === edit.r ? ' now' : '') },
+      h('header', null, dots(x.d), at >= 0 ? h('span', { class: 'mult' }, at === edit.r ? 'Here now' : 'At ' + JEOP_VALUES[at] + '. They trade places') : null), h('p', { class: 'sq' }, x.q), h('p', { class: 'secret' }, x.a),
+      at === edit.r ? null : h('div', { class: 'p-actions' }, btn('Use this clue', () => { doHost({ a: 'board.put', i: edit.i2, r: edit.r, q: x.q }); close(); }, 'small primary'))); })));
   }
-  const i = edit.i, it = i >= 0 ? list[i] : null, id = k => 'ed-' + kind + '-' + i + '-' + k, val = k => ($('#' + id(k)) || {}).value || '';
-  const field = (k, label, v, max = 200, type = 'text') => h('label', { class: 'vfield' }, h('span', null, label), h('input', { id: id(k), value: v == null ? '' : v, maxlength: max, type, autocomplete: 'off', list: k === 'c' ? 'known-cats' : null }));
-  const pickD = (k, v, label = 'Difficulty') => h('label', { class: 'vfield' }, h('span', null, label), h('select', { id: id(k) }, [[1, 'Easy'], [2, 'Medium'], [3, 'Hard']].map(([n, t]) => h('option', { value: n, selected: (v || 2) === n }, t))));
+  const kind = edit.kind, list = CONTENT && CONTENT[kind], slot = edit.slot || null, title = { trivia: 'Trivia questions', feud: 'Feud surveys', jeop: 'Board categories' }[kind];
+  if (!list) return shell(headOf(title, 'Back', close), h('p', { class: 'muted' }, 'Loading the questions from the host screen…'));
+  if (edit.i == null) {
+    const out = [], pickF = (key, label, L) => h('select', { class: 'grow', 'aria-label': label, onchange: e => { efil[key] = e.target.value; efil.all = 0; rerender(); } }, L.map(([v, t]) => h('option', { value: v, selected: efil[key] === v }, t)));
+    const q = efil.s.trim().toLowerCase(), hits = list.map((it, i) => ({ it, i })).filter(({ it }) => (kind === 'jeop' || ((!efil.c || (it.c || 'Custom') === efil.c) && (!efil.d || String(it.d || 2) === efil.d))) && (!q || JSON.stringify(it).toLowerCase().includes(q)));
+    const shown = hits.slice(0, efil.all ? 9999 : 40), change = (i, it) => [['Edit', () => { edit.i = i; rerender(); }], twoStep('del' + kind + i, 'Delete', () => doHost({ a: 'content.del', kind, i, was: qKey(kind, it) }), 'small danger')];
+    out.push(h('div', { class: 'filters' }, h('input', { id: 'ed-find', type: 'search', placeholder: 'Search questions and answers', 'aria-label': 'Search', value: efil.s, autocomplete: 'off', oninput: e => { efil.s = e.target.value; efil.all = 0; rerender(); } }),
+      kind !== 'jeop' ? [pickF('c', 'Category', [['', kind === 'feud' ? 'All themes' : 'All categories']].concat(catsOf(kind).map(c => [c, c]))), pickF('d', 'Difficulty', [['', 'Any difficulty'], ['1', 'Easy'], ['2', 'Medium'], ['3', 'Hard']])] : null));
+    out.push(h('p', { class: 'muted small' }, (hits.length > shown.length ? 'Showing ' + shown.length + ' of ' + hits.length : hits.length + (hits.length === 1 ? ' result' : ' results')) + (kind === 'trivia' && !slot ? '. Tap one to edit or delete it.' : '')));
+    if (kind === 'trivia') {
+      const inUse = slot ? trivQs().flatMap((R, r) => R.qs.map(x => [x.q, r])) : [];
+      out.push(h('ol', { class: 'qlist cards2' }, shown.map(({ it, i }) => { const at = inUse.find(x => x[0] === it.q); return slot
+        ? h('li', { class: 'qrow pickable' }, h('div', { class: 'qmain' }, h('span', { class: 'qt' }, it.q, h('b', null, it.o[0])), dots(it.d)), at ? h('span', { class: 'muted small' }, 'Already in round ' + (at[1] + 1)) : btn('Use this', () => { doHost({ a: 'tq.put', r: slot.r, i: slot.i, q: it.q }); close(); }, 'small primary'))
+        : qRow('e' + i, { q: it.q, a: it.o[0], d: it.d }, '', change(i, it)); })));
+    } else if (kind === 'feud') {
+      const Qn = feudQs(), where = x => Qn.findIndex(y => y.q === x);
+      out.push(h('div', { class: 'cards' }, shown.map(({ it, i }) => h('article', { class: 'scard' }, h('header', null, dots(it.d), h('span', { class: 'muted small' }, it.c || 'Custom'), where(it.q) >= 0 ? h('span', { class: 'mult' }, 'In round ' + (where(it.q) + 1)) : F.used && F.used.feud.includes(it.q) ? h('span', { class: 'muted small' }, 'Played') : null),
+        h('p', { class: 'sq' }, it.q), surveyAnswers(it), h('div', { class: 'p-actions' }, slot ? btn('Use in round ' + (slot.r + 1), () => { doHost({ a: 'fq.put', r: slot.r, q: it.q }); close(); }, 'small primary')
+          : [h('span', { class: 'muted small mid' }, 'Use in round'), Qn.map((_, r) => feudOpen(r) ? btn(r + 1, () => doHost({ a: 'fq.put', r, q: it.q }), 'small sq1' + (where(it.q) === r ? ' primary' : ''), { 'aria-label': 'Use in round ' + (r + 1) }) : null), change(i, it).map(a => Array.isArray(a) ? btn(a[0], a[1], 'small') : a)])))));
+    } else out.push(h('div', { class: 'cards' }, shown.map(({ it, i }) => { const on = F.set.board.findIndex(c => c.name === it.name); return h('article', { class: 'scard' }, h('header', null, h('b', null, it.name), h('span', { class: 'muted small' }, KINDS[it.k || 'mine'] + ' · ' + it.clues.length + ' clues'), on >= 0 ? h('span', { class: 'mult' }, 'On the board') : null),
+        h('ol', { class: 'qlist' }, it.clues.map((c, r) => qRow('c' + i + '-' + r, c, '', null))), h('div', { class: 'p-actions' }, change(i, it).map(a => Array.isArray(a) ? btn(a[0], a[1], 'small') : a))); })));
+    if (hits.length > shown.length) out.push(btn('Show all ' + hits.length, () => { efil.all = 1; rerender(); }, 'block'));
+    if (!slot) out.push(h('div', { class: 'p-actions' }, twoStep('rst' + kind, 'Reset to the built-in set', () => doHost({ a: 'content.reset', kind }), 'small danger')));
+    const what = slot ? (kind === 'feud' ? 'Choose round ' + (slot.r + 1) : 'Round ' + (slot.r + 1) + ', question ' + (slot.i + 1)) : title;
+    return shell(headOf(what, slot ? 'Cancel' : 'Back', close), out, slot ? null : btn(kind === 'jeop' ? 'Add a category' : kind === 'feud' ? 'Add a survey' : 'Add a question', () => { edit.i = -1; rerender(); }, 'primary grow'));
+  }
+  const i = edit.i, it = i >= 0 ? list[i] : null, id = k => 'ed-' + kind + '-' + i + '-' + k, val = k => ($('#' + id(k)) || {}).value || '', out = [];
+  const field = (k, label, v, max = 200, big) => h('label', { class: 'vfield' }, h('span', null, label), big ? h('textarea', { id: id(k), rows: 3, maxlength: max }, v == null ? '' : v) : h('input', { id: id(k), value: v == null ? '' : v, maxlength: max, autocomplete: 'off', list: k === 'c' ? 'known-cats' : null }));
+  const pickD = (k, v) => h('label', { class: 'vfield' }, h('span', null, 'Difficulty'), h('select', { id: id(k) }, [[1, 'Easy'], [2, 'Medium'], [3, 'Hard']].map(([n, t]) => h('option', { value: n, selected: (v || 2) === n }, t))));
   const known = h('datalist', { id: 'known-cats' }, kind === 'jeop' ? null : catsOf(kind).map(c => h('option', { value: c })));
   let build;
   if (kind === 'trivia') {
-    out.push(field('c', 'Category (pick one or type a new one)', it && it.c, 30), known, pickD('d', it && it.d), field('q', 'Question', it && it.q, 220), field('o0', 'Answer', it && it.o[0], 80), field('alt', 'Also accept (separate with ;)', it && (it.alt || []).join('; '), 200));
+    out.push(h('div', { class: 'pair' }, field('c', 'Category (pick or type a new one)', it && it.c, 30), pickD('d', it && it.d)), known, field('q', 'Question', it && it.q, 220, true), field('o0', 'Answer', it && it.o[0], 80), field('alt', 'Also accept (separate with ;)', it && (it.alt || []).join('; '), 200));
     build = () => ({ c: val('c'), d: val('d'), q: val('q'), o: [val('o0')], alt: val('alt').split(';').map(x => x.trim()).filter(Boolean) });
   } else if (kind === 'feud') {
-    out.push(field('c', 'Theme (pick one or type a new one)', it && it.c, 30), known, pickD('d', it && it.d), field('q', 'Survey question', it && it.q, 160), h('p', { class: 'muted small' }, 'At least three answers. Points are how popular each answer is, highest first.'),
+    out.push(h('div', { class: 'pair' }, field('c', 'Theme (pick or type a new one)', it && it.c, 30), pickD('d', it && it.d)), known, field('q', 'Survey question', it && it.q, 160, true), h('p', { class: 'muted small' }, 'At least three answers. Points are how many people out of 100 said it.'),
       [0, 1, 2, 3, 4, 5, 6, 7].map(k => h('div', { class: 'p-row' }, h('input', { id: id('a' + k), class: 'grow', value: it && it.a[k] ? it.a[k][0] : '', maxlength: 50, placeholder: 'Answer ' + (k + 1), autocomplete: 'off', 'aria-label': 'Answer ' + (k + 1) }),
         h('input', { id: id('p' + k), class: 'num', type: 'number', min: 1, max: 99, value: it && it.a[k] ? it.a[k][1] : '', placeholder: 'Pts', 'aria-label': 'Points for answer ' + (k + 1) }))));
     build = () => ({ c: val('c'), d: val('d'), q: val('q'), a: [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const t = val('a' + k), old = it && it.a.find(x => x[0] === t); return [t, val('p' + k), old ? old[2] : '']; }) });
   } else {
     const kv = (it && it.k) || 'mine';
-    out.push(field('name', 'Category name', it && it.name, 30), h('label', { class: 'vfield' }, h('span', null, 'Kind (a dealt board mixes these)'), h('select', { id: id('k') }, Object.entries(KINDS).map(([v, t]) => h('option', { value: v, selected: v === kv }, t)))),
+    out.push(h('div', { class: 'pair' }, field('name', 'Category name', it && it.name, 30), h('label', { class: 'vfield' }, h('span', null, 'Kind'), h('select', { id: id('k') }, Object.entries(KINDS).map(([v, t]) => h('option', { value: v, selected: v === kv }, t))))),
       h('p', { class: 'muted small' }, 'Five clues fill a column. Extra clues let the board match the difficulty you choose.'),
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => { const c = (it && it.clues[k]) || {}; return h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, field('q' + k, 'Clue ' + (k + 1), c.q, 220), field('a' + k, 'Answer', c.a, 80)), pickD('d' + k, c.d || [1, 1, 2, 2, 3][k])); }));
+      h('div', { class: 'cards' }, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => { const c = (it && it.clues[k]) || {}; return h('div', { class: 'scard' }, field('q' + k, 'Clue ' + (k + 1), c.q, 220, true), h('div', { class: 'pair' }, field('a' + k, 'Answer', c.a, 80), pickD('d' + k, c.d || [1, 1, 2, 2, 3][k]))); })));
     build = () => ({ name: val('name'), k: val('k'), clues: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => ({ q: val('q' + k), a: val('a' + k), d: val('d' + k) })) });
   }
-  out.push(editErr ? h('p', { class: 'verdict bad' }, editErr) : null, btn('Save', () => {
+  const back = () => { if (edit.back) return close(); edit.i = null; editErr = ''; rerender(); };
+  return shell(headOf(it ? 'Edit' : 'Add new', 'Cancel', back, title), out, [editErr ? h('p', { class: 'verdict bad' }, editErr) : null, btn('Save', () => {
     const item = build();
     if (!cleanItem(kind, item)) { editErr = kind === 'trivia' ? 'Fill in the question and its answer.' : kind === 'feud' ? 'Add the question and at least three answers with points.' : 'Add a name and at least one clue with its answer.'; return rerender(); }
-    doHost({ a: 'content.save', kind, i, item, was: it ? qKey(kind, it) : '' }); if (edit.back) edit = null; else edit.i = null; editErr = ''; rerender();
-  }, 'primary block'));
-  return out;
+    doHost({ a: 'content.save', kind, i, item, was: it ? qKey(kind, it) : '' }); back();
+  }, 'primary grow')]);
 }
 
 // ---------- Prize admin (the host laptop, or the one admin phone) ----------
@@ -2684,7 +2810,7 @@ let lastKey = '';
 function renderClient() {
   if (role !== 'phone' && role !== 'remote' && role !== 'admin') return;
   const root = $('#client'), S = C.S;
-  const key = JSON.stringify([C.status, confirming, local, gtab, peek, veil, efil, edit, editErr, pedit, contentRev, S && Object.assign({}, S, { t: 0 })]);
+  const key = JSON.stringify([C.status, confirming, local, ptab, gtab, picked, chipsOpen, veil, efil, edit, editErr, pedit, contentRev, S && Object.assign({}, S, { t: 0 })]);
   if (key === lastKey) return; lastKey = key;
   if (role === 'admin' && !C.K) return mount(root, h('form', { class: 'join', onsubmit: e => { e.preventDefault(); const v = $('#apw').value; if (v) adminLogin(v); } },
     h('p', { class: 'eyebrow' }, 'Room ' + C.room), h('h1', null, 'Prize admin'), pwField('apw', 'Admin password'),
@@ -2695,7 +2821,7 @@ function renderClient() {
       : ['Connecting…', 'Room ' + C.room];
     return mount(root, h('div', { class: 'wait' }, h('h1', null, msg[0]), h('p', { class: 'muted' }, msg[1])));
   }
-  if (role === 'admin') mount(root, h('div', { class: 'panel remote' }, adminView(false)));
+  if (role === 'admin') mount(root, h('div', { class: 'panel remote' }, flat(adminView(false))));
   else if (role === 'remote') mount(root, h('div', { class: 'panel remote' }, panelView(publicView(), false)));
   else mount(root, phoneView(S));
   updateTimers();
