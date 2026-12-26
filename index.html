@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NYE game show night</title>
-<meta name="claude:search" content="A New Year's Eve party game show for a TV and phones, in the style of Jackbox. The host screen shows a QR code; guests join on their phones or the host enters answers. Four games: team pub trivia with typed answers, a two-team survey feud, a briefcase deal game with a banker, and a Jeopardy-style category board. The host can edit questions and run a points-for-prizes shop. Dark midnight stage with gold marquee styling.">
+<meta name="claude:search" content="A New Year's Eve party game show for a TV and phones, in the style of Jackbox. The host screen shows a QR code; guests join on their phones or the host enters answers. Hand-picked questions by category and difficulty. Four games: team pub trivia with typed answers, a two-team survey feud, a briefcase deal game with a banker, and a Jeopardy-style category board. The host can edit questions and run a points-for-prizes shop. Dark midnight stage with gold marquee styling.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet">
 <style>
@@ -170,6 +170,14 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 #tv-peek:hover,#tv-peek:focus-visible{opacity:1}#stage.tv .bar{display:none}#stage.tv #tv-peek{display:block}
 
 /* host panel */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:.12em solid #3a4391;border-radius:.6em;overflow:clip}
+.seg button{font:700 .95em/1.15 var(--body);color:var(--muted);background:#0d1238;border:0;border-left:.1em solid #3a4391;padding:.6em .25em;min-height:2.6em;cursor:pointer}.seg button:first-child{border-left:0}
+.seg button.on{background:var(--gold);color:#1a1300}.seg.tabs button.on{background:var(--cyan);color:#04222b}.seg button:focus-visible{outline:.18em solid #fff;outline-offset:-.22em}
+.chip.pick{font-size:.92em;color:var(--muted);background:#0d1238;min-height:2.3em}.chip.pick.on{background:var(--gold);border-color:var(--gold);color:#1a1300}.chip.pick .n{margin-left:.45em;font-weight:400;opacity:.75;font-variant-numeric:tabular-nums}
+.lv{display:inline-block;font:700 .72em/1 var(--body);letter-spacing:.04em;padding:.25em .45em;border-radius:.3em;background:#232a66;color:var(--ink);vertical-align:.08em}.lv.l1{background:#125c40}.lv.l2{background:#6b4c00}.lv.l3{background:#7d1f33}
+.wideList{flex-basis:100%;margin:.2em 0 0 1.3em;font-size:.95em;color:var(--ink)}.wideList li{margin:.4em 0}.btn.tiny{padding:.1em .5em;min-height:1.8em;font-size:.85em}
+.find{flex-basis:100%!important}.teams>.lead{justify-self:center}
+.gline{font-weight:700;color:var(--gold)!important}.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:.6em;font-size:1.3em}.cats .chip{border-color:var(--k);color:var(--k)}
 .panel{display:grid;gap:.7em;align-content:start;grid-template-columns:minmax(0,1fr)}.panel>*,.p-list>*{min-width:0}
 .p-head{display:flex;align-items:center;gap:.8em;flex-wrap:wrap}.p-head b{font:400 1.2em var(--display);color:var(--gold)}.p-head .btn{margin-left:auto}
 .p-actions{display:flex;flex-wrap:wrap;gap:.5em}
@@ -258,251 +266,746 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 // ---------- Content packs ----------
-// Trivia: o[0] is the correct answer; options are shuffled when the question is asked.
-const TRIVIA = [
-  // New Year's
-  {c:"New Year's", q:"The Times Square ball first dropped on New Year's Eve of which year?", o:["1907","1889","1925","1945"]},
-  {c:"New Year's", q:"The words of \"Auld Lang Syne\" are credited to which Scottish poet?", o:["Robert Burns","Walter Scott","Robert Louis Stevenson","Lord Byron"]},
-  {c:"New Year's", q:"In Spain, what do people eat at each of the twelve strokes of midnight?", o:["Grapes","Olives","Almonds","Churros"]},
-  {c:"New Year's", q:"Which of these places welcomes the New Year first?", o:["Kiribati","Sydney","Tokyo","Auckland"]},
-  {c:"New Year's", q:"January is named after which Roman god?", o:["Janus","Jupiter","Juno","Apollo"]},
-  {c:"New Year's", q:"In the American South, which food is eaten on New Year's Day for good luck?", o:["Black-eyed peas","Sweet potato pie","Fried okra","Cornbread pudding"]},
-  {c:"New Year's", q:"In Denmark, people ring in the New Year by smashing what against their friends' doors?", o:["Plates","Eggs","Pumpkins","Bottles"]},
-  {c:"New Year's", q:"Which calendar, introduced in 1582, sets January 1 as New Year's Day for most of the world?", o:["Gregorian","Julian","Lunar","Roman"]},
-  {c:"New Year's", q:"In Japan, Buddhist temples ring their bells how many times on New Year's Eve?", o:["108","12","88","365"]},
-  {c:"New Year's", q:"Which California city hosts the Rose Parade every New Year's Day?", o:["Pasadena","Santa Barbara","San Diego","Sacramento"]},
-  {c:"New Year's", q:"What does \"Auld Lang Syne\" roughly mean?", o:["Times long past","Happy new year","Raise a glass","Friends forever"]},
-  // Game shows
-  {c:"Game shows", q:"On \"Jeopardy!\", contestants must phrase their responses as what?", o:["A question","A riddle","A rhyme","A single word"]},
-  {c:"Game shows", q:"Which long-running game show features the Showcase Showdown?", o:["The Price Is Right","Let's Make a Deal","Press Your Luck","Card Sharks"]},
-  {c:"Game shows", q:"In the bonus round of \"Wheel of Fortune\", which letters are given for free?", o:["R, S, T, L, N, E","A, E, I, O, U, Y","R, S, T, A, E, D","C, D, M, A, B, N"]},
-  {c:"Game shows", q:"The US version of \"Deal or No Deal\" starts with how many briefcases?", o:["26","20","24","30"]},
-  {c:"Game shows", q:"Who was the original host of \"Family Feud\" when it began in 1976?", o:["Richard Dawson","Bob Barker","Chuck Woolery","Monty Hall"]},
-  {c:"Game shows", q:"In the classic format of \"Who Wants to Be a Millionaire\", how many questions stand between you and the top prize?", o:["15","10","12","20"]},
-  // General
-  {c:"General", q:"How many keys does a standard piano have?", o:["88","76","92","100"]},
-  {c:"General", q:"What is the only letter that does not appear in any US state name?", o:["Q","X","Z","J"]},
-  {c:"General", q:"Which element has the chemical symbol Au?", o:["Gold","Silver","Aluminum","Argon"]},
-  {c:"General", q:"What is the smallest country in the world by area?", o:["Vatican City","Monaco","San Marino","Liechtenstein"]},
-  {c:"General", q:"What is the capital of Australia?", o:["Canberra","Sydney","Melbourne","Perth"]},
-  {c:"General", q:"In what year did the first iPhone go on sale?", o:["2007","2005","2008","2010"]},
-  {c:"General", q:"How many bones are in the adult human body?", o:["206","186","226","256"]},
-  {c:"General", q:"Which country gave the Statue of Liberty to the United States?", o:["France","England","Spain","Italy"]},
-  {c:"General", q:"The Golden Gate Bridge is painted in a color officially called what?", o:["International Orange","Golden Rust","Bay Red","Sunset Vermilion"]},
-  {c:"General", q:"Which US state has the most national parks?", o:["California","Alaska","Utah","Colorado"]},
-  {c:"General", q:"Which fruit wears its seeds on the outside?", o:["Strawberry","Raspberry","Kiwi","Fig"]},
-  {c:"General", q:"Which blood type is known as the universal red-cell donor?", o:["O negative","AB positive","A negative","B positive"]},
-  // Pop culture
-  {c:"Pop culture", q:"Which movie won the very first Academy Award for Best Animated Feature?", o:["Shrek","Monsters, Inc.","Toy Story","Finding Nemo"]},
-  {c:"Pop culture", q:"Which band released the album \"Abbey Road\"?", o:["The Beatles","The Rolling Stones","Pink Floyd","The Who"]},
-  {c:"Pop culture", q:"In the 1939 film \"The Wizard of Oz\", what color are Dorothy's slippers?", o:["Ruby red","Silver","Emerald green","Gold"]},
-  {c:"Pop culture", q:"Which TV series is set in the fictional town of Hawkins, Indiana?", o:["Stranger Things","Riverdale","Twin Peaks","Ozark"]},
-  {c:"Pop culture", q:"How many Infinity Stones are there in the Marvel films?", o:["6","5","7","8"]},
-  {c:"Pop culture", q:"What is the name of the coffee shop in \"Friends\"?", o:["Central Perk","The Daily Grind","Cafe Nervosa","Monk's"]},
-  {c:"Pop culture", q:"Which artist's Eras Tour was the first concert tour to gross over one billion dollars?", o:["Taylor Swift","Beyoncé","Ed Sheeran","Elton John"]},
-  {c:"Pop culture", q:"Which instrument is Lizzo famous for playing?", o:["Flute","Saxophone","Violin","Trumpet"]},
-  // Science & nature
-  {c:"Science & nature", q:"What is the most abundant gas in Earth's atmosphere?", o:["Nitrogen","Oxygen","Carbon dioxide","Hydrogen"]},
-  {c:"Science & nature", q:"About how long does sunlight take to reach Earth?", o:["8 minutes","8 seconds","8 hours","1 day"]},
-  {c:"Science & nature", q:"What is the largest organ of the human body?", o:["Skin","Liver","Lungs","Brain"]},
-  {c:"Science & nature", q:"How many hearts does an octopus have?", o:["3","1","2","8"]},
-  {c:"Science & nature", q:"What is a group of flamingos called?", o:["A flamboyance","A parade","A blush","A wade"]},
-  {c:"Science & nature", q:"Which planet has the shortest day?", o:["Jupiter","Mercury","Mars","Venus"]},
-  {c:"Science & nature", q:"What color is a polar bear's skin?", o:["Black","White","Pink","Gray"]},
-  {c:"Science & nature", q:"What is the chemical formula for table salt?", o:["NaCl","KCl","NaOH","CaCO3"]},
-  // Food & drink
-  {c:"Food & drink", q:"A French 75 cocktail tops gin, lemon and sugar with what?", o:["Champagne","Tonic water","Ginger beer","Vermouth"]},
-  {c:"Food & drink", q:"What does \"brut\" mean on a bottle of sparkling wine?", o:["Dry","Sweet","Aged","Pink"]},
-  {c:"Food & drink", q:"Which country does Prosecco come from?", o:["Italy","France","Spain","Portugal"]},
-  {c:"Food & drink", q:"Which spirit is the base of a classic mojito?", o:["Rum","Vodka","Tequila","Gin"]},
-  {c:"Food & drink", q:"Which nut is used to make marzipan?", o:["Almond","Hazelnut","Cashew","Pistachio"]},
-  {c:"Food & drink", q:"Which pasta's name means \"little tongues\" in Italian?", o:["Linguine","Farfalle","Orecchiette","Penne"]},
-  // Geography
-  {c:"Geography", q:"Counting its overseas territories, which country spans the most time zones?", o:["France","Russia","United States","China"]},
-  {c:"Geography", q:"What is the capital of Canada?", o:["Ottawa","Toronto","Montreal","Vancouver"]},
-  {c:"Geography", q:"Which US state is closest to Africa?", o:["Maine","Florida","North Carolina","New York"]},
-  {c:"Geography", q:"Which is the only continent with land in all four hemispheres?", o:["Africa","Asia","South America","Antarctica"]},
-  {c:"Geography", q:"What is the longest river in South America?", o:["Amazon","Orinoco","Paraná","Magdalena"]}
-];
+// Trivia and the Big Board: picked by hand from OpenTriviaQA (github.com/uberspot/OpenTriviaQA, CC BY-SA 4.0), a public set of trivia questions.
+// Wording is the original, with punctuation repaired and a few phrases trimmed. Grouping and difficulty (1 easy, 2 medium, 3 hard) were added for this game.
+// Each question: [difficulty, question, answer, other accepted answers...]
+const BANK = {
+  "Video games": [
+    [1,"What is the name of the Italian plumber that's also the mascot of Nintendo?","Mario"],
+    [1,"Where does the popular video game character Mario live?","The Mushroom Kingdom"],
+    [1,"What is the name of Donkey Kong's tiny sidekick?","Diddy Kong"],
+    [1,"What is the name of the land where most of the Legend of Zelda games take place?","Hyrule"],
+    [1,"In the Mario games, what animal is a Paratroopa?","A turtle"],
+    [1,"Zelda, featured in The Legend of Zelda series of video games, is what kind of character?","A princess"],
+    [1,"In the Mario video games, Bowser is the king of what?","Koopas"],
+    [1,"What does the Fire Flower do to Mario in the Mario video games?","Allows him to throw fireballs","throw fireballs","shoot fireballs","fireballs"],
+    [2,"What was the first video game in which Mario appeared?","Donkey Kong"],
+    [2,"In the Metroid video game, what is Samus' profession?","Bounty hunter"],
+    [2,"Which GTA game features Tommy Vercetti?","Vice City"],
+    [2,"What is the currency used in the Legend of Zelda video game series?","Rupees"],
+    [2,"What character from the Final Fantasy series used a weapon called the Buster Sword?","Cloud Strife","Cloud"],
+    [2,"Which character in Super Smash Bros. Melee is the final boss of the normal game (Classic Mode)?","Master Hand"],
+    [2,"In The Legend of Zelda: Majora's Mask, how many days do you have until the moon crashes down on Termina?","Three"],
+    [2,"What is the cheat for getting 50,000 simoleons in the computer game The Sims 2?","motherlode"],
+    [2,"What video game sparked a huge craze and inspired a TV series which aired on ABC from 1982 to 1984?","Pac-Man"],
+    [2,"What does KOTOR stand for?","Knights of the Old Republic"],
+    [3,"What is the name of the damsel you have to save in the classic arcade game Donkey Kong?","Pauline"],
+    [3,"In the Metroid video game series, what species created the suit and most of the upgrades available to Samus?","The Chozo"],
+    [3,"Final Fantasy X featured which mini-game?","Blitzball"],
+    [3,"What is the name of the fantasy realm in which the RuneScape game is set?","Gielinor"],
+    [3,"Tetris is a popular computer game with hundreds of versions. Who designed and programmed the original game?","Alexey Pajitnov"]],
+  "Sci-fi & fantasy": [
+    [1,"What color is Star Wars character Yoda?","Green"],
+    [1,"Who is Han Solo's partner in smuggling in the Star Wars saga?","Chewbacca"],
+    [1,"In The Empire Strikes Back, Luke Skywalker finds out that Darth Vader is this relationship to him.","Father"],
+    [1,"What is the name of Hogwarts' half-giant groundskeeper?","Rubeus Hagrid","Hagrid"],
+    [1,"What is the unusual platform number on which Harry Potter has to catch his train, the Hogwarts Express?","Nine and three quarters","9 3/4"],
+    [1,"In the Harry Potter series, what are the Dark Lord's henchmen known as?","Death Eaters"],
+    [1,"What is the name of the Great Lion who is a central character in C. S. Lewis' series of fantasy novels, The Chronicles of Narnia?","Aslan"],
+    [1,"Thomas A. Anderson is a computer software programmer, portrayed by Keanu Reeves in which movie?","The Matrix"],
+    [1,"Which pop legend featured zombies in the video for his song Thriller?","Michael Jackson"],
+    [1,"What is the name of the green ghost captured first by the Ghostbusters in the 1984 comedy movie Ghostbusters?","Slimer"],
+    [2,"As a child, Darth Vader was from what desert planet?","Tatooine"],
+    [2,"What directive ordered the Clone Troopers to destroy all of the Jedi in Star Wars?","Order 66"],
+    [2,"Padmé Amidala is the queen of which planet in the Star Wars universe?","Naboo"],
+    [2,"In Lord of the Rings, what is Boromir's younger brother's name?","Faramir"],
+    [2,"This Canadian, born in 1954, directed Terminator.","James Cameron"],
+    [2,"The fictional spice-drug Melange has a central role in which sci-fi epic?","Dune"],
+    [2,"What actor starred in the 1982 science fiction movie Blade Runner as Rick Deckard?","Harrison Ford"],
+    [2,"Who was the doctor on Star Trek, played by DeForest Kelley?","Dr. Leonard McCoy","McCoy","Bones"],
+    [2,"How many Academy Awards did the 2003 movie The Lord of the Rings: The Return of the King win out of eleven nominations?","Eleven"],
+    [3,"What is the name of the last human city on the planet in the 2003 movie The Matrix Reloaded?","Zion"],
+    [3,"Which character from J. R. R. Tolkien's The Lord of the Rings: The Two Towers was also known as Fangorn and was the oldest of his kind?","Treebeard"],
+    [3,"How many Cylon models are there in the series Battlestar Galactica?","12"],
+    [3,"Which planet featured in Star Wars was renamed Imperial Center?","Coruscant"]],
+  "Superheroes": [
+    [1,"This DC Comics superhero, whose true identity is Bruce Wayne, decided to train himself to the peak of physical perfection after witnessing the murder of his parents.","Batman"],
+    [1,"This superhero, who first appeared in the comic book Tales of Suspense, used his own invention to keep his heart pumping.","Iron Man"],
+    [1,"What kind of radiation was Dr. Banner exposed to that causes him to turn into the Hulk?","Gamma"],
+    [1,"What is Captain America's secret identity?","Steve Rogers"],
+    [1,"Who portrayed Wolverine in 2000?","Hugh Jackman"],
+    [1,"What unforgettable character did actor Heath Ledger portray in the 2008 Batman movie The Dark Knight?","The Joker"],
+    [1,"What is the name of the town that Clark Kent calls home in the Superman movies?","Smallville"],
+    [1,"The Green Goblin is the arch enemy of which Marvel superhero?","Spider-Man"],
+    [1,"What famous comic book company published Aquaman Comics?","DC Comics"],
+    [1,"What is the name of the Pixar-created family of superheroes?","The Incredibles"],
+    [1,"Who directed Batman Begins?","Christopher Nolan"],
+    [2,"Who was Captain America's sidekick during World War II?","Bucky","Bucky Barnes"],
+    [2,"What was Wonder Woman's alias on the show?","Diana Prince"],
+    [2,"Johnny Storm, a member of the Fantastic Four, goes by what moniker?","The Human Torch"],
+    [2,"What super villain once broke Batman's back, leaving him crippled and wheelchair-bound?","Bane"],
+    [2,"What is the real name of the Penguin, one of Batman's greatest enemies?","Oswald Cobblepot"],
+    [2,"What is the name of the newspaper editor who carries out a campaign against Spider-Man?","J. Jonah Jameson"],
+    [2,"What does DC stand for in the comic which first introduced Batman?","Detective Comics"],
+    [2,"Oliver Queen, who is married to Black Canary, is one of the finest archers ever. Who is his alter ego?","Green Arrow"],
+    [3,"What is the real name of Gambit, who first appeared in the comic book The Uncanny X-Men?","Remy LeBeau"],
+    [3,"William Moulton Marston was the psychologist who invented the polygraph or lie detector. What else did he create?","Wonder Woman"],
+    [3,"Name the alter ego of Marvel Comics fictional character Moon Knight.","Marc Spector"],
+    [3,"What is Adrian Veidt's superhero identity in the movie Watchmen?","Ozymandias"],
+    [3,"Who is credited with creating Batman?","Bob Kane","Bill Finger"]],
+  "'90s & 2000s kids": [
+    [1,"On what cartoon from the '90s did we meet the characters Tommy, Angelica, and Chuckie?","Rugrats"],
+    [1,"Where does the cartoon character SpongeBob work?","The Krusty Krab"],
+    [1,"What is the name of SpongeBob's pet snail in the animated TV series SpongeBob SquarePants?","Gary"],
+    [1,"Where does SpongeBob SquarePants live in the self-titled series?","In a pineapple","a pineapple under the sea","Bikini Bottom"],
+    [1,"Who was responsible for giving us the song Wannabe, one of the biggest hits of 1997?","Spice Girls"],
+    [1,"What was Stephanie's catchphrase on the show Full House?","How rude!"],
+    [1,"In the popular American television sitcom Full House, who was the best friend of the eldest daughter D.J.?","Kimmy Gibbler"],
+    [1,"What is the name of Kevin McCallister's wise-cracking brother in the movie Home Alone?","Buzz"],
+    [1,"Who sang the 1997 hit song Barbie Girl?","Aqua"],
+    [1,"What is Napoleon's favorite animal to draw, from the comedy hit Napoleon Dynamite?","A liger"],
+    [2,"What kind of animal is Mr. Krabs' daughter in the animated series SpongeBob SquarePants?","A whale"],
+    [2,"Who was Carlton Banks' musical idol on the sitcom The Fresh Prince of Bel-Air?","Tom Jones"],
+    [2,"What was the name of the restaurant Cory and his friends would hang out at, on the show Boy Meets World?","Chubbie's","Chubby's"],
+    [2,"What was Joey's catchphrase on the show Full House?","Cut it out!"],
+    [2,"Mark-Paul Gosselaar played which character on Saved by the Bell?","Zack Morris"],
+    [2,"Before having a show of their own, Pinky and the Brain appeared in which popular animated TV series?","Animaniacs"],
+    [2,"What is the name of the candy counter girl on the Disney show The Suite Life of Zack & Cody?","Maddie"],
+    [2,"In the Dragon Ball Z series, Saiyans lose their power if they happen to lose what part of their body?","Their tail"],
+    [2,"What plastic toy, invented by George Lerner in 1949, has the distinction of being the first toy advertised on television?","Mr. Potato Head"],
+    [3,"In 1934, Ole Kirk Christiansen named his toy-producing company LEGO, a word derived from the Danish phrase leg godt, which means what in English?","Play well"],
+    [3,"What is the name of Screech's robot in the TV series Saved by the Bell?","Kevin"],
+    [3,"What is Barbie's full name?","Barbara Millicent Roberts"],
+    [3,"What was the real first name of character Jesse Katsopolis on the sitcom Full House?","Hermes"]],
+  "Movies": [
+    [1,"From what famous movie is the quote \"I'm the king of the world!\"?","Titanic"],
+    [1,"\"We're going to need a bigger boat\" is a line delivered in what thriller?","Jaws"],
+    [1,"From what 1999 movie is the quote \"I see dead people\"?","The Sixth Sense"],
+    [1,"What is the name of John Travolta's character in the 1978 movie Grease?","Danny Zuko"],
+    [1,"In the movie Mean Girls, what was the name of the academic club Ms. Norbury wanted Cady to join?","The Mathletes"],
+    [1,"Name the black scary ship featured in the first movie of Pirates of the Caribbean.","The Black Pearl"],
+    [1,"Who stars as Chris Gardner in the movie The Pursuit of Happyness?","Will Smith"],
+    [1,"Where do the McCallister family reside in the great '90s movie Home Alone?","Chicago"],
+    [1,"What 2012 movie is set in a dystopian post-apocalyptic future in the nation of Panem?","The Hunger Games"],
+    [1,"Who directed the 2007 smash hit Transformers?","Michael Bay"],
+    [2,"What was the name of the computer software company for which Peter, Michael and Samir worked in the movie Office Space?","Initech"],
+    [2,"What is the name of the crime team that chases the group throughout the movie The Goonies?","The Fratellis"],
+    [2,"What is the name of the character played by Tom Hanks in the movie Cast Away?","Chuck Noland"],
+    [2,"At the end of the movie Napoleon Dynamite, the protagonist dances to what song?","Canned Heat"],
+    [2,"What are all galaxies contained within according to the final scene of the 1997 comedy Men in Black?","Marbles"],
+    [2,"Who plays Mr. Pink in Quentin Tarantino's feature debut, Reservoir Dogs?","Steve Buscemi"],
+    [2,"Who directed The Princess Bride?","Rob Reiner"],
+    [2,"What is the name of the huge blue diamond from the 1997 movie Titanic?","Heart of the Ocean"],
+    [2,"What actress starred in the 1996 disaster movie Twister?","Helen Hunt"],
+    [3,"In the movie Monty Python's Life of Brian, what group are Brian, Reg and the others a part of?","The People's Front of Judea"],
+    [3,"In what city of Oregon was the movie The Goonies set and filmed?","Astoria"],
+    [3,"What actor portrayed the T-1000 android in the 1991 movie Terminator 2: Judgment Day, directed by James Cameron?","Robert Patrick"],
+    [3,"What is the name of the demon haunting Dana's apartment in the 1984 science fiction comedy Ghostbusters?","Zuul"]],
+  "Animation": [
+    [1,"What kind of creature is Shrek, voiced by Mike Myers in the 2001 computer-animated comedy movie Shrek?","An ogre"],
+    [1,"Who was the evil uncle in The Lion King?","Scar"],
+    [1,"What character does actor Eddie Murphy voice in the computer-animated Shrek movies?","Donkey"],
+    [1,"Who did Barbie fall in love with in Toy Story 3?","Ken"],
+    [1,"What character did Robin Williams voice in the 1992 Walt Disney animated movie Aladdin?","The Genie"],
+    [1,"Which Disney show stages the big production number Be Our Guest?","Beauty and the Beast"],
+    [1,"Dr. Zoidberg, a lobster-like alien, is the staff doctor of Planet Express on what TV show?","Futurama"],
+    [1,"What is Naruto's favorite food?","Ramen"],
+    [1,"What South Park character is known for eating Cheesy Poofs?","Cartman"],
+    [1,"What is the name of the Griffins' dog, who is also Peter's best friend on the animated show Family Guy?","Brian"],
+    [2,"What is the name of the pelican that Nemo, and later Marlin and Dory, befriend in the film Finding Nemo?","Nigel"],
+    [2,"In the movie The Incredibles, where does the story take place?","Metroville"],
+    [2,"In the movie Monsters, Inc., Mike Wazowski takes his girlfriend Celia Mae out to dinner in what type of restaurant?","Sushi"],
+    [2,"What was the name of the boy in Toy Story who lived next door to Andy and tortured his toys?","Sid Phillips","Sid"],
+    [2,"In what fictional city is the TV show Futurama set?","New New York"],
+    [2,"What does Naruto dream of being in the self-titled anime series?","Hokage"],
+    [2,"On the animated sitcom Family Guy, Peter Griffin and his buddies can be found at which bar?","The Drunken Clam"],
+    [2,"For 1994's massive movie hit The Lion King, Rowan Atkinson gave his voice to this bird character.","Zazu"],
+    [2,"What kind of animal is Pocahontas' pet called Meeko in Walt Disney's 1995 animated movie Pocahontas?","A raccoon"],
+    [3,"Who voiced Nemo's father, Marlin, in the animated film Finding Nemo?","Albert Brooks"],
+    [3,"Who is the first Emperor of the Moon in the animated series Futurama?","Al Gore"],
+    [3,"What is the name of the town where the satirical animated series King of the Hill is set?","Arlen"],
+    [3,"This elegant cartoon Persian cat was created for Walt Disney's 1970 animated feature, The Aristocats.","Duchess"]],
+  "TV shows": [
+    [1,"In TV show Seinfeld, for a few years during his childhood, what holiday did George's family celebrate in place of Christmas?","Festivus"],
+    [1,"What is the main characters' usual hangout place in That '70s Show?","A basement","Eric's basement"],
+    [1,"Who was the first winner of American Idol?","Kelly Clarkson"],
+    [1,"What was the name of Ross's monkey on the sitcom Friends?","Marcel"],
+    [1,"What is the name of Chandler's annoying on-again off-again girlfriend on Friends?","Janice"],
+    [1,"This actress, best known for portraying Buffy the Vampire Slayer, married actor Freddie Prinze Jr. in September 2002.","Sarah Michelle Gellar"],
+    [1,"Mork & Mindy, a show about an alien from the planet Ork living in the United States, is a spin-off of what television show?","Happy Days"],
+    [3,"This Canadian comedy troupe started out in 1984 and included actor Dave Foley.","Kids in the Hall"],
+    [1,"What comic had his own sketch series on Comedy Central from 2003-2006?","Dave Chappelle"],
+    [1,"What is Miley's last name on the Disney Channel show Hannah Montana?","Stewart"],
+    [2,"Who plays the central character of J.D. in the Emmy Award-winning sitcom Scrubs?","Zach Braff"],
+    [2,"Which famous American director provides the narration for the sitcom Arrested Development?","Ron Howard"],
+    [2,"Neil Patrick Harris, who stars in the sitcom How I Met Your Mother, became famous as a child actor in which show?","Doogie Howser, M.D.","Doogie Howser"],
+    [2,"Which college did Gilmore Girls character Rory attend after much debate over its pros and cons?","Yale"],
+    [2,"On the TV show Lost, Oceanic Flight 815 was on its way from this place to Los Angeles.","Australia","Sydney"],
+    [2,"This Malcolm in the Middle star had a recurring role on Seinfeld playing Jerry's dentist, Dr. Tim Whatley.","Bryan Cranston"],
+    [2,"What Seinfeld character fantasizes about being an architect?","George","George Costanza"],
+    [2,"What creature was Oz in the TV series Buffy the Vampire Slayer?","A werewolf"],
+    [2,"Who is the creator of the TV series Buffy the Vampire Slayer?","Joss Whedon"],
+    [3,"On the TV show Friends, what name appears on the address label of the TV Guide that comes to Chandler and Joey's apartment?","Miss Chanandler Bong","Chanandler Bong"],
+    [3,"Which Emmy Award-winning American writer and producer is credited as the creator of the sitcom Arrested Development?","Mitchell Hurwitz"],
+    [3,"On Seinfeld, what was the name of the business Elaine was a partner in, with her former publishing company boss?","Top of the Muffin to You"]],
+  "Music": [
+    [1,"This French electronic musical duo is famous for hiding their faces behind robot masks.","Daft Punk"],
+    [1,"He was the drummer for Nirvana. When Cobain died, he formed the Foo Fighters.","Dave Grohl"],
+    [1,"Who sings the song Good Riddance (Time of Your Life)?","Green Day"],
+    [1,"What other stage name did rapper Eminem adopt?","Slim Shady"],
+    [1,"What instrument is \"Weird Al\" Yankovic famous for playing on his albums and videos?","Accordion"],
+    [1,"CrazySexyCool was an ultra popular album for this band in 1994.","TLC"],
+    [1,"In what country was Rihanna born?","Barbados"],
+    [1,"Chester Bennington was the lead singer of what group?","Linkin Park"],
+    [1,"What band recorded the 1975 hit song Mamma Mia?","ABBA"],
+    [1,"How many keys are on a piano?","88"],
+    [1,"This band, fronted by Freddie Mercury, performed the song Somebody to Love in 1976.","Queen"],
+    [1,"This group had a very popular album in the 1990s called Nevermind.","Nirvana"],
+    [2,"Who worked with Queen on the single Under Pressure?","David Bowie"],
+    [2,"This group recorded a song called Viva La Vida that was featured in an iPod commercial.","Coldplay"],
+    [2,"What song by Destiny's Child was featured on the soundtrack of the 2000 movie Charlie's Angels?","Independent Women"],
+    [2,"In what city was the band The Killers formed?","Las Vegas, Nevada","Las Vegas"],
+    [2,"Which guitar god played the solo on Michael Jackson's hit song Beat It?","Eddie Van Halen"],
+    [2,"The famous anti-gravity lean scene was featured on this Michael Jackson music video.","Smooth Criminal"],
+    [2,"Who was the youngest member of the Beatles?","George Harrison"],
+    [2,"What is the formal name for a guitar pick?","Plectrum"],
+    [3,"What was the original name of Destiny's Child long before they became famous?","Girl's Tyme","Girls Tyme"],
+    [3,"What was the original name given to the Spice Girls before they rose to stardom?","Touch"],
+    [3,"What do you call a person whose profession is to make string instruments?","Luthier"],
+    [3,"Which band performs the theme song of Buffy the Vampire Slayer?","Nerf Herder"]],
+  "Science & space": [
+    [1,"What is the largest planet in the solar system?","Jupiter"],
+    [1,"Which planet was named after the Roman god of war?","Mars"],
+    [1,"How many planets are in the solar system?","8"],
+    [1,"The symbol for the chemical element iron is this.","Fe"],
+    [1,"Organic chemistry is the scientific study of the organic compounds that by definition contain which element?","Carbon"],
+    [1,"What kind of object does the term black hole refer to in physics?","A collapsed star","a dead star"],
+    [1,"Name the first scientist honored with two Nobel Prizes, in physics and chemistry.","Marie Curie"],
+    [1,"On August 6, 2012, the Curiosity rover, which is part of a NASA mission, successfully landed on this planet.","Mars"],
+    [1,"Who came up with the laws of gravity?","Newton","Isaac Newton"],
+    [2,"What connects muscles to bones?","Tendons"],
+    [2,"The US postal code abbreviation of California is also the symbol of this chemical element in the periodic table.","Calcium"],
+    [2,"Which is the hottest planet of the solar system?","Venus"],
+    [2,"How long does it take light to travel from the Sun to the Earth?","About 8 minutes"],
+    [2,"Dry air consists mostly of what gas?","Nitrogen"],
+    [2,"In 1983, riding on board the Challenger, she became the first American woman in space.","Sally Ride"],
+    [2,"How many bones is an adult human's skeletal system made up of?","206"],
+    [2,"The Sun is a main sequence star and as such generates energy by this process, joining hydrogen nuclei together into helium.","Nuclear fusion","fusion"],
+    [2,"Which blood type is called the universal recipient?","AB"],
+    [3,"Scientists generally recognize how many major mass extinctions in the history of life on Earth?","5"],
+    [3,"What is the name of the star cluster that is also known as \"The Seven Sisters\"?","Pleiades"],
+    [3,"This natural satellite, named after Neptune's son from Greek mythology, is the largest moon of the planet Neptune.","Triton"],
+    [3,"Who was the first person to use the term atomic bomb?","H.G. Wells"]],
+  "Tech & internet": [
+    [1,"On October 9, 2006, this Internet company announced its purchase of the popular YouTube site.","Google"],
+    [1,"What company was Steve Jobs fired from in 1985?","Apple"],
+    [1,"What does WWW stand for?","World Wide Web"],
+    [1,"In May 2012, this celebrity married Priscilla Chan, in a ceremony at his home in Palo Alto, California.","Mark Zuckerberg"],
+    [1,"What actor was nominated for an Academy Award for his portrayal of Facebook creator Mark Zuckerberg?","Jesse Eisenberg"],
+    [1,"In computer messaging punctuation marks are sometimes used to show human emotion. What do we call a series of such marks?","Emoticons"],
+    [1,"Which plant with tasty fruits is also a wireless handheld device?","BlackBerry"],
+    [1,"An icon or animation to represent a participant used in Internet chat and games is referred to as this.","Avatar"],
+    [1,"Which animal can be connected to a computer USB port?","Mouse"],
+    [2,"What part of your body becomes a connection method when colored?","Bluetooth","tooth"],
+    [2,"Which hat is a distribution of the Linux operating system?","Red Hat"],
+    [2,"Which was the first version of Microsoft Windows to support Plug and Play?","Windows 95"],
+    [2,"The companies Intel and AMD are primarily known for their development and manufacturing of what?","Processors","chips","microprocessors","CPUs"],
+    [2,"It was the Internet's progenitor and the first large geographically separated network.","ARPANET"],
+    [2,"The name of this company, founded by Fusajiro Yamauchi in 1889, roughly translates as \"leave luck to heaven.\"","Nintendo"],
+    [2,"This programming language that allowed non-scientists to use computers was developed in 1963 by John Kemeny and Thomas Kurtz.","BASIC"],
+    [3,"What was to be the name of the site we know as Amazon.com?","Cadabra"],
+    [3,"What is the origin of the name 3M, the company that makes almost everything?","Minnesota Mining and Manufacturing"],
+    [3,"Who thought of the name iPod?","Vinnie Chieco"]],
+  "California": [
+    [1,"Which city serves as the state capital of California?","Sacramento"],
+    [1,"The Badwater basin, the lowest point in North America, is located in which US valley?","Death Valley"],
+    [1,"Joseph Strauss was chief engineer of this famous bridge, completed in 1937.","Golden Gate Bridge"],
+    [1,"The Free Speech Movement was a student protest that began in 1964 on the campus of which university?","University of California, Berkeley","UC Berkeley","Berkeley","Cal"],
+    [1,"What is the state tree of California?","Redwood"],
+    [1,"What rock band recorded the song Hotel California in 1976?","Eagles"],
+    [1,"This popular annual parade, which originated in 1890, takes place on New Year's Day in Pasadena, California.","Tournament of Roses","Rose Parade"],
+    [1,"In the 1958 season, the Brooklyn Dodgers moved to what city?","Los Angeles","LA"],
+    [1,"This American city used to be called El Pueblo de Nuestra Señora la Reina de (blank) de Porciúncula.","Los Angeles","LA"],
+    [2,"It is the most massive living thing on Earth and grows in a grove in the Sierra Nevada mountains of California.","The General Sherman tree","General Sherman"],
+    [2,"In what California city is Knott's Berry Farm located?","Buena Park"],
+    [2,"What is the mascot of the University of California at Irvine?","Anteater"],
+    [2,"Before they were the L.A. Lakers, they played in this city.","Minneapolis"],
+    [2,"A summertime ritual involving a spectacular firefall was practiced from 1872 until 1968 in this US national park.","Yosemite National Park","Yosemite"],
+    [2,"Children, and many adults too, were happy when the first Disneyland opened in California in this year.","1955"],
+    [2,"What punk rock band, formed in California, recorded the song Macy's Day Parade on their album, Warning?","Green Day"],
+    [3,"The 405 Freeway is also known as this.","San Diego Freeway"],
+    [3,"This city in California bills itself as The Avocado Capital of the World.","Fallbrook"],
+    [3,"Keeping what rodent as a pet is illegal in the state of California?","Gerbil"],
+    [3,"When did Alcatraz Island become a federal prison?","1934"]],
+  "Food & drink": [
+    [1,"What Greek cheese is made of 70% ewe's and 30% goat's milk?","Feta"],
+    [1,"What is the name of the Japanese dried seaweed sheets used in the preparation of sushi?","Nori"],
+    [1,"What vegetable is used for the preparation of the traditional Arab dish called baba ghanoush?","Eggplant"],
+    [1,"What kind of cheese is one of the ingredients of the insalata caprese salad?","Buffalo mozzarella","mozzarella"],
+    [1,"What type of cheese is Gorgonzola?","Blue cheese","blue"],
+    [1,"Tequila is named after a town with the same name in the country where it is a traditional drink.","Mexico"],
+    [1,"What is the name of the popular coffee that is cultivated on the island of Hawaii?","Kona coffee","Kona"],
+    [1,"In what country did the cheddar cheese originate?","England"],
+    [1,"Hummus is a popular meal in the Arab world and especially in the Middle East. What does the name of the dish mean?","Chickpeas","garbanzo beans"],
+    [1,"Orange Pekoe is a type of what?","Tea"],
+    [2,"Due to the shape of its fruits, Aztecs called this tree Ahuacuatl, which meant \"testicle tree.\"","Avocado"],
+    [2,"What makes the Japanese dish called fugu unique?","It is made from poisonous fish","poisonous","pufferfish","blowfish"],
+    [2,"The Emmental cheese is known by this name in North America, Australia and New Zealand.","Swiss cheese","Swiss"],
+    [2,"What is the fruit of the coffee plant called?","Cherry"],
+    [2,"In which part of the world was coffee first prepared as a beverage?","Ethiopia"],
+    [2,"What is the meaning of the phrase ropa vieja, which denotes a traditional dish very popular in Cuba?","Old clothes"],
+    [2,"What type of tea is the Chinese gunpowder tea produced in Zhejiang Province of China?","Green tea","green"],
+    [2,"What is the name of an alcoholic beverage consisting of equal parts of lager beer and lemonade?","Radler","shandy"],
+    [3,"What science studies all aspects of wine and wine making?","Oenology","enology"],
+    [3,"What type of meat is the German dish Hasenpfeffer traditionally made from?","Rabbit","hare"],
+    [3,"This Dutch town is famous for its cheese which is usually sold in spheres, and coated in wax.","Edam"],
+    [3,"What does the name of the herb dandelion mean in French?","Lion's tooth"]],
+  "Geography": [
+    [1,"This country, famous for its fjords, has an extensive coastline, facing the North Atlantic Ocean and the Barents Sea.","Norway"],
+    [1,"Which country is home to the huge and spectacular statue of Jesus, Christ the Redeemer, constructed in 1931?","Brazil"],
+    [1,"What was the former name of the city of Istanbul?","Constantinople"],
+    [1,"Despite being the largest in the world, this island is sparsely populated, due to its unfavorable climate.","Greenland"],
+    [1,"This mountain contains the highest peak on the African continent.","Kilimanjaro"],
+    [1,"What is the capital of Canada?","Ottawa"],
+    [1,"What is the capital and largest city of Iceland?","Reykjavik"],
+    [1,"What is the deepest spot in the oceans?","Mariana Trench","Challenger Deep"],
+    [1,"The city of Paris is built on an arc of this river.","Seine"],
+    [2,"Edo was an important Japanese city and capital of the Tokugawa shogunate. Under what name is it known nowadays?","Tokyo"],
+    [2,"What country in Southeast Asia changed its name to Myanmar?","Burma"],
+    [2,"In which US state is the city of Truth or Consequences located?","New Mexico"],
+    [2,"What is the deepest lake in the world?","Baikal","Lake Baikal"],
+    [2,"Which country is known as Österreich in their native language?","Austria"],
+    [2,"When listing all the U.S. states in alphabetical order, which state capital comes first?","Montgomery"],
+    [2,"Easter Island, an island in the south Pacific Ocean, is a territory of which country?","Chile"],
+    [2,"What is the currency unit in Thailand?","Baht"],
+    [3,"What is the only U.S. state capital to border another country?","Juneau"],
+    [3,"Which South American country has two capitals, named La Paz and Sucre?","Bolivia"],
+    [3,"What does the name of the US state of Mississippi mean?","Great River","big river"],
+    [3,"Which city was formerly known as Kaapstad?","Cape Town"]],
+  "History & myth": [
+    [1,"Who was the first person to sign the United States Declaration of Independence?","John Hancock"],
+    [1,"Who were the legendary founders of the city of Rome?","Romulus and Remus"],
+    [1,"Which Greek god is known as the Earth-shaker?","Poseidon"],
+    [1,"What is the name of the dwelling place of the Norse gods?","Asgard"],
+    [1,"Julius Caesar once said \"veni, vidi, vici.\" What did he mean?","I came, I saw, I conquered"],
+    [1,"What is the name of the slightly curved single-edged sword used by Japanese samurai warriors?","Katana"],
+    [1,"Which US President was elected to four presidential terms?","Franklin Roosevelt","FDR","Franklin D. Roosevelt","Roosevelt"],
+    [1,"Where was Napoleon finally defeated on June 18, 1815?","Waterloo"],
+    [1,"The Rosetta Stone helped scientists to decipher the alphabet of this ancient civilization.","Ancient Egypt","Egypt","Egyptian"],
+    [1,"Who was the Greek god of wine?","Dionysus"],
+    [2,"Ancient Greeks believed that this Titan created man.","Prometheus"],
+    [2,"What pharaoh ascended to the throne when he was only nine years old and died at the age of 18?","Tutankhamun","King Tut","Tut"],
+    [2,"Who is the Roman god of fire and volcanoes?","Vulcan"],
+    [2,"Who was the faithful wife of Odysseus who waited 20 years for his return from the Trojan War?","Penelope"],
+    [2,"According to Greek mythology, what did Cronus do to Zeus's five siblings when they were born?","He swallowed them","ate them"],
+    [2,"This creature is the son of Medusa and Poseidon, and was born out of Medusa's bleeding neck when she was beheaded by Perseus.","Pegasus"],
+    [2,"One of the months of the year is named after this man.","Julius Caesar","Augustus"],
+    [3,"What was special about the playing cards that were given to British pilots in World War II?","They turned into maps","maps"],
+    [3,"The Colossus, one of the Seven Wonders of the Ancient World, was a giant statue of which Greek god?","Helios"],
+    [3,"Which city used to serve as the capital of West Germany?","Bonn"],
+    [3,"What Roman goddess is the month of June named after?","Juno"]],
+  "Animals": [
+    [1,"What is a group of lions called?","Pride"],
+    [1,"How many arms do octopuses have?","8"],
+    [1,"What term is used to refer to the infant koala, as well as to any other baby marsupial?","Joey"],
+    [1,"What is the common name for baby sharks?","Pups"],
+    [1,"This animal is the largest of the deer family and can be found in the northern parts of North America.","Moose"],
+    [1,"What dog breed has an elongated body, very short legs, short shiny coat and a long snout?","Dachshund","wiener dog"],
+    [1,"How many legs do ants have?","6"],
+    [1,"The panda is the symbol of this conservation organization, formed in 1961.","The World Wildlife Fund","WWF"],
+    [1,"What breed is known as the favorite breed of Queen Elizabeth II?","Welsh Corgi","Corgi"],
+    [2,"Which Australian animal is the largest living carnivorous marsupial on Earth?","The Tasmanian devil"],
+    [2,"What is the only marsupial in the world that has a backwards pouch?","Wombat"],
+    [2,"Hummingbirds are the only birds on the planet to have this amazing ability.","They can fly backwards","fly backwards"],
+    [2,"This animal is the heaviest member of its family, and also one of the smallest marine mammals.","Sea otter"],
+    [2,"Due to the presence of a specific protein in the blood plasma octopuses have this unusual blood color.","Blue"],
+    [2,"The egg of this animal contains the largest existing single cell.","Ostrich"],
+    [2,"The Papillon is a small dog breed of the toy group. What does the word papillon mean in French?","Butterfly"],
+    [2,"What do we call a storage place for bees?","Apiary"],
+    [3,"What is a group of jellyfish called?","Bloom","smack"],
+    [3,"What is a group of hyenas called?","Clan","cackle"],
+    [3,"What color is the sweat of the hippopotamus?","Red"],
+    [3,"What is the fastest ocean animal?","Sailfish"]],
+  "Books": [
+    [1,"Who wrote the book To Kill a Mockingbird?","Harper Lee"],
+    [1,"This literary work by Mary Shelley, infused with some elements of the Gothic novel, was subtitled The Modern Prometheus.","Frankenstein"],
+    [1,"In what 1851 novel would you find the characters Ishmael, Captain Ahab, Queequeg and Starbuck?","Moby Dick"],
+    [1,"Which one of Dr. Seuss's famous characters said \"Save the trees! Let 'em grow!\"?","The Lorax"],
+    [1,"Pennywise is introduced to us in a storm sewer from which Stephen King story?","It"],
+    [1,"Who wrote the allegorical novella Animal Farm?","George Orwell"],
+    [1,"Who is the author of the children's book Charlie and the Chocolate Factory that revolves around a boy named Charlie Bucket?","Roald Dahl"],
+    [1,"In the beginning of the novel Twilight, Isabella moved from Phoenix, Arizona to what city?","Forks, Washington","Forks"],
+    [1,"What 2003 best-selling novel by Dan Brown was denounced by Roman Catholics for being anti-Christian?","The Da Vinci Code"],
+    [1,"Which famous book by British writer H.G. Wells presents the Martians as having octopus-like bodies?","War of the Worlds"],
+    [2,"In this sci-fi story, a young boy is given advanced training and then tricked into destroying an invading alien fleet.","Ender's Game"],
+    [2,"What is Stephen King's first published novel?","Carrie"],
+    [2,"What is the name of the fictional submarine, commanded by Captain Nemo, in the novel Twenty Thousand Leagues Under the Sea?","Nautilus"],
+    [2,"What game do the Cullens play in the thunderstorm in the novel Twilight?","Baseball"],
+    [2,"What is the name of Katniss Everdeen's 12-year-old sister in the novel The Hunger Games?","Primrose","Prim"],
+    [2,"In which Stephen King story do we meet a banker from Maine named Andy Dufresne?","Shawshank Redemption"],
+    [2,"Who wrote and illustrated the famous children's book The Tale of Peter Rabbit, first published in 1902?","Beatrix Potter"],
+    [2,"Jules Verne is often referred to as the Father of Science Fiction, along with what other author?","H.G. Wells"],
+    [3,"What was the name of Alice's cat in Alice in Wonderland?","Dinah"],
+    [3,"In The Hitchhiker's Guide to the Galaxy there are several references to a super-intelligent shade of the color blue, called this.","Hooloovoo"],
+    [3,"What character, depicted by English writer H. G. Wells, discovers a formula capable of rendering a human being invisible?","Griffin"]]
+};
+const TRIVIA = Object.entries(BANK).flatMap(([c, L]) => L.map(([d, q, a, ...alt]) => alt.length ? { c, q, o: [a], alt, d } : { c, q, o: [a], d }));
 
-// Feud: answers are [text, points, "keyword|keyword"]. Keywords help match typed guesses.
-// These surveys were written for this game. Nobody was actually polled.
-const FEUD = [
-  {q:"Name a New Year's resolution people make.", a:[
-    ["Exercise more",34,"exercis|gym|work out|workout|fit|shape|run"],
-    ["Lose weight / eat better",24,"weight|diet|eat|health|sugar"],
-    ["Save money",16,"money|save|spend|budget|debt"],
-    ["Drink or smoke less",10,"drink|smok|alcohol|vape|sober"],
-    ["Travel more",6,"travel|trip|vacation"],
-    ["Read more",5,"read|book"],
-    ["Sleep more",3,"sleep|bed"],
-    ["Learn something new",2,"learn|language|skill|hobby|class"]]},
-  {q:"Name something people do at the stroke of midnight on New Year's Eve.", a:[
-    ["Kiss someone",38,"kiss|smooch|make out"],
-    ["Toast with champagne",24,"toast|champagne|drink|cheers|glass|sip"],
-    ["Yell \"Happy New Year!\"",14,"yell|shout|scream|happy new year|cheer"],
-    ["Hug",8,"hug"],
-    ["Watch the ball drop",7,"ball|watch|tv"],
-    ["Set off fireworks",5,"firework|sparkler"],
-    ["Sing \"Auld Lang Syne\"",3,"sing|auld|song"],
-    ["Call or text family",1,"call|text|phone|mom|family"]]},
-  {q:"Name something you'd find at a New Year's Eve party.", a:[
-    ["Champagne / drinks",35,"champagne|drink|alcohol|booze|wine|beer|cocktail"],
-    ["Party hats",16,"hat|tiara|crown"],
-    ["Noisemakers",14,"noise|horn|blower|kazoo"],
-    ["Balloons",10,"balloon"],
-    ["Confetti",9,"confetti|streamer|glitter"],
-    ["Food / snacks",8,"food|snack|appetizer|chips|cheese"],
-    ["Music / a DJ",5,"music|dj|playlist|speaker|danc"],
-    ["Novelty year glasses",3,"glasses"]]},
-  {q:"Name a reason someone leaves a party early.", a:[
-    ["They're tired",30,"tired|sleepy|exhaust|bed"],
-    ["Work in the morning",20,"work|job|early|morning"],
-    ["Kids / babysitter",15,"kid|baby|sitter|child"],
-    ["They're bored",12,"bore|lame|dull"],
-    ["Had too much to drink",10,"drunk|drink|sick|wasted"],
-    ["Their ex showed up",7,"ex|awkward"],
-    ["Long drive home",4,"drive|far|uber|ride"],
-    ["Pet waiting at home",2,"pet|dog|cat"]]},
-  {q:"Name something people do when they can't sleep.", a:[
-    ["Scroll on their phone",32,"phone|scroll|tiktok|instagram|social"],
-    ["Watch TV",22,"tv|netflix|watch|show|movie"],
-    ["Read",14,"read|book"],
-    ["Count sheep",10,"sheep|count"],
-    ["Eat a snack",9,"eat|snack|food|fridge"],
-    ["Toss and turn",6,"toss|turn|lie|stare"],
-    ["Drink tea or warm milk",4,"tea|milk|drink|water"],
-    ["Take melatonin",3,"melatonin|pill|medic"]]},
-  {q:"Name something that gets better with age.", a:[
-    ["Wine",40,"wine"],
-    ["Cheese",20,"cheese"],
-    ["Whiskey",12,"whisk|bourbon|scotch"],
-    ["People / wisdom",10,"people|wisdom|wise|me|person"],
-    ["Cast-iron pan",6,"cast|iron|pan|skillet"],
-    ["Jeans / leather",5,"jean|leather|boot|denim"],
-    ["Friendships",4,"friend"],
-    ["Marriage",3,"marriage|relationship|love"]]},
-  {q:"Name something you do right before guests come over.", a:[
-    ["Clean / vacuum",40,"clean|vacuum|tidy|sweep|mop|dust"],
-    ["Cook",18,"cook|bake|food|oven"],
-    ["Hide the clutter",12,"hide|clutter|closet|shove|stuff"],
-    ["Shower / get dressed",10,"shower|dress|change|clothes|makeup"],
-    ["Light a candle",8,"candle|smell|spray|febreze"],
-    ["Buy drinks",6,"drink|store|wine|beer|ice"],
-    ["Clean the bathroom",4,"bathroom|toilet"],
-    ["Put the pets away",2,"pet|dog|cat"]]},
-  {q:"Name a TV game show.", a:[
-    ["Wheel of Fortune",28,"wheel"],
-    ["Jeopardy!",26,"jeopardy"],
-    ["Family Feud",18,"feud"],
-    ["The Price Is Right",14,"price"],
-    ["Deal or No Deal",6,"deal or|no deal"],
-    ["Who Wants to Be a Millionaire",5,"millionaire"],
-    ["Press Your Luck",2,"press|luck|whammy"],
-    ["Let's Make a Deal",1,"make a deal"]]},
-  {q:"Name something people lose all the time.", a:[
-    ["Keys",34,"key"],
-    ["Phone",22,"phone"],
-    ["Wallet",12,"wallet|purse|card"],
-    ["TV remote",10,"remote"],
-    ["Socks",8,"sock"],
-    ["Glasses",7,"glasses|sunglass"],
-    ["Chargers",4,"charger|cable|cord"],
-    ["Their temper",3,"temper|mind|patience|cool"]]},
-  {q:"Name something you'd hate to run out of at a party.", a:[
-    ["Drinks",40,"drink|alcohol|booze|beer|wine|champagne"],
-    ["Ice",18,"ice"],
-    ["Food",15,"food|snack|chips|pizza"],
-    ["Toilet paper",12,"toilet|paper|tp"],
-    ["Cups",7,"cup|glass"],
-    ["Music",4,"music|playlist|song"],
-    ["Chairs",2,"chair|seat"],
-    ["Patience",2,"patience|energy"]]},
-  {q:"Name something couples argue about.", a:[
-    ["Money",30,"money|spend|bill|budget"],
-    ["Chores",20,"chore|dish|clean|laundry|trash"],
-    ["What to eat",15,"eat|dinner|food|restaurant"],
-    ["In-laws",10,"in law|inlaw|mother|family|parent"],
-    ["The thermostat",9,"thermostat|temperature|heat|cold|ac"],
-    ["Driving / directions",7,"driv|direction|car|lost"],
-    ["What to watch",6,"watch|tv|remote|show|movie"],
-    ["Running late",3,"late|time"]]},
-  {q:"Name a food people eat with their hands.", a:[
-    ["Pizza",28,"pizza"],
-    ["Burgers",18,"burger"],
-    ["Tacos",14,"taco|burrito"],
-    ["Wings",12,"wing|chicken"],
-    ["Fries",10,"fries|fry"],
-    ["Sandwiches",8,"sandwich|sub"],
-    ["Hot dogs",6,"hot dog|hotdog"],
-    ["Chips",4,"chip|nacho"]]},
-  {q:"Name something you'd find in a junk drawer.", a:[
-    ["Batteries",24,"batter"],
-    ["Pens",18,"pen|pencil|marker"],
-    ["Scissors",12,"scissor"],
-    ["Tape",11,"tape"],
-    ["Rubber bands",10,"rubber|band"],
-    ["Takeout menus",9,"menu|takeout|coupon"],
-    ["Spare keys",8,"key"],
-    ["Screwdriver",8,"screw|tool"]]},
-  {q:"Name something people say they'll finally do \"next year\".", a:[
-    ["Get in shape",30,"shape|gym|exercis|fit|weight|diet"],
-    ["Travel",20,"travel|trip|vacation"],
-    ["Save money",14,"money|save|budget"],
-    ["Get organized",10,"organiz|clean|declutter|garage"],
-    ["Find a new job",9,"job|career|quit|work"],
-    ["Learn a language",7,"language|learn|spanish|french"],
-    ["Write a book",5,"book|write|novel"],
-    ["Call their mom more",5,"call|mom|family|parent"]]},
-  {q:"Name an excuse people give for being late.", a:[
-    ["Traffic",40,"traffic"],
-    ["Overslept",20,"sleep|slept|alarm"],
-    ["Couldn't find my keys",10,"key|phone|wallet|find"],
-    ["The kids",9,"kid|baby|child"],
-    ["Car trouble",8,"car|flat|gas|tire"],
-    ["Lost track of time",6,"track|time|forgot"],
-    ["Got lost",4,"lost|direction|gps"],
-    ["Work ran over",3,"work|meeting|boss"]]}
+// Big Board categories: [name, kind, clues]. A board takes five clues from each, climbing from easy to hard.
+const BOARDS = [
+  ["Boy Wizard Business", "pop", [
+    [1,"What is the name of the Hogwarts house where Harry Potter stayed?","Gryffindor"],
+    [1,"What sort of clothing freed Dobby, the house-elf, from the Malfoys according to the second Harry Potter book?","A sock"],
+    [1,"Name the little creatures that own and operate the Gringotts Wizarding Bank in the Harry Potter series.","Goblins"],
+    [1,"What is the name of Ronald Weasley's younger sister in the Harry Potter books?","Ginny"],
+    [1,"What is the spell incantation for conjuring a Patronus in the Harry Potter books?","Expecto Patronum"],
+    [2,"In the Harry Potter books, what is the name of Hagrid's three-headed dog?","Fluffy"],
+    [2,"What is the name of Hermione's cat in the Harry Potter series?","Crookshanks"],
+    [2,"What potion did Harry Potter, Ron and Hermione make to take the form of someone else?","Polyjuice Potion"],
+    [3,"Which potion in the Harry Potter series increases the luck of the drinker?","Felix Felicis"],
+    [3,"What magical object did Harry Potter use to save Ron from poisoning?","A bezoar"]]],
+  ["A Galaxy Far, Far Away", "pop", [
+    [1,"Who were the faithful soldiers to the Imperial Army in the Star Wars movies?","Stormtroopers"],
+    [1,"Which goofy Star Wars character turned into a well spoken senator?","Jar Jar Binks"],
+    [1,"Name the Supreme Chancellor who is the main antagonist in the Star Wars saga.","Palpatine"],
+    [1,"What Star Wars character on the Dark Side has a double lightsaber?","Darth Maul"],
+    [2,"Name Obi-Wan Kenobi's mentor who died in the first Star Wars movie dueling Darth Maul.","Qui-Gon Jinn"],
+    [2,"What Star Wars character did the Kaminoans clone to make the clone army for the Republic?","Jango Fett"],
+    [2,"By what other name is Star Wars character Darth Tyranus known?","Count Dooku"],
+    [3,"Which Star Wars villain has green and blue lightsabers?","General Grievous"],
+    [3,"What is the name of the lead singer of The Max Rebo Band, featured in The Return of the Jedi?","Sy Snootles"]]],
+  ["Great Scott!", "pop", [
+    [1,"What speed must the time machine in Back to the Future achieve in order to travel through time?","88 mph"],
+    [1,"In Back to the Future, Doc Brown invented this device, which in his words \"is what makes time travel possible.\"","Flux capacitor"],
+    [1,"What was the name of the bully always causing problems for Marty and George McFly in the Back to the Future movies?","Biff"],
+    [1,"How many gigawatts are necessary to achieve time travel in the movie Back to the Future?","1.21"],
+    [2,"What was the name of Doc Brown's dog in the film Back to the Future?","Einstein"],
+    [2,"In the film Back to the Future, in 1955 Marty's parents were supposed to go to a school dance, named what?","Enchantment Under the Sea"],
+    [2,"In 1955, when trying to convince his teenage father George McFly to ask Lorraine out, Marty appears in a radiation suit and says his name is what?","Darth Vader"],
+    [3,"Who was originally cast as Marty McFly in Back to the Future?","Eric Stoltz"],
+    [3,"In Back to the Future, Doc Brown asked Marty to meet him at the mall at what time?","1:15 am"]]],
+  ["Pocket Monsters", "pop", [
+    [1,"What type of Pokémon is Charmander?","Fire"],
+    [1,"Arbok is a vengeful Pokémon creature of this type.","Poison"],
+    [1,"What type of Pokémon is the aggressive and short-tempered Mankey?","Fighting"],
+    [2,"What type of Pokémon is Fearow?","Flying (and Normal)"],
+    [2,"What type of Pokémon is Graveler?","Rock and Ground"],
+    [2,"Which Pokémon character in Super Smash Bros. Melee damages itself by using its B button moves?","Pichu"],
+    [3,"Ash Ketchum, the main protagonist in the Pokémon anime, is loosely based on what other character?","Red"],
+    [3,"What is the God Pokémon called in Pokémon Pearl and Diamond?","Arceus"]]],
+  ["Springfield Residents", "pop", [
+    [1,"This blue-haired mom and her husband Homer had 3 kids, Bart, Lisa and Maggie.","Marge Simpson"],
+    [1,"Who drives the school bus in The Simpsons?","Otto"],
+    [1,"What is the name of Chief Wiggum's son on the TV show The Simpsons?","Ralph"],
+    [1,"In the animated television series The Simpsons, what was the last name of the long-suffering neighbor of the Simpsons?","Flanders"],
+    [1,"What is the name of the pet dog of the Simpsons in the popular animated sitcom The Simpsons?","Santa's Little Helper"],
+    [2,"What was the name of the animated alcoholic which was known for his belches on The Simpsons?","Barney Gumble"],
+    [2,"What kind of animal is Blinky in the animated TV series The Simpsons?","A (three-eyed) fish"],
+    [2,"What is Homer Simpson's middle name?","Jay"],
+    [3,"What is the first name of Dr. Hibbert, Springfield's prominent doctor on The Simpsons?","Julius"],
+    [3,"Who was in the grave, which Homer Simpson thought to be his mother's?","Walt Whitman"]]],
+  ["Central Perk Regulars", "pop", [
+    [1,"What job did Ross pick on a dare on the sitcom Friends?","Paleontologist"],
+    [1,"What is the name of the man that Phoebe married, on TV show Friends?","Mike"],
+    [1,"What is the name of Ross and Rachel's baby on the sitcom Friends?","Emma"],
+    [2,"Which actress guest-starred on Friends as Rachel's sister?","Reese Witherspoon (or Christina Applegate)"],
+    [2,"In the popular sitcom Friends, Phoebe's half brother Frank likes doing what?","Melting stuff"],
+    [2,"What were the names of Monica and Chandler's adopted children on Friends?","Erica and Jack"],
+    [2,"What is Rachel's middle name in the TV series Friends?","Karen"],
+    [3,"On TV show Friends, Joey and Chandler dated this same woman.","Kathy"],
+    [3,"How does Phoebe get Chandler to stop smoking on the TV show Friends?","She gives him $7,000"]]],
+  ["Dunder Mifflin", "pop", [
+    [1,"On the TV show The Office the Scranton branch of Dunder Mifflin Paper Products is located in this state.","Pennsylvania"],
+    [1,"What type of farm does The Office character Dwight Schrute own?","A beet farm"],
+    [1,"Which actress portrays Pam on The Office?","Jenna Fischer"],
+    [1,"Why did Angela break up with Dwight on the sitcom The Office?","He killed her cat"],
+    [2,"From which restaurant chain is Pam barred on The Office?","Chili's"],
+    [2,"Michael's desk on the TV show The Office always has a World's Best Boss award on it. How did he get it?","He bought it himself"],
+    [2,"Which group does Jim Halpert want to join on The Office?","The Finer Things Club"],
+    [2,"What is Stanley's last name in The Office?","Hudson"],
+    [3,"What did Jim do for Phyllis' bachelorette party on the sitcom The Office?","Hired a Ben Franklin impersonator"],
+    [3,"When TV character Michael Scott forms his own company, who takes Michael's place at Dunder Mifflin?","Charles (Miner)"]]],
+  ["Name That Disney Movie", "pop", [
+    [1,"Which Disney movie are the characters Drizella, Lucifer, Anastasia and Octavius from?","Cinderella"],
+    [1,"Tiger Lily, the lost boys and the Darling children all collide in which Disney movie?","Peter Pan"],
+    [1,"Sarabi, Nala, and Zazu are character names in which Disney movie?","The Lion King"],
+    [1,"Li Shang falls in love with the title character from this 1998 Disney movie.","Mulan"],
+    [2,"Kala, Jane Porter and Clayton are characters from which Disney feature?","Tarzan"],
+    [2,"Pain and Panic are the henchmen of a Disney villain in what movie?","Hercules"],
+    [2,"Stromboli, Gideon and Figaro are characters in which Disney movie?","Pinocchio"]]],
+  ["Pop Stars of Y2K", "pop", [
+    [1,"What popular boy band recorded the song As Long as You Love Me in 1997?","The Backstreet Boys"],
+    [1,"What member of 'N Sync did Cameron Diaz start dating in 2003?","Justin Timberlake"],
+    [1,"In 2000, this Mouseketeer became the youngest person to be both host and musical guest on Saturday Night Live.","Britney Spears"],
+    [1,"What is the name of the movie released by the Spice Girls in 1997?","Spice World"],
+    [1,"In this movie Eminem plays the main character, whose name is Jimmy \"B-Rabbit\" Smith, Jr.","8 Mile"],
+    [2,"In what movie did Beyoncé star in 2002?","Austin Powers in Goldmember"],
+    [2,"This 2001 album by Destiny's Child was certified four times platinum in the United States in 2002.","Survivor"],
+    [2,"What is the title of Rihanna's debut single?","Pon de Replay"],
+    [3,"Which singer, born on January 28, 1977, was a member of the popular boy band 'N Sync?","Joey Fatone"]]],
+  ["Dino-mite", "know", [
+    [1,"Ian Malcolm, a character from the book Jurassic Park, is an expert in which field?","Chaos theory"],
+    [1,"What is the meaning of the term Triceratops, referring to a dinosaur genus discovered in 1888 in North America?","Three horns on the face"],
+    [1,"How many fingers did the Tyrannosaurus rex have on its forelimbs?","2"],
+    [1,"In what year was Jurassic Park released on the big screen?","1993"],
+    [2,"The fictional dinosaur-inhabited island Isla Nublar from the 1993 movie Jurassic Park is located close to this country.","Costa Rica"],
+    [2,"This dinosaur, depicted in the novel Jurassic Park, was a very beautiful carnivore but spat poison to blind its prey.","Dilophosaurus"],
+    [3,"What is the meaning of the name Stegosaurus?","Roof lizard"],
+    [3,"Who coined the term Dinosauria in 1842?","Sir Richard Owen"]]],
+  ["Greek Week", "know", [
+    [1,"The planet Jupiter was named after the chief god in Roman mythology. What is the name of his Greek counterpart?","Zeus"],
+    [1,"One of the first known blondes was this Greek goddess, whose hair was described by Homer as golden.","Aphrodite"],
+    [1,"According to Greek mythology, Pegasus and his brother, Chrysaor, were born when Perseus decapitated this monster.","Medusa"],
+    [1,"The Roman god of war Mars corresponds to which god from Greek mythology?","Ares"],
+    [2,"Who killed the Nemean Lion, one of the most vicious monsters in Greek mythology?","Heracles (Hercules)"],
+    [2,"The word volcano comes from the name of the Roman god of fire, Vulcan. Who is the analogue of Vulcan in Greek mythology?","Hephaestus"],
+    [2,"To which Greek goddess was the Temple at Ephesus dedicated?","Artemis"],
+    [3,"What is the name of the monstrous creature from Greek mythology that is the offspring of Typhon and Echidna?","Chimera (Cerberus and Hydra also count)"],
+    [3,"Who is the mother of the nine muses in Greek mythology?","Mnemosyne"]]],
+  ["Capital Gains", "know", [
+    [1,"Name the capital of Egypt.","Cairo"],
+    [1,"What is the capital of Belgium?","Brussels"],
+    [1,"What is the capital and largest city of Jamaica?","Kingston"],
+    [1,"What is the capital of Poland?","Warsaw"],
+    [2,"What is the name of the capital city of Chile?","Santiago"],
+    [2,"Kathmandu is the capital city of what country?","Nepal"],
+    [2,"Valletta is the capital city of this island country in the Mediterranean.","Malta"],
+    [3,"Niamey is the capital city of what country?","Niger"],
+    [3,"What city is the capital and largest city of Madagascar?","Antananarivo"]]],
+  ["Executive Decisions", "know", [
+    [1,"He was the first general in US history.","George Washington"],
+    [1,"What U.S. President was a commanding Union General in the Civil War?","Ulysses S. Grant"],
+    [1,"This U.S. President was in office from 1797 - 1801. He died on July 4, 1826.","John Adams"],
+    [1,"Under which U.S. President was the first atomic bomb developed?","Franklin D. Roosevelt"],
+    [2,"Who is the only President who had a patent?","Lincoln"],
+    [2,"I was the first President to be impeached and the first Vice President to become President due to assassination. Who am I?","Andrew Johnson"],
+    [2,"Who was the last President before the Civil War?","James Buchanan"],
+    [3,"Which US President invented the baseball seventh inning stretch?","Taft"],
+    [3,"Which US President was nicknamed Young Hickory?","Polk"]]],
+  ["Behind the Bar", "life", [
+    [1,"What popular cocktail is made simply by mixing vodka and orange juice?","Screwdriver"],
+    [1,"What popular herb is added to the mojito cocktail for a refreshing flavor?","Mint"],
+    [1,"Sangria is consumed all year round in this country. It is made of wine mixed with fruit and spices.","Spain"],
+    [1,"The juice of what fruit is used in the preparation of the very popular cocktail Blue Hawaii?","Pineapple"],
+    [2,"What kind of alcohol is used as a base to make the popular Manhattan cocktail?","Whiskey"],
+    [2,"Which alcoholic beverage is one of the main ingredients in the Sea Breeze cocktail?","Vodka"],
+    [2,"A wedge of what fruit is traditionally used as a garnish of the Cuba Libre cocktail?","Lime"],
+    [3,"Brandy Separators are made with this coffee-flavored liqueur.","Kahlúa"],
+    [3,"What type of alcoholic beverage is the popular South African drink umqombothi?","Beer"]]],
+  ["Hella Bay Area", "life", [
+    [1,"In which US city is the Charmed TV series set?","San Francisco"],
+    [1,"A major earthquake struck this city in 1906, killing almost 3,000 people.","San Francisco"],
+    [1,"What city did the Kansas City A's move to?","Oakland"],
+    [2,"In which California community was the first of the Zodiac murders committed according to the 2007 movie of the same name?","Vallejo"],
+    [2,"Which artificial island is situated in San Francisco Bay, between San Francisco and Oakland?","Treasure Island"],
+    [2,"The bus line which primarily serves the San Francisco Peninsula is known as this.","SamTrans"],
+    [2,"Where was Tom Hanks born?","Concord, California"],
+    [3,"The first Spaniard to discover Alcatraz Island named it La Isla de los Alcatraces, which translates as what?","The Island of the Pelicans"],
+    [3,"If I were to visit the wrist-wrestling capital of the world, where would I go?","Petaluma, California"]]],
+  ["Snack Attack", "life", [
+    [1,"Which advertising mascot describes his Frosted Flakes cereal by saying \"They're Grrreat\"?","Tony the Tiger"],
+    [1,"What common drink was first named the \"Esteemed Brain Tonic and Intellectual Beverage\"?","Coca-Cola"],
+    [1,"What did George Crum invent at the Moon Lake Lodge resort in Saratoga Springs, New York?","Potato chips"],
+    [1,"What is the most important ingredient for preparing brownies, a type of American dessert?","Chocolate"],
+    [2,"When Chunk from the movie The Goonies is locked up with scary Sloth he throws what kind of candy bar at him?","Baby Ruth"],
+    [2,"This product mascot has been around since 1958 and its name is Cornelius. Name the product.","Kellogg's Corn Flakes"],
+    [3,"What was the original mascot for the Cookie Crisp cereal?","A wizard"],
+    [3,"What was the name of the cereal mascot that wore a green jumpsuit and had a propeller on his head?","Quisp"]]],
+  ["Roll for Initiative", "life", [
+    [1,"This class must choose 2-weapon fighting or archery as their weapon style at 2nd level.","Ranger"],
+    [1,"This class has the ability to smite evil.","Paladin"],
+    [1,"This race doesn't sleep, they meditate instead.","Elf"],
+    [1,"How far can a medium sized, unencumbered creature walk in one round?","30 feet"],
+    [2,"Which class casts arcane magic innately?","Sorcerer"],
+    [2,"This 9th level wizard spell is sought after by many characters as a reward. Many wizards also strive to learn this spell.","Wish"],
+    [2,"This two-player board game is a race, but sometimes you can win by getting farther behind.","Backgammon"],
+    [3,"Which item costs the most according to the Player's Handbook?","Full plate mail"],
+    [3,"Who created the collectible card game Magic: The Gathering?","Richard Garfield"]]],
+  ["Afraid Not", "word", [
+    [1,"My husband came downstairs dressed for work, thus setting off my coulrophobia. What was I afraid of?","Clowns"],
+    [1,"Acrophobia is a term defined as an excessive fear of what?","Heights"],
+    [1,"This number is usually associated with the unknown and bad luck. A fear of this number is known as triskaidekaphobia.","13"],
+    [1,"What condition is characterized by fear of strangers?","Xenophobia"],
+    [2,"I went to my closet to get dressed for work, but this threw me into a panic due to my decidophobia. What was I afraid of?","Making decisions"],
+    [2,"Samhainophobia is the fear of this holiday.","Halloween"],
+    [2,"The term hippopotomonstrosesquippedaliophobia means abnormal fear of what?","Long words"],
+    [3,"A person who is excessively afraid of getting married suffers from what phobia?","Gamophobia"],
+    [3,"What word means fear of cats?","Ailurophobia"]]],
+  ["By the Numbers", "word", [
+    [1,"How many stripes are there on the American flag?","13"],
+    [1,"What number does the Roman numeral L represent?","50"],
+    [1,"How many North American Great Lakes are there?","5"],
+    [1,"Which wedding anniversary is celebrated as Silver Wedding Day by old tradition?","25th anniversary"],
+    [1,"How many books are in the Harry Potter series?","7"],
+    [2,"In the game of Scrabble, if a player uses all seven of their letters in a turn, they receive a bonus of how many points?","50"],
+    [2,"Hexagon ABCDEF has six equal sides and six equal angles. How many degrees is each angle?","120 degrees"],
+    [3,"The Hundred Years' War, a series of related conflicts between France and England, started in 1337 and lasted how many years?","116"],
+    [3,"At what temperature is the Fahrenheit temperature equal to the Celsius temperature?","-40 degrees"]]],
+  ["The Answer Is a Color", "word", [
+    [1,"What is the color of the rain in the popular 1984 power ballad by Prince and The Revolution?","Purple"],
+    [1,"What color does the Spanish word \"verde\" denote?","Green"],
+    [1,"What color Corvette did Prince sing about in 1983?","Red"],
+    [1,"What color is a John Deere tractor?","Green"],
+    [2,"In the novel Twilight, Bella's dad Charlie buys her an old Chevy truck as a homecoming gift. What color is it?","Red"],
+    [2,"What color is the nightgown worn by The Big Bad Wolf in the Shrek movies?","Pink"],
+    [2,"What color was Quirrell's turban in the Harry Potter books?","Purple"],
+    [3,"What color is Nancy Drew's convertible?","Blue"],
+    [3,"What color is Johnnie Walker's jacket?","Red"]]]
 ];
+const JEOPARDY = BOARDS.map(([name, k, L]) => ({ name, k, clues: L.map(([d, q, a]) => ({ q, a, d })) }));
+
+// Feud: real survey questions and counts from ProtoQA (github.com/iesl/protoqa-data, CC BY 4.0), a research set of Family Feud surveys. Picked by hand; capitals and typos repaired.
+// Each survey: [difficulty, question, [answer, people out of 100, ...]]
+const SURVEYS = {
+  "Nerd stuff": [
+    [1,"Name something scientists wear in the lab.",["Lab coat",78,"Lab goggles",15,"Gloves",3,"Mask",2]],
+    [1,"Besides people, name something that has been sent into space.",["Monkey",56,"Satellite",19,"Rocket",15,"Space shuttle",10]],
+    [2,"If Superman got old like the rest of us, name a sign that it might be time for him to retire.",["Can't fly",33,"Getting weak",26,"Slowing down",18,"No X-ray vision",7,"Gray hair",5,"Memory loss",4]],
+    [2,"Name a board game that you wouldn't play if you only had an hour.",["Monopoly",50,"Life",16,"Scrabble",11,"Risk",9,"Chess",5,"Checkers",4]],
+    [1,"Name something you do when your computer freezes up.",["Reboot",49,"Walk away",29,"Yell",11,"Curse",6]],
+    [2,"Name something found on a computer.",["Keyboards",36,"Monitor",22,"Internet",21,"Video games",13,"Windows",8]],
+    [2,"Name something that vampires hate.",["Sunlight",41,"Garlic",30,"Crucifix",9,"Wooden stakes",8,"Holy water",7,"Mirrors",5]],
+    [2,"What might you see in a personals ad that would make you think it was placed by Superman?",["Can fly",38,"Wears cape",26,"No kryptonite",14,"Has X-ray vision",8,"Strong",6,"Hero",4]],
+    [2,"Name something an astronaut has to go without when traveling in space.",["Decent food",31,"Family",26,"Gravity",25,"Normal bathroom",13]],
+    [2,"Name a superhero you wouldn't want to pick a fight with.",["Superman",39,"The Incredible Hulk",21,"Batman",18,"Spider-Man",9,"Wolverine",7,"Wonder Woman",5]],
+    [1,"Tell me the color of an alien.",["Green",57,"Grey",22,"White",6,"Black",5]],
+    [2,"Past or present, name a famous vampire.",["Dracula",50,"Edward Cullen",11,"Lestat",8,"Blade",6,"Spike",5]],
+    [3,"Name something you see in every Star Wars movie.",["Darth Vader",27,"Spaceships",17,"Lightsaber",17,"R2-D2",15,"C-3PO",11,"Jedi",5]],
+    [2,"If you had a robot to do just one job around the house which chore would it be?",["Dishes",35,"Laundry",24,"Sweep / vacuum",15,"Clean bathroom",10,"Cook",9]],
+    [1,"Name a superhero who doesn't fly.",["Spider-Man",41,"Batman",38,"The Flash",10,"The Incredible Hulk",3,"Wonder Woman",2,"Robin",2]],
+    [3,"Name something a zombie might see a doctor about.",["Green skin",31,"No pulse",26,"Insomnia",15,"Bloody sores",10,"Odd appetite",7,"Falling apart",7]],
+    [2,"Tell me something you think of when you think of Star Trek.",["Captain Kirk",30,"Space",27,"Spock",20,"USS Enterprise",13,"Khan",10]],
+    [1,"Fact or fiction, name a famous spacecraft.",["USS Enterprise",51,"Apollo spacecraft",29,"Challenger",10,"Battlestar Galactica",9]],
+    [2,"Name a planet you would recognize just by looking at a picture of it.",["Saturn",35,"Earth",22,"Mars",16,"Jupiter",15]],
+    [1,"Now that phone booths are a thing of the past what might Clark Kent go into to become Superman?",["Bathroom",52,"Dressing room / store",26,"His car",9,"Subway",5,"Elevator",4,"Restaurant",3]],
+    [2,"Why would someone like Star Wars, but not Star Trek?",["Characters",40,"More action",27,"Lightsabers",13,"Prefer movies",11,"Special effects",7]],
+    [3,"Name a job Aquaman could do if he couldn't be a superhero anymore.",["Lifeguard",31,"Swim coach",18,"Swimmer",17,"Fisherman",10,"Pool cleaner",6,"Plumber",5,"Marine biologist",4]],
+    [1,"Name something specific that a superhero would be useless without.",["Flying",53,"Costume",25,"Super strength",6,"Sidekick",5,"X-ray vision",4]],
+    [3,"If you got mad like the Incredible Hulk what part of your day would turn you into a monster?",["Shopping / lines",30,"Work",25,"Driving",19,"Cleaning",14,"Paying bills",9]],
+    [3,"If you were an Earth tour guide which landmarks would you show to an alien?",["Grand Canyon",36,"Statue of Liberty",25,"White House",11,"Eiffel Tower",8,"Egyptian pyramids",8,"Great Wall of China",5,"Mount Rushmore",4]],
+    [2,"Name something an alien might report that Earth has a lot of.",["People",62,"Pollution",8,"Food",6,"Water",4,"Crime",4,"Cars",4]],
+    [3,"Besides video games, name another kind of game you can play at an arcade.",["Pinball",44,"Foosball",16,"Air hockey",15,"Basketball",14,"Skee ball",11]],
+    [3,"What kind of high school clubs do you think Bill Gates was in?",["Computer",32,"Chess",24,"Debate",10,"Math",7,"Glee club",7,"Boy Scouts",7,"Science",6]],
+    [1,"Name a hobby whose participants are also called geeks.",["Chess",42,"Computer",35,"Video games",9,"Math",7,"Band",5]]],
+  "Movies & TV": [
+    [3,"Name a movie that has become a cult classic.",["Rocky Horror",31,"Pulp Fiction",20,"A Clockwork Orange",15,"The Breakfast Club",12,"Napoleon Dynamite",11,"The Blair Witch Project",6]],
+    [3,"Name a movie about robots.",["I, Robot",36,"RoboCop",21,"Terminator",13,"Transformers",12,"Robots",7,"WALL-E",5,"Short Circuit",5]],
+    [2,"Name the most evil Disney villain.",["Cruella de Vil",54,"Wicked Witch",14,"Captain Hook",10,"Scar",9,"Ursula",7,"Jafar",6]],
+    [3,"Which movie should only be watched on a giant screen?",["The Lord of the Rings",21,"Star Wars",20,"Titanic",19,"Jaws",14,"King Kong",12,"Jurassic Park",6,"The Matrix",5]],
+    [1,"Name a movie Keanu Reeves starred in.",["The Matrix series",46,"Speed",39,"Bill & Ted movies",5,"The Devil's Advocate",4,"Point Break",3,"The Replacements",2]],
+    [2,"Give me a movie that was based on a book.",["Harry Potter series",38,"Twilight saga",26,"Gone with the Wind",18,"The Help",10,"The Hunger Games",8]],
+    [2,"Name a cartoon movie that makes you cry even as an adult.",["Bambi",44,"The Lion King",22,"Cinderella",13,"The Fox and the Hound",7,"Finding Nemo",5,"Dumbo",3,"Beauty and the Beast",3]],
+    [3,"Name a movie from the 1980s.",["The Breakfast Club",31,"Back to the Future",18,"Ghostbusters",16,"Dirty Dancing",13,"Sixteen Candles",11,"E.T.",11]],
+    [3,"What movie would you never watch alone?",["The Exorcist",26,"Scream",19,"Psycho",15,"Halloween",13,"The Ring",12,"Friday the 13th",9,"The Shining",6]],
+    [3,"Name a movie that wasn't nearly as good as the book.",["Harry Potter",47,"Twilight",12,"The Shining",11,"The Lord of the Rings",10,"The Color Purple",9,"Gone with the Wind",7,"Hitchhiker's Guide",4]],
+    [1,"Name something you might ask the person sitting behind you in a movie theater to stop doing.",["Talking / cell phone",71,"Kicking seat",15,"Popping gum",4,"Throwing things",2,"Laughing in ear",2]],
+    [2,"If a movie was really terrible, name something you might do in the theater to pass the time.",["Sleep",38,"Play on phone",24,"Visit the snack bar",19,"Whisper",9,"Kiss",5,"Read",3]],
+    [1,"Name something you see in every James Bond movie.",["James Bond",43,"Guns",30,"Alcohol",17,"Explosions",10]],
+    [3,"Name a horror movie that's had a lot of sequels.",["Scream",27,"Halloween",23,"Friday the 13th",21,"Nightmare on Elm Street",15,"Frankenstein",4,"Jaws",3]],
+    [2,"Name something that you can tell is fake in a cheesy movie.",["Blood",50,"Love scenes",13,"Scenery",12,"Acting",10,"Monsters",6,"Fight scenes",5]],
+    [2,"Name a movie monster you think is misunderstood.",["Frankenstein",32,"Godzilla",29,"King Kong",23,"The Incredible Hulk",11,"Bigfoot",5]],
+    [2,"Name a movie that has magic in it.",["Harry Potter",53,"Hocus Pocus",13,"Cinderella",11,"Practical Magic",6,"Now You See Me",6]],
+    [2,"Name a movie that is set in outer space.",["Star Wars",39,"Star Trek",27,"2001: A Space Odyssey",11,"Lost in Space",6,"Apollo 13",5,"Alien",3]],
+    [1,"Name a prop you would see in an Indiana Jones movie.",["Rope",47,"Rock",25,"Weapon",15,"Map",9]],
+    [1,"Name someone Bart Simpson would block from becoming his friend on Facebook.",["His Dad / Homer",33,"His Sister / Lisa",30,"His Mom / Marge",15,"The Bully / Nelson",6,"Principal Skinner",3]],
+    [3,"Name someone Big Bird might invite to his birthday party.",["Snuffleupagus",19,"Oscar the Grouch",18,"Elmo",18,"Cookie Monster",13,"Kermit the Frog",9,"Ernie",9,"Gordon",7]]],
+  "California & travel": [
+    [3,"Name something you'd see a lot of in California.",["Beaches",28,"Palm trees",24,"Sun",11,"Movie stars",11,"Artists",9,"Cars",6,"Blondes",6]],
+    [2,"Name something you have to get a picture with during a vacation to Los Angeles.",["Hollywood sign",50,"Beach",17,"Mickey Mouse",16,"Celebrity",15]],
+    [3,"Past or present, name a specific ride at Disneyland or Disney World.",["Space Mountain",36,"It's a Small World",19,"Tower of Terror",8,"Tea Party / Cups",8,"Pirates of the Caribbean",5,"Rocket Jets",3,"Matterhorn",3]],
+    [1,"Name a souvenir people buy at Disneyland.",["Hats",73,"T-shirt",9,"Key chain",4,"Character doll",3,"Snow globes",2]],
+    [1,"Name something you'd expect to pay for at Disneyland.",["Food",38,"Admissions",28,"Souvenirs",6,"Toys",5,"Parking",2]],
+    [2,"Name a place that gets a lot of earthquakes.",["California",50,"Hawaii",11,"Japan",8,"Missouri",6,"India",5]],
+    [3,"Name something that an adventurous person might try while at the beach.",["Surfing",28,"Skinny dipping",25,"Scuba diving",13,"Parasailing",10,"Snorkeling",7,"Water-skiing",4,"Jet skiing",4]],
+    [1,"Name something people do to avoid traffic.",["Alternate route",46,"Public transit",23,"Leave early",19,"Walk",4,"Stay home",3,"Carpool",3]],
+    [2,"What do you do when another driver cuts you off in traffic?",["Curse / yell",39,"Ignore them",25,"Rude gesture",19,"Honk horn",15]],
+    [2,"Name something you would not want to happen while stuck in traffic.",["Need the bathroom",45,"Run out of gas",21,"Break down",18,"Car accident",11,"Flat tire",5]],
+    [2,"Name a city that is known for bad traffic.",["New York City",43,"Boston",21,"Los Angeles",16,"Chicago",9,"Atlanta",6,"Seattle",5]],
+    [3,"Name a place people like to take a road trip to.",["Beaches",26,"Grand Canyon",21,"Florida",18,"Las Vegas",14,"Disneyland",12,"California",9]],
+    [2,"Tell me a reason you exit the freeway.",["Traffic jam",33,"Get gas",27,"Your destination",17,"Accident",9,"Restroom",7,"To eat",4]],
+    [3,"Name a way people pass time at an airport.",["Read",30,"Sleep",23,"Eat",20,"Go to the bar",17,"Listen to music",10]],
+    [1,"Name something embarrassing that happens to people at the airport.",["Get searched",44,"Get lost",32,"Miss flight",13,"Luggage comes open",5]],
+    [1,"Tell me something you would avoid when camping in the woods.",["Bear",54,"Poison ivy",12,"Snakes",9,"Being alone",5]],
+    [1,"Name something that can be inconvenient to do while camping.",["Use bathroom",44,"Bathe",25,"Sleep",11,"Cook",10]],
+    [3,"Name something you might step on at the beach.",["Seashells",33,"Jellyfish",22,"Crabs",14,"Rocks",12,"Towels",11,"Broken glass",8]],
+    [2,"How can you tell that somebody just got back from a camping trip?",["Dirty",58,"Carrying gear",15,"Tired",9,"Bug bites",8,"Tanned",5]],
+    [2,"Name the worst thing to lose while on vacation.",["Money",56,"Passport",11,"Luggage",10,"Cellphone",7,"ID / license",6,"Keys",4,"The kids",3]],
+    [3,"Name something you'd find washed up on the beach.",["Seashells",38,"Whale",20,"Message in a bottle",13,"Fish",12,"Seaweed",11,"Trash",4]],
+    [1,"Name something that might ruin a great vacation.",["Bad weather",47,"An argument",28,"Illness",19,"Theft",6]]],
+  "Party time": [
+    [1,"Tell me an excuse you'd use to avoid singing at a karaoke club.",["Sore throat / sick",49,"Can't sing",24,"Lost voice",13,"Too much to drink",7,"Stage fright",5]],
+    [1,"Name a New Year's TV host.",["Dick Clark",76,"Regis Philbin",6,"Carson Daly",5,"Ryan Seacrest",4,"Jay Leno",4,"Casey Kasem",3]],
+    [2,"Name something you see at a party that lets you know you'll have a great time.",["Alcohol",52,"Friends",17,"Music / dancing",16,"Food",13]],
+    [2,"Name something at your company holiday party that could lead you to embarrass yourself.",["Open bar",45,"Dance floor",22,"Karaoke",12,"Mistletoe",9,"Free food",7]],
+    [3,"Name a song that has a dance to go with it.",["Macarena",41,"Electric Slide",15,"The Twist",13,"Chicken Dance",9,"Hokey Pokey",8,"YMCA",7,"Cha Cha Slide",6]],
+    [2,"Name a dance that is no longer hip.",["The Twist",45,"Waltz",18,"The Macarena",14,"Disco",12,"Jitterbug",6,"Electric Slide",5]],
+    [2,"Name something you do before party guests arrive.",["Clean",46,"Cook",26,"Decorate",11,"Get dressed",5,"Shower",4,"Have a drink",3,"Go to the bathroom",2]],
+    [1,"Name something in your house that's extra dirty after a big party.",["Floor",49,"Bathroom",18,"Table",4,"Ashtrays",3,"Kitchen",2,"Couch",2]],
+    [3,"Name a reason why someone might make fun of your dance moves.",["They're jealous",25,"Don't know steps",25,"Old fashioned moves",22,"Clumsy / tripping",17,"No rhythm",8]],
+    [2,"Name a place that single people travel to for its party atmosphere.",["Las Vegas",41,"Cancun",26,"New Orleans",14,"New York",8,"Amsterdam",4,"Los Angeles",3]],
+    [1,"While at the wedding, name a way you can tell that the marriage won't last.",["Fights at wedding",67,"Bride / groom flirting",15,"Crying / sad faces",9,"How they kiss",7]],
+    [1,"Name something that couples often get more than one of as wedding presents.",["Toaster",65,"Blender",16,"Dishes",11,"Towels",6]],
+    [2,"What's something that could ruin a wedding if it got there late?",["Bride",47,"Groom",16,"Priest",13,"Cars",7,"Rings",6]],
+    [3,"What specifically might someone do when they walk into their surprise party?",["Scream",34,"Cry",20,"Jump",16,"Smile",8,"Faint",7,"Laugh",6,"Gasp",6]],
+    [2,"Tell me something that might ruin a fancy dinner party.",["An argument",32,"Burnt food",25,"Alcohol",25,"Kids",10,"Power outage",8]],
+    [2,"Name a good snack to have at a poker game.",["Chips and dip",46,"Pretzels",23,"Peanuts",13,"Popcorn",11,"Sandwiches",2,"Pizza",2]],
+    [1,"Name something you might see at a 4th of July party.",["Fireworks",57,"American flag",14,"Watermelon",8,"Hamburgers",6,"Barbecue",5]]],
+  "Food & drink": [
+    [2,"Name something you put on pizza.",["Cheese",41,"Pepperoni",28,"Mushroom",11,"Sausage",9,"Sauce",6,"Garlic",5]],
+    [3,"Which foods are you most likely to grab for a late night snack?",["Chips",39,"Cookies",24,"Ice cream",11,"Pizza",10,"Sandwich",8,"Cereal",5,"Popcorn",3]],
+    [3,"Name an ice cream topping that every ice cream shop should have.",["Chocolate / fudge",33,"Sprinkles",27,"Strawberry",13,"Nuts",9,"Cherry",8,"Caramel",4,"Whipped cream",3]],
+    [3,"Name something you find on a fast food burger.",["Beef",27,"Ketchup",24,"Mustard",16,"Lettuce",15,"Grease",7,"Pickles",6,"Onions",5]],
+    [2,"Name a candy that comes in different colors.",["Skittles",30,"M&M's",27,"Life Savers",18,"Starburst",6,"Now and Laters",4,"Taffy",3,"Jolly Ranchers",3]],
+    [1,"Name a character famous for selling cereal.",["Tony the Tiger",53,"Cap'n Crunch",24,"Trix Rabbit",13,"Toucan Sam",9]],
+    [3,"Name a food you might serve with champagne.",["Caviar",23,"Strawberries",22,"Cheese",16,"Steak",9,"Lobster",6,"Pasta",5,"Duck",3]],
+    [2,"Name something people consider a snack food.",["Chips",51,"Nuts",13,"Popcorn",12,"Pretzels",10,"Apples",8]],
+    [1,"Name a food you eat at Thanksgiving, but not during the rest of the year.",["Stuffing",43,"Cranberry sauce",31,"Pumpkin pie",18,"Yams",7]],
+    [2,"Name something you'll find on the breakfast menu no matter what kind of restaurant you're at.",["Eggs",35,"Coffee",30,"Pancakes",16,"Bacon",6,"Toast",4,"Juice",4]],
+    [3,"Name something specific you need if you want to make coffee for your guests.",["Coffee beans",30,"Coffee maker",21,"Water",14,"Sugar",13,"Mugs",10,"Creamer / milk",8,"Filter",3]],
+    [2,"Name a meal you'd never serve at a fancy party.",["Pizza",40,"Hot dog",32,"Hamburger",11,"Spaghetti",6,"Meatloaf",5,"Sloppy joe",4]],
+    [2,"Name an animal whose legs you eat.",["Chicken",47,"Frog",23,"Lamb",9,"Pig",7,"Turkey",5,"Rabbit",3,"Crab",3]]],
+  "Work & grown-up life": [
+    [1,"Name something a co-worker might blame on not having had their morning coffee.",["Grumpy",50,"Tired",32,"Being late",11,"Slow",6]],
+    [1,"Name a morning stop that many adults make first, before going into work.",["Coffee shop",46,"Day care / school",19,"Breakfast",15,"Gas station",9]],
+    [1,"What do roommates fight about most often?",["Bills",34,"Cleaning",28,"Food",19,"Bathroom",5,"Noise",3]],
+    [2,"Tell me something you might skip doing if you're running late for work.",["Breakfast",50,"Brush hair",13,"Brush teeth",10,"Shower",6,"Put on deodorant",6,"Makeup",4,"Make the bed",3]],
+    [2,"Name something of yours a neighbor might want to borrow.",["Food",37,"Tools",19,"Lawn mower",14,"A car",8,"Appliances",8]],
+    [1,"How can you tell somebody is angry at you from their text messages?",["All caps",68,"Exclamation points",12,"Swearing",7,"Angry face",6,"No response",5]],
+    [2,"Name a reason you might stand up a date.",["Illness",37,"Don't like",29,"Family emergency",10,"Changed mind",8,"Accidents",6,"On another date",5]],
+    [3,"Name a way that people spoil their pets.",["Give them treats",31,"Feed too much",20,"Sleep with them",15,"Buy them clothes",12,"Buy them toys",9]],
+    [3,"Tell me something neighbors fight over.",["Parking",23,"Property line",21,"Noise / loud music",21,"Kids",21,"Maintaining lawn",7,"Pets",5,"Trees",2]],
+    [3,"Name a household appliance you would actually enjoy receiving as a gift.",["Blender",24,"Dishwasher",17,"Coffee maker",17,"TV",16,"Microwave",11,"Fridge",9]],
+    [1,"Name something you routinely fall asleep while doing.",["Watching TV",55,"Reading",32,"Talking on phone",2,"Making love",2]],
+    [3,"Name the last thing you would say to your boss if you quit your job.",["Goodbye",37,"I quit",18,"I hate you",15,"Thank you",11,"Good luck",10,"Shove it",9]],
+    [1,"Name something people might lie about at their high school reunion.",["Job",61,"Income",21,"Accomplishments",8,"Marital status",4,"Age",2]],
+    [1,"Name something people might lie about on their online dating profile.",["Their age",50,"Their weight",20,"Looks",9,"Profession",6,"Income",5]],
+    [1,"Name something that, once you learned how to do it, you never forget.",["Ride a bike",59,"Tie shoes",13,"Walk",7,"Drive",6]],
+    [1,"Name something you do to make your home look occupied while you're away on vacation.",["Lights on",76,"Keep a radio on",10,"Stop mail",7,"Neighbors",2,"Car in driveway",2]]],
+  "Growing up": [
+    [1,"Name a game that families play on road trips.",["I Spy",52,"Slug bug",27,"License Plate Game",5,"Find the Alphabet",5,"20 Questions",3]],
+    [2,"Name an activity that might take place during a slumber party.",["Pillow fight",45,"Play games",21,"Watch movie",9,"Tell ghost stories",9,"Makeover",6,"Dancing",5]],
+    [3,"Name a cartoon you watched as a kid.",["Bugs Bunny",34,"Tom and Jerry",24,"Looney Tunes",13,"Scooby-Doo",11,"The Flintstones",10,"SpongeBob",8]],
+    [2,"Name something a child might take to school for show-and-tell.",["Pet",32,"Toys",31,"Photo",8,"Book",7,"Shell",4]],
+    [2,"When you were a kid, what would happen if you brought home a bad report card?",["Grounded",51,"Got lectured",13,"Spanking",12,"Nothing",9,"Punished",6,"Made to study",2]],
+    [3,"Name a place where kids go after school.",["Home",39,"Park",19,"Childcare",13,"Mall",11,"Library",6,"Friend's house",6]],
+    [1,"Tell me something a child might complain about on a road trip.",["Sitting too long",36,"Need a bathroom",30,"Hungry",22,"Bored",6,"Temperature",4]],
+    [1,"Name a specific type of math class offered in high schools.",["Algebra",50,"Geometry",23,"Calculus",15,"Trigonometry",8]],
+    [2,"Name a food served in an elementary school cafeteria.",["Pizza",46,"Meatloaf",21,"Jell-O",10,"Fries",7,"Chicken nuggets",4,"Hot dogs",3,"Hamburgers",3]],
+    [2,"Name a punishment that a misbehaving kid might get at school.",["Detention",51,"Stand in corner",26,"Suspension",9,"Write lines",6,"Principal's office",4,"No recess",3]],
+    [3,"Name something people want for Christmas, that can't be put in a box.",["A car",47,"Love",13,"Bike",13,"Pet",12,"House",6,"World peace",5]],
+    [1,"Name an animal a human could outrun.",["Turtles",52,"Snails",18,"Dogs",9,"Chickens",6,"Sloths",5]]],
+  "Animals": [
+    [2,"Name something you might chase if you were a dog.",["Cats",51,"Cars",24,"Other dogs",5,"Balls",4,"Your tail",3,"Rabbit",3,"Bone",3]],
+    [1,"Name something a cat in a movie can do that a real-life cat can't.",["Talk",58,"Sing",21,"Dance",7,"Live nine lives",5]],
+    [2,"Name a skinny breed of dog.",["Greyhound",52,"Chihuahua",15,"Whippet",7,"Dachshund",5,"Poodle",4,"Great Dane",4]],
+    [2,"Name a sign that you might be turning into a dog.",["Barking",51,"Grow a tail",14,"Growing fur",12,"Need to scratch",7,"Fetch",6,"Floppy ears",2]],
+    [2,"Name an animal that might be described as majestic.",["Lion",52,"Horse",19,"Eagle",13,"Tiger",9,"Unicorn",7]],
+    [2,"Name an animal that could rule the world if it were as smart as humans.",["Ape",43,"Lion",16,"Elephant",11,"House cat",9,"Dog",5,"Tiger",3,"Bear",3]],
+    [1,"Name an animal people are most excited to see on an African safari.",["Lions",46,"Elephants",28,"Giraffes",14,"Cheetahs",7,"Zebras",5]],
+    [1,"If a dog could talk, name something it might ask for.",["Food",58,"Bone",16,"Walk",7,"Water",5]],
+    [1,"Name an animal you hope never sits on you.",["Elephant",70,"Bear",8,"Hippopotamus",4,"Skunk",3,"Porcupine",3,"Lion",3]],
+    [2,"If Martians landed on Earth, which animal might they think runs this planet?",["Dogs",44,"Cats",23,"Human",10,"Cows",5,"Horse",4,"Apes",4]],
+    [3,"Name an animal that appears in a lot of fairy tales.",["Horses",27,"Wolves",21,"Dragons",18,"Rabbits",17,"Mice",12,"Bears",5]],
+    [3,"Which animal's temperament is closest to your own?",["Cat",28,"Dog",22,"Lion",13,"Monkey / ape",9,"Tiger",8,"Bear",5]],
+    [1,"Name an animal that's black and white.",["Zebra",51,"Skunk",17,"Panda bear",13,"Cow",4,"Penguin",3]],
+    [1,"Name an animal magicians use in their act.",["Rabbit",50,"Bird",30,"Tiger",16,"Seal",2]]]
+};
+const FEUD = Object.entries(SURVEYS).flatMap(([c, L]) => L.map(([d, q, a]) => ({ q, c, d, a: a.filter((_, i) => i % 2 === 0).map((t, i) => [t, a[i * 2 + 1], '']) })));
 
 const DEAL_VALUES = [1,5,10,25,50,100,250,500,750,1000,5000,10000,25000,50000,75000,100000,250000,500000,750000,1000000];
 const DEAL_ROUNDS = [5,4,3,3,2,1];
 const DEAL_FACTOR = [0.32,0.45,0.6,0.75,0.88,1.0];
 
-// Clue Board (Jeopardy-style). These 25 clues are from The Trivia API (the-trivia-api.com), licensed CC BY-NC 4.0.
-// Each was read and chosen by hand so that it works when answered out loud, and ordered easiest to hardest.
-const JEOPARDY = [
-  {name:"History", clues:[
-    {q:"Which 1605 English plot is remembered each year on Bonfire Night?", a:"Gunpowder Plot"},
-    {q:"Which project developed the first atomic bombs during World War II?", a:"Manhattan Project"},
-    {q:"When was the Live Aid concert?", a:"1985"},
-    {q:"In what year of WW II did Russia declare war on Japan?", a:"1945"},
-    {q:"Which US naval commander reported 'We have met the enemy and they are ours' after defeating a British fleet on Lake Erie in 1813?", a:"Oliver Hazard Perry"}]},
-  {name:"Food & drink", clues:[
-    {q:"Which Dutch cheese takes its name from a city in South Holland?", a:"Gouda"},
-    {q:"Which Italian hazelnut chocolate candy is sold in a gold foil wrapper?", a:"Ferrero Rocher"},
-    {q:"Which crisp, thinly sliced bread is named after an Australian opera singer?", a:"Melba toast"},
-    {q:"What is the most widely planted red wine grape variety in the world?", a:"Cabernet Sauvignon"},
-    {q:"What region of Italy is home to Amarone and Valpolicella wines?", a:"Veneto"}]},
-  {name:"Science", clues:[
-    {q:"What animal lives in a warren?", a:"Rabbit"},
-    {q:"Deoxyribonucleic acid is better known as what?", a:"DNA"},
-    {q:"Which gland produces insulin?", a:"The pancreas"},
-    {q:"What does the M in MRI stand for?", a:"Magnetic"},
-    {q:"Which animal is the only marsupial native to the United States and Canada?", a:"Opossum"}]},
-  {name:"Geography", clues:[
-    {q:"What is the name of the street that runs from the White House to the Capitol and is used for ceremonial parades?", a:"Pennsylvania Avenue"},
-    {q:"What is the capital city of Malaysia?", a:"Kuala Lumpur"},
-    {q:"Which British Overseas Territory has a shipwreck on its flag?", a:"Bermuda"},
-    {q:"In which country would you find Tikal National Park?", a:"Guatemala"},
-    {q:"What is the name of the castle in Kent, England, from which one can see France on a clear day?", a:"Dover Castle"}]},
-  {name:"Film & TV", clues:[
-    {q:"What was the name of the second 'Pirates of the Caribbean' movie?", a:"Dead Man's Chest"},
-    {q:"Which film contains the character 'George Bailey'?", a:"It's a Wonderful Life"},
-    {q:"Which actor has starred in both Django Unchained and Dreamgirls?", a:"Jamie Foxx"},
-    {q:"Which actress is known for her roles in \"The Fabulous Baker Boys\" and \"Tequila Sunrise\"?", a:"Michelle Pfeiffer"},
-    {q:"Which James Bond theme song was performed by Sheena Easton?", a:"For Your Eyes Only"}]}
-];
 const JEOP_VALUES = [200, 400, 600, 800, 1000];
 
 // Prizes. cost is in points. Gift cards cost more points per dollar than other prizes.
@@ -511,7 +1014,8 @@ const DEFAULT_PRIZES = [
   {id:"lego76313", name:"LEGO Marvel Logo & Minifigures (76313)", kind:"prize", value:100, cost:20000, stock:1,
    img:"https://i5.walmartimages.com/seo/LEGO-Marvel-MARVEL-Logo-Minifigures-Building-Toy-Marvel-Collectible-Set-Kids-Boys-Girls-Ages-12-Model-Kit-5-Minifigures-Gift-Idea-Birthday-76313_3146c06a-b7ff-4579-a4c7-2d993e004f98.f31723999d0d97b2cd21653d0b3e761c.jpeg"}
 ];
-const JEOP_REV = 2, JEOP_SRC = "The Trivia API, reviewed";
+const OLD_BOARD = [-765413048, -988876925, -2058946416, 1643069301, -165338178];   // fingerprints of the first built-in board, so it is not mistaken for the host's own
+const CREDIT = 'Trivia and Big Board: OpenTriviaQA (CC BY-SA 4.0). Surveys: ProtoQA, real Family Feud surveys (CC BY 4.0).';
 'use strict';
 // ---------- Small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -583,40 +1087,168 @@ const Snd = {
 // ---------- Questions and prizes (kept on the host laptop, editable from the host and admin panels) ----------
 let CONTENT = null;
 const clone = x => JSON.parse(JSON.stringify(x));
+// Only what the host added, changed or removed is stored and sent to the host remote; the built-in sets are already in this page.
+const BUILT = { trivia: TRIVIA, feud: FEUD, jeop: JEOPARDY }, QKINDS = ['trivia', 'feud', 'jeop'];
+const qKey = (kind, x) => kind === 'jeop' ? x.name : x.q;
+function delta(kind) {
+  const built = new Set(BUILT[kind].map(x => JSON.stringify(x))), here = new Set(CONTENT[kind].map(x => JSON.stringify(x)));
+  return { own: CONTENT[kind].filter(x => !built.has(JSON.stringify(x))), cut: BUILT[kind].filter(x => !here.has(JSON.stringify(x))).map(x => qKey(kind, x)) };
+}
+const compose = (kind, d) => { const c = new Set((d && d.cut) || []); return clone((d && d.own) || []).concat(clone(BUILT[kind].filter(x => !c.has(qKey(kind, x))))); };
+const composeAll = d => Object.fromEntries(QKINDS.map(k => [k, compose(k, d && d[k])]));
+const deltaAll = () => Object.fromEntries(QKINDS.map(k => [k, delta(k)]));
+const hs = t => { let n = 0; for (const c of t) n = (n * 31 + c.charCodeAt(0)) | 0; return n; };
+// Questions saved by an earlier version: keep the ones typed in by hand, leave the randomly fetched ones behind (a copy stays in nyegs_content_old).
+function ownFromOld(st) {
+  const jeop = /unreviewed/.test((st.src || {}).jeop || '') || st.jeopRev !== 2 ? [] : (st.jeop || []).filter(c => !OLD_BOARD.includes(hs(c.name + c.clues.map(x => x.q + x.a).join(''))));
+  const raw = { trivia: (st.trivia || []).filter(x => x.o && x.o.length === 1), feud: (st.feud || []).filter(x => (x.a || []).some(a => !a[2])), jeop };
+  return Object.fromEntries(QKINDS.map(k => [k, { own: raw[k].map(x => cleanItem(k, x)).filter(Boolean), cut: [] }]));
+}
 function loadContent() {
-  const st = store.get('nyegs_content') || {};
-  CONTENT = { trivia: st.trivia || clone(TRIVIA), feud: st.feud || FEUD.map(f => ({ q: f.q, a: clone(f.a) })), jeop: (st.jeop && st.jeopRev === JEOP_REV) ? st.jeop : clone(JEOPARDY),
-    rates: st.rates || clone(DEFAULT_RATES), gone: st.gone || [], edited: st.edited || {}, src: st.src || {} };
+  let st = store.get('nyegs_content') || {};
+  if (st.v !== 3) {
+    if (st.trivia || st.feud || st.jeop) store.set('nyegs_content_old', st);
+    st = { v: 3, prizes: st.prizes, rates: st.rates, gone: st.gone, edited: st.edited, q: ownFromOld(st) };
+  }
+  CONTENT = Object.assign(composeAll(st.q), { rates: st.rates || clone(DEFAULT_RATES), gone: st.gone || [], edited: st.edited || {} });
   // Prizes merge: what was changed on this laptop wins, and prizes added to the game file later still show up.
-  if (!(st.jeop && st.jeopRev === JEOP_REV)) CONTENT.src.jeop = JEOP_SRC;
   const mine = st.prizes || [];
   CONTENT.prizes = mine.concat(clone(DEFAULT_PRIZES).filter(d => !mine.some(m => m.id === d.id) && !CONTENT.gone.includes(d.id)));
 }
 function saveContent(kind) {
   CONTENT.edited[kind] = true;
-  const out = { gone: CONTENT.gone, edited: CONTENT.edited, src: CONTENT.src, jeopRev: JEOP_REV };
-  for (const k of ['trivia', 'feud', 'jeop', 'prizes', 'rates']) if (CONTENT.edited[k]) out[k] = CONTENT[k];
+  const out = { v: 3, gone: CONTENT.gone, edited: CONTENT.edited, q: deltaAll() };
+  for (const k of ['prizes', 'rates']) if (CONTENT.edited[k]) out[k] = CONTENT[k];
   store.set('nyegs_content', out);
 }
+const lvl = d => clamp(parseInt(d) || 2, 1, 3);
 const str = (x, n) => String(x == null ? '' : x).trim().slice(0, n);
 function cleanItem(kind, it) {
   if (!it || typeof it !== 'object') return null;
   if (kind === 'trivia') {
     const o = (Array.isArray(it.o) ? it.o : []).slice(0, 4).map(x => str(x, 80));   // o[0] is the answer; the rest are unused spares
-    return str(it.q, 220) && o[0] ? { c: str(it.c, 30) || 'Custom', q: str(it.q, 220), o: o.filter(Boolean) } : null;
+    const alt = (Array.isArray(it.alt) ? it.alt : []).map(x => str(x, 80)).filter(Boolean).slice(0, 8), out = { c: str(it.c, 30) || 'Custom', q: str(it.q, 220), o: o.filter(Boolean) };
+    if (alt.length) out.alt = alt; out.d = lvl(it.d);
+    return out.q && o[0] ? out : null;
   }
   if (kind === 'feud') {
     const a = (Array.isArray(it.a) ? it.a : []).map(x => [str(x && x[0], 50), clamp(parseInt(x && x[1]) || 0, 0, 99), str(x && x[2], 120)]).filter(x => x[0] && x[1] > 0).slice(0, 8);
     a.sort((x, y) => y[1] - x[1]);
-    return str(it.q, 160) && a.length >= 3 ? { q: str(it.q, 160), a } : null;
+    return str(it.q, 160) && a.length >= 3 ? { q: str(it.q, 160), c: str(it.c, 30) || 'Custom', d: lvl(it.d), a } : null;
   }
   if (kind === 'jeop') {
-    const clues = [0, 1, 2, 3, 4].map(i => { const c = (it.clues || [])[i] || {}; return { q: str(c.q, 220), a: str(c.a, 80) }; });
-    return str(it.name, 30) && clues.some(c => c.q && c.a) ? { name: str(it.name, 30), clues } : null;
+    const old = !(it.clues || []).some(c => c && c.d);   // five clues in order, from before clues had a difficulty
+    const clues = (Array.isArray(it.clues) ? it.clues : []).slice(0, 10).map((c, i) => ({ q: str(c && c.q, 220), a: str(c && c.a, 80), d: old ? [1, 1, 2, 2, 3][i] || 3 : lvl(c && c.d) })).filter(c => c.q && c.a);
+    return str(it.name, 30) && clues.length ? { name: str(it.name, 30), k: ['pop', 'know', 'life', 'word'].includes(it.k) ? it.k : 'mine', clues } : null;
   }
   return null;
 }
-const feudKeys = x => x[2] || x[0].toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(w => w.length >= 3).join('|');
+const FEUD_SKIP = /^(the|and|with|your|you|for|from|that|get|too|his|her|not|don|they|re|to|of|a|an|on|in|it|their|them|some)$/;
+const feudKeys = x => {
+  if (x[2]) return x[2];
+  const w = x[0].toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(), k = w.split(' ').filter(t => t.length >= 3 && !FEUD_SKIP.test(t)).map(t => t.length > 4 ? t.replace(/(ches|shes|sses|s)$/, m => m === 's' ? '' : m.slice(0, -2)) : t);
+  return k.length ? k.join('|') : w;
+};
+
+// ---------- Difficulty, categories and the board builder ----------
+// Every trivia question and clue carries d: 1 easy, 2 medium, 3 hard. A level is a pattern of those, read easy to hard.
+// For surveys d says how much the crowd agreed: 1 when three answers cover nearly everyone, 3 when opinions were spread out.
+const LEVELS = {
+  easy:     { name: 'Easy',     mix: [1, 1, 1, 1, 1], ladder: [1, 1, 1, 1, 2], feud: [1],       hint: 'Nearly everyone gets these.', fhint: 'Obvious top answers.' },
+  party:    { name: 'Party',    mix: [1, 1, 1, 2, 2], ladder: [1, 1, 1, 2, 2], feud: [1, 2],    hint: 'Mostly easy, with a couple that take some thought.', fhint: 'Friendly, with a few surprises.' },
+  standard: { name: 'Standard', mix: [1, 1, 2, 2, 3], ladder: [1, 1, 2, 2, 3], feud: [1, 2, 3], hint: 'An even climb that ends on a tough one.', fhint: 'Anything goes.' },
+  hard:     { name: 'Hard',     mix: [2, 2, 2, 3, 3], ladder: [1, 2, 2, 3, 3], feud: [2, 3],    hint: 'For the people who asked for it.', fhint: 'Spread-out surveys that are harder to read.' }
+};
+const MIXED = 'Mixed bag';
+const PRESETS = {
+  Geeky: ['Video games', 'Sci-fi & fantasy', 'Superheroes', 'Animation', 'Tech & internet', 'Science & space', 'Books'],
+  'Pop culture': ["'90s & 2000s kids", 'Movies', 'TV shows', 'Music', 'Animation', 'Superheroes'],
+  Brainy: ['Science & space', 'Tech & internet', 'Geography', 'History & myth', 'Animals', 'Books']
+};
+// A good board mixes pop culture, knowledge, lifestyle and wordplay, and never covers one subject twice.
+const KINDS = { mine: 'Yours', pop: 'Pop culture', know: 'Knowledge', life: 'Lifestyle', word: 'Wordplay & numbers' };
+const TKIND = { 'Science & space': 'know', Geography: 'know', 'History & myth': 'know', Animals: 'know', Books: 'know', 'Tech & internet': 'life', California: 'life', 'Food & drink': 'life' };
+const SUBJ = { 'Boy Wizard Business': 'Sci-fi & fantasy', 'A Galaxy Far, Far Away': 'Sci-fi & fantasy', 'Great Scott!': 'Movies', 'Pocket Monsters': 'Video games', 'Roll for Initiative': 'Video games', 'Springfield Residents': 'Animation', 'Name That Disney Movie': 'Animation',
+  'Central Perk Regulars': 'TV shows', 'Dunder Mifflin': 'TV shows', 'Pop Stars of Y2K': 'Music', 'Dino-mite': 'Science & space', 'Greek Week': 'History & myth', 'Executive Decisions': 'History & myth', 'Capital Gains': 'Geography', 'Behind the Bar': 'Food & drink', 'Snack Attack': 'Food & drink', 'Hella Bay Area': 'California' };
+const subj = n => SUBJ[n] || n;
+const defSet = () => ({ tr: '3', tp: '5', td: '45', fr: '4', dc: 'random', tl: 'party', fl: 'party', jl: 'party', tc: null, fc: null, board: [] });
+function ensureSet() {
+  F.set = Object.assign(defSet(), F.set);
+  F.used = Object.assign({ trivia: [], feud: [], clues: [], jcats: [], tcats: [] }, F.used);
+  if (!F.set.board.length) F.set.board = autoBoard();
+}
+const catsOf = kind => [...new Set((CONTENT[kind] || []).map(x => x.c || 'Custom'))];
+const inCats = (key, x) => !F.set[key] || F.set[key].includes(x.c || 'Custom');
+// Take n items whose difficulty follows the pattern, falling back to the nearest one (easier first).
+function byLevel(pool, pattern, n) {
+  const free = shuffle(pool), out = [];
+  for (let i = 0; i < n && free.length; i++) {
+    const want = pattern[Math.min(pattern.length - 1, Math.floor(i * pattern.length / n))];
+    let best = 0, gap = 9;
+    free.forEach((x, j) => { const d = x.d || 2, g = d === want ? 0 : d < want ? want - d - 0.1 : d - want; if (g < gap) { gap = g; best = j; } });
+    out.push(free.splice(best, 1)[0]);
+  }
+  return out.sort((a, b) => (a.d || 2) - (b.d || 2));
+}
+function triviaPool(cat, n, avoid) {
+  const all = CONTENT.trivia.filter(x => cat === MIXED ? inCats('tc', x) : (x.c || 'Custom') === cat), ok = x => !avoid.includes(x.q);
+  let free = all.filter(x => ok(x) && !F.used.trivia.includes(x.q));
+  if (free.length < n) free = all.filter(ok);
+  if (free.length < n) free = all;
+  if (cat === MIXED) { const seenC = {}; const varied = shuffle(free).filter(x => (seenC[x.c] = (seenC[x.c] || 0) + 1) <= 2); if (varied.length >= n) free = varied; }
+  return free;
+}
+const asQ = x => ({ q: x.q, a: x.o[0], alt: x.alt, d: x.d || 2 });
+const triviaRound = (cat, per, avoid) => ({ cat, qs: byLevel(triviaPool(cat, per, avoid), LEVELS[F.set.tl].mix, per).map(asQ) });
+function triviaRounds(nr, per) {
+  const big = catsOf('trivia').filter(c => inCats('tc', { c }) && CONTENT.trivia.filter(x => (x.c || 'Custom') === c).length >= per);
+  let order = shuffle(big.filter(c => !F.used.tcats.includes(c)));
+  if (order.length < Math.min(nr, big.length)) { F.used.tcats = []; order = order.concat(shuffle(big.filter(c => !order.includes(c)))); }
+  const rounds = [], avoid = [];
+  for (let i = 0; i < nr; i++) { const r = triviaRound(order.length ? order[i % order.length] : MIXED, per, avoid); if (!r.qs.length) break; avoid.push(...r.qs.map(x => x.q)); rounds.push(r); }
+  return rounds;
+}
+function feudPick(n, avoid) {
+  const lv = LEVELS[F.set.fl].feud, ok = x => !avoid.includes(x.q), fresh1 = x => ok(x) && !F.used.feud.includes(x.q);
+  const tiers = [x => fresh1(x) && inCats('fc', x) && lv.includes(x.d || 2), x => fresh1(x) && inCats('fc', x), x => ok(x) && inCats('fc', x), ok];
+  const out = [], themes = {};
+  for (const t of tiers) {
+    const L = shuffle(CONTENT.feud.filter(x => t(x) && !out.includes(x)));
+    while (out.length < n && L.length) { L.sort((a, b) => (themes[a.c] || 0) - (themes[b.c] || 0)); const x = L.shift(); themes[x.c] = (themes[x.c] || 0) + 1; out.push(x); }
+  }
+  return clone(out).sort((a, b) => b.a.length - a.a.length);   // big boards first; the high-value last round has the fewest answers
+}
+function boardPool() {
+  const seenN = new Set();
+  return CONTENT.jeop.map(c => ({ name: c.name, k: KINDS[c.k] ? c.k : 'mine', clues: c.clues.filter(x => x.q && x.a) }))
+    .concat(catsOf('trivia').map(c => ({ name: c, k: TKIND[c] || (/fresh$|^Custom$/.test(c) ? 'mine' : 'pop'), plain: 1, clues: CONTENT.trivia.filter(x => (x.c || 'Custom') === c).map(x => ({ q: x.q, a: x.o[0], d: x.d || 2 })) })))
+    .filter(c => !seenN.has(c.name) && seenN.add(c.name) && (c.clues.length >= 5 || (!c.plain && c.k === 'mine' && c.clues.length)));
+}
+function boardCol(name, pool) {
+  const c = (pool || boardPool()).find(x => x.name === name); if (!c) return null;
+  const free = c.clues.filter(x => !F.used.clues.includes(x.q) && !F.used.trivia.includes(x.q)), from = free.length >= 5 ? free : c.clues;
+  const five = c.clues.length <= 5 && !c.plain ? c.clues.slice() : byLevel(from, LEVELS[F.set.jl].ladder, 5);
+  return { name: c.name, k: c.k, clues: [0, 1, 2, 3, 4].map(i => five[i] ? { q: five[i].q, a: five[i].a, d: five[i].d || 2 } : { q: '', a: '' }) };
+}
+function pickCat(pool, taken, kind) {
+  const subs = taken.map(subj), free = pool.filter(c => !taken.includes(c.name) && !subs.includes(subj(c.name)));
+  const tiers = [c => c.k === kind && !F.used.jcats.includes(c.name), c => !F.used.jcats.includes(c.name) && c.k !== 'word', c => c.k === kind, () => true];
+  for (const t of tiers) { let L = free.filter(t); if (!L.length) continue; const themed = L.filter(c => !c.plain); if (themed.length && Math.random() < 0.75) L = themed; return L[Math.floor(Math.random() * L.length)].name; }
+  return null;
+}
+function autoBoard() {
+  const pool = boardPool(), names = [];
+  const extra = pool.some(c => c.k === 'mine' && !F.used.jcats.includes(c.name)) ? 'mine' : ['pop', 'know', 'life'][Math.floor(Math.random() * 3)];
+  for (const k of ['word', 'pop', 'pop', 'know', 'life', extra]) { const n = pickCat(pool, names, k); if (n) names.push(n); }
+  return shuffle(names).map(n => boardCol(n, pool)).filter(Boolean);
+}
+function refreshBoard() {   // after an edit: keep columns whose clues still exist, rebuild the rest
+  if (role !== 'stage' || !F.set) return;
+  const pool = boardPool();
+  F.set.board = F.set.board.map(col => { const c = pool.find(x => x.name === col.name); return !c ? null : col.clues.every(x => !x.q || c.clues.some(y => y.q === x.q && y.a === x.a)) ? col : boardCol(col.name, pool); }).filter(Boolean);
+  if (!F.set.board.length) F.set.board = autoBoard();
+}
+const setLine = k => { const L = LEVELS[F.set[{ trivia: 'tl', feud: 'fl', jeop: 'jl' }[k]] || 'party'].name; return L + ' level · ' + (k === 'trivia' ? F.set.tr + ' rounds of ' + F.set.tp : k === 'feud' ? F.set.fr + ' rounds' : F.set.board.length + ' categories'); };
 
 // ---------- Game state (lives on the host screen) ----------
 let F = null;          // full state, host only
@@ -624,7 +1256,7 @@ const seen = new Set(); // command ids already handled
 
 function freshState() {
   return { v: 2, room: rid(4, 'BCDFGHJKLMNPQRSTVWXZ'), key: rid(6), b: 0, tv: false, setupSeen: false, pt: { names: [], owner: [], locked: [] }, screen: 'lobby', players: [],
-    used: { trivia: [], feud: [] }, trivia: null, feud: null, deal: null, jeop: null, lastGains: null, lastLabel: '', shopOpen: false, claims: [] };
+    used: { trivia: [], feud: [], clues: [], jcats: [], tcats: [] }, set: null, trivia: null, feud: null, deal: null, jeop: null, lastGains: null, lastLabel: '', shopOpen: false, claims: [] };
 }
 function migrate(old) {   // a room saved by an earlier version: keep the room, players and scores
   const s = freshState();
@@ -633,14 +1265,6 @@ function migrate(old) {   // a room saved by an earlier version: keep the room, 
 }
 const player = id => F.players.find(p => p.id === id);
 const balance = p => p.score - (p.spent || 0);
-function pickUnused(kind, n) {
-  const pool = CONTENT[kind];
-  let free = pool.filter(x => !F.used[kind].includes(x.q));
-  if (free.length < n) { F.used[kind] = []; free = pool.slice(); }
-  const out = shuffle(free).slice(0, n);
-  F.used[kind].push(...out.map(x => x.q));
-  return clone(out);
-}
 function give(gains) { for (const id in gains) { const p = player(id); if (p) p.score = Math.max(0, p.score + gains[id]); } }
 function autoTeam(p) {
   const c = [0, 1].map(t => F.players.filter(x => x.team === t).length);
@@ -648,13 +1272,15 @@ function autoTeam(p) {
 }
 
 // ----- Pub trivia: teams confer and send one typed answer; no speed scoring -----
-const normAns = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/\s+/g, ' ').trim();
+const NUMW = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const normAns = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g, w => NUMW.indexOf(w) + 1).replace(/\s+/g, ' ').trim();
 function lev(a, b) {
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
   return prev[b.length];
 }
 // A first pass at marking. The host can flip any mark before points are given.
+const triviaRight = (guess, x) => [x.a].concat(x.alt || []).some(a => triviaMatch(guess, a));
 function triviaMatch(guess, answer) {
   const g = normAns(guess), a = normAns(answer);
   if (!g || !a) return false;
@@ -676,17 +1302,7 @@ function ptRemove(t) {
   F.players.forEach(p => { if (p.pt === t) p.pt = null; else if (p.pt > t) p.pt--; });
   return true;
 }
-function triviaRounds(nr, per) {
-  let pool = CONTENT.trivia.filter(x => !F.used.trivia.includes(x.q));
-  if (pool.length < nr * per) { F.used.trivia = []; pool = CONTENT.trivia.slice(); }
-  const by = {}; for (const x of shuffle(pool)) (by[x.c] = by[x.c] || []).push(x);
-  const rounds = shuffle(Object.keys(by).filter(c => by[c].length >= per)).slice(0, nr).map(c => ({ cat: c, qs: by[c].slice(0, per) }));
-  const rest = shuffle(pool.filter(x => !rounds.some(r => r.qs.includes(x))));
-  while (rounds.length < nr && rest.length) rounds.push({ cat: 'Mixed bag', qs: rest.splice(0, per) });
-  rounds.forEach(r => { F.used.trivia.push(...r.qs.map(x => x.q)); r.qs = r.qs.map(x => ({ q: x.q, a: x.o[0] })); });
-  return rounds;
-}
-function triviaStartQ() { const T = F.trivia; T.answers = {}; T.drafts = {}; T.marks = {}; T.endsAt = T.dur ? Date.now() + T.dur * 1000 : 0; T.phase = 'question'; Snd.tick(); }
+function triviaStartQ() { const T = F.trivia; F.used.trivia.push(T.rounds[T.r].qs[T.i].q); if (!T.i && !F.used.tcats.includes(T.rounds[T.r].cat)) F.used.tcats.push(T.rounds[T.r].cat); T.answers = {}; T.drafts = {}; T.marks = {}; T.endsAt = T.dur ? Date.now() + T.dur * 1000 : 0; T.phase = 'question'; Snd.tick(); }
 function triviaLock() {
   const T = F.trivia; if (!T || T.phase !== 'question') return;
   const cur = T.rounds[T.r].qs[T.i], N = F.pt.names.length;
@@ -694,7 +1310,7 @@ function triviaLock() {
     const d = F.players.filter(p => p.pt === t && T.drafts[p.id]).map(p => ({ p, d: T.drafts[p.id] })).sort((a, b) => b.d.at - a.d.at)[0];
     if (d) T.answers[t] = { text: d.d.text, by: d.p.name, auto: true };
   }
-  for (let t = 0; t < N; t++) T.marks[t] = !!(T.answers[t] && triviaMatch(T.answers[t].text, cur.a));
+  for (let t = 0; t < N; t++) T.marks[t] = !!(T.answers[t] && triviaRight(T.answers[t].text, cur));
   T.phase = 'mark'; Snd.ding();
 }
 function triviaNext(scored) {
@@ -711,7 +1327,7 @@ function triviaFinish() {
 // ----- Feud -----
 const feudMult = (n, r) => ({ 3: [1, 2, 3], 4: [1, 1, 2, 3], 5: [1, 1, 2, 2, 3] }[n] || [1])[r] || 1;
 function feudResetRound() {
-  const G = F.feud;
+  const G = F.feud; F.used.feud.push(G.qs[G.r].q);
   Object.assign(G, { rev: G.qs[G.r].a.map(() => false), pot: 0, strikes: 0, turn: null, buzz: null, guess: null, awardedTo: null, last: null, phase: 'faceoff' });
 }
 function feudAward(team) {
@@ -720,12 +1336,13 @@ function feudAward(team) {
 }
 function feudMatch(text) {
   // A suggestion for the host, who always makes the call.
-  const G = F.feud, t = text.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const G = F.feud, t = text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (t.length < 2) return -1;
   const words = t.split(' '), A = G.qs[G.r].a;
   const hit = k => k && (k.includes(' ') ? t.includes(k) : words.some(w => k.length <= 2 ? w === k : w.startsWith(k)));
-  for (let i = 0; i < A.length; i++) if (!G.rev[i] && feudKeys(A[i]).split('|').some(hit)) return i;
-  return -1;
+  let best = -1, top = 0;   // the answer whose words fit best
+  A.forEach((x, i) => { if (G.rev[i]) return; const K = feudKeys(x).split('|'), n = K.filter(hit).length, s = n ? (x[2] ? 1 : n / K.length + n / 100) : 0; if (s > top) { top = s; best = i; } });
+  return best;
 }
 function feudCanGuess(p) {
   const G = F.feud; if (!G || !p) return false;
@@ -816,12 +1433,43 @@ function hostAct(m) {
       F.screen = m.screen; if (m.screen === 'final') Snd.fanfare(); } break;
     case 'resetScores': F.players.forEach(p => { p.score = 0; p.spent = 0; }); F.lastGains = null; F.claims = []; break;
 
+    case 'set': {   // shared game settings, so the TV and every host device agree
+      const k = m.opt, v = m.v, L = Array.isArray(v) ? v.map(x => str(x, 40)).slice(0, 60) : null;
+      if (['tl', 'fl', 'jl'].includes(k)) { if (!LEVELS[v]) return; F.set[k] = v; if (k === 'jl') { const pool = boardPool(); F.set.board = F.set.board.map(c => boardCol(c.name, pool)).filter(Boolean); } }
+      else if (k === 'tc' || k === 'fc') F.set[k] = L && L.length ? L : null;
+      else if (['tr', 'tp', 'td', 'fr'].includes(k) && /^\d{1,3}$/.test(String(v))) F.set[k] = String(v);
+      else if (k === 'dc') F.set.dc = str(v, 20) || 'random'; else return;
+      break;
+    }
+    case 'board.deal': F.set.board = autoBoard(); break;
+    case 'board.set': { const i = parseInt(m.i), B = F.set.board; if (!B[i] || B.some((c, j) => j !== i && c.name === m.name)) return; const col = boardCol(str(m.name, 40)); if (!col) return; B[i] = col; break; }
+    case 'board.swap': {
+      const i = parseInt(m.i), B = F.set.board; if (!B[i]) return;
+      const pool = boardPool(), n = pickCat(pool, B.map(c => c.name), B[i].k); if (!n) return; B[i] = boardCol(n, pool); break;
+    }
+    case 'board.clue': {
+      const col = F.set.board[parseInt(m.i)], r = parseInt(m.r), c = col && boardPool().find(x => x.name === col.name); if (!c || !col.clues[r]) return;
+      const left = c.clues.filter(x => !col.clues.some(y => y.q === x.q)), pick = byLevel(left, [col.clues[r].d || 2], 1)[0]; if (!pick) return;
+      col.clues[r] = { q: pick.q, a: pick.a, d: pick.d || 2 }; break;
+    }
+
     case 'trivia.start': {
-      const nr = clamp(parseInt(m.rounds) || 3, 1, 6), per = clamp(parseInt(m.per) || 5, 3, 8), dur = String(m.dur) === '0' ? 0 : clamp(parseInt(m.dur) || 45, 15, 180);
+      const o = F.set, nr = clamp(parseInt(o.tr) || 3, 1, 6), per = clamp(parseInt(o.tp) || 5, 3, 8), dur = String(o.td) === '0' ? 0 : clamp(parseInt(o.td) || 45, 15, 180);
       if (!CONTENT.trivia.length) return;
       const rounds = triviaRounds(nr, per); if (!rounds.length) return;
       F.trivia = { v3: 1, rounds, r: 0, i: 0, dur, phase: 'setup', answers: {}, drafts: {}, marks: {}, score: [], endsAt: 0, gains: null };
       F.screen = 'trivia'; break;
+    }
+    case 'trivia.cat': {
+      const r = parseInt(m.r), cat = str(m.cat, 40); if (!T || T.phase !== 'setup' || !T.rounds[r]) return;
+      const R = triviaRound(cat, T.rounds[r].qs.length, T.rounds.flatMap(x => x.qs.map(y => y.q))); if (!R.qs.length) return;
+      T.rounds[r] = R; break;
+    }
+    case 'trivia.swap': {   // a different question of the same category and difficulty
+      const live = T && T.phase === 'question', r = live ? T.r : parseInt(m.r), i = live ? T.i : parseInt(m.i);
+      if (!T || !(live || T.phase === 'setup') || !T.rounds[r] || !T.rounds[r].qs[i]) return;
+      const R = T.rounds[r], pick = byLevel(triviaPool(R.cat, 1, T.rounds.flatMap(x => x.qs.map(y => y.q))), [R.qs[i].d || 2], 1)[0]; if (!pick) return;
+      R.qs[i] = asQ(pick); if (live) triviaStartQ(); break;
     }
     case 'pt.add': if (!ptSetup() || ptAdd(m.name, null) < 0) return; break;
     case 'pt.remove': if (!ptSetup() || !ptRemove(parseInt(m.t))) return; break;
@@ -848,10 +1496,10 @@ function hostAct(m) {
     case 'trivia.skip': if (!T || !['question', 'mark'].includes(T.phase)) return; T.marks = {}; triviaNext(false); break;
 
     case 'feud.start': {
-      const n = Math.min(clamp(parseInt(m.n) || 4, 3, 5), CONTENT.feud.length);
+      const n = Math.min(clamp(parseInt(F.set.fr) || 4, 3, 5), CONTENT.feud.length);
       if (!n) return;
       F.players.forEach(p => { if (p.team == null) autoTeam(p); });
-      F.feud = { qs: pickUnused('feud', n), r: 0, n, phase: 'setup', score: [0, 0], rev: [], pot: 0, strikes: 0, turn: null, buzz: null, guess: null, awardedTo: null, last: null, gains: null };
+      F.feud = { qs: feudPick(n, []), r: 0, n, phase: 'setup', score: [0, 0], rev: [], pot: 0, strikes: 0, turn: null, buzz: null, guess: null, awardedTo: null, last: null, gains: null };
       F.screen = 'feud'; break;
     }
     case 'feud.begin': if (G && G.phase === 'setup') feudResetRound(); break;
@@ -876,7 +1524,8 @@ function hostAct(m) {
     case 'feud.turn': if (G && ['faceoff', 'play'].includes(G.phase)) { G.turn = m.team === 1 ? 1 : 0; G.phase = 'play'; G.strikes = 0; G.buzz = null; G.guess = null; } break;
     case 'feud.award': if (G && ['faceoff', 'play', 'steal'].includes(G.phase)) feudAward(m.team === 1 ? 1 : 0); break;
     case 'feud.clearBuzz': if (G) { G.buzz = null; G.guess = null; } break;
-    case 'feud.swap': if (G && G.phase === 'faceoff' && !G.rev.some(Boolean)) { G.qs[G.r] = pickUnused('feud', 1)[0]; feudResetRound(); } break;
+    case 'feud.swap': if (G && G.phase === 'faceoff' && !G.rev.some(Boolean)) { const x = feudPick(1, G.qs.map(y => y.q))[0]; if (!x) return; G.qs[G.r] = x; feudResetRound(); } break;
+    case 'feud.redo': { const r = parseInt(m.r); if (!G || G.phase !== 'setup' || !G.qs[r]) return; const x = feudPick(1, G.qs.map(y => y.q))[0]; if (!x) return; G.qs[r] = x; break; }
     case 'feud.next':
       if (!G || G.phase !== 'roundEnd') return;
       if (G.r + 1 < G.n) { G.r++; feudResetRound(); }
@@ -903,9 +1552,12 @@ function hostAct(m) {
     case 'deal.final': dealFinal(!!m.swap); break;
 
     case 'jeop.start': {
-      const cats = clone(CONTENT.jeop).filter(c => c.clues.some(x => x.q && x.a)).slice(0, 6);
+      if (!F.set.board.length) F.set.board = autoBoard();
+      const cats = clone(F.set.board).slice(0, 6);
       if (!cats.length) return;
       F.jeop = { cats, done: cats.map(c => c.clues.map(x => !(x.q && x.a))), cur: null, phase: 'board', queue: [], out: [], last: null, totals: {}, picker: null };
+      F.used.jcats.push(...cats.map(c => c.name)); cats.forEach(c => c.clues.forEach(x => { if (x.q) { F.used.clues.push(x.q); F.used.trivia.push(x.q); } }));
+      F.set.board = autoBoard();   // line up a different one for next time
       F.screen = 'jeop'; break;
     }
     case 'jeop.pick': {
@@ -935,7 +1587,7 @@ function hostAct(m) {
     case 'content.save': {
       const kind = m.kind, it = cleanItem(kind, m.item), list = CONTENT[kind], i = parseInt(m.i);
       if (!it || !Array.isArray(list)) return;
-      if (i >= 0 && i < list.length) list[i] = it; else { if (list.length >= (kind === 'jeop' ? 6 : 300)) return; list.push(it); }
+      if (i >= 0 && i < list.length) list[i] = it; else { if (list.length >= (kind === 'jeop' ? 80 : 900)) return; list.unshift(it); }
       saveContent(kind); contentChanged(); break;
     }
     case 'content.del': {
@@ -943,20 +1595,21 @@ function hostAct(m) {
       if (!['trivia', 'feud', 'jeop'].includes(m.kind) || !(i >= 0 && i < list.length)) return;
       list.splice(i, 1); saveContent(m.kind); contentChanged(); break;
     }
-    case 'content.fetch': sourceAll(['feud', 'trivia', 'jeop'].includes(m.which) ? m.which : 'all'); return;
+    case 'content.fetch': sourceAll(m.which === 'feud' ? 'feud' : 'trivia', TTA_CATS[m.cat] ? m.cat : null); return;
+    case 'content.dropFresh':
+      CONTENT.trivia = CONTENT.trivia.filter(x => !FRESH.test(x.c)); CONTENT.feud = CONTENT.feud.filter(x => !FRESH.test(x.c));
+      for (const k of ['tc', 'fc']) if (F.set[k]) { const L = F.set[k].filter(c => !FRESH.test(c)); F.set[k] = L.length ? L : null; }
+      saveContent('trivia'); contentChanged(); break;
     case 'content.reset':
-      if (!['trivia', 'feud', 'jeop'].includes(m.kind)) return;
-      delete CONTENT.src[m.kind]; F.src = CONTENT.src;
-      CONTENT[m.kind] = m.kind === 'trivia' ? clone(TRIVIA) : m.kind === 'feud' ? FEUD.map(f => ({ q: f.q, a: clone(f.a) })) : clone(JEOPARDY);
-      if (m.kind === 'jeop') CONTENT.src.jeop = JEOP_SRC;
-      saveContent(m.kind); contentChanged(); break;
-    case 'content.import': {
+      if (!QKINDS.includes(m.kind)) return;
+      CONTENT[m.kind] = clone(BUILT[m.kind]); saveContent(m.kind); contentChanged(); break;
+    case 'content.import': {   // adds to what is here; an item with the same question or name is replaced
       let d; try { d = JSON.parse(String(m.text || '')); } catch (e) { return; }
       if (!d || typeof d !== 'object') return;
-      for (const kind of ['trivia', 'feud', 'jeop']) {
-        if (!Array.isArray(d[kind])) continue;
-        const items = d[kind].map(x => cleanItem(kind, x)).filter(Boolean).slice(0, kind === 'jeop' ? 6 : 300);
-        if (items.length) { CONTENT[kind] = items; saveContent(kind); }
+      for (const kind of QKINDS) {
+        const raw = Array.isArray(d[kind]) ? d[kind] : d[kind] && Array.isArray(d[kind].own) ? d[kind].own : null; if (!raw) continue;
+        const gone = new Set((d[kind].cut || []).map(String)), items = raw.map(x => cleanItem(kind, x)).filter(Boolean).slice(0, 900), keys = new Set(items.map(x => qKey(kind, x)));
+        CONTENT[kind] = items.concat(CONTENT[kind].filter(x => !keys.has(qKey(kind, x)) && !gone.has(qKey(kind, x)))); saveContent(kind);
       }
       contentChanged(); break;
     }
@@ -1066,14 +1719,14 @@ function playerAct(pid, m) {
 
 // ----- What phones are allowed to see -----
 function publicView() {
-  const S = { t: Date.now(), room: F.room, screen: F.screen, lastLabel: F.lastLabel, lastGains: F.lastGains, shopOpen: !!F.shopOpen, src: F.src || {}, pt: F.pt,
+  const S = { t: Date.now(), room: F.room, screen: F.screen, lastLabel: F.lastLabel, lastGains: F.lastGains, shopOpen: !!F.shopOpen, pt: F.pt,
     players: F.players.map(p => ({ id: p.id, name: p.name, score: p.score, spent: p.spent || 0, team: p.team, pt: p.pt, phone: p.phone })),
     prizes: (CONTENT && CONTENT.prizes) || F.prizeCopy || [],
     claims: (F.claims || []).slice(-80).map(c => ({ id: c.id, pid: c.pid, name: c.name, prizeId: c.prizeId, prizeName: c.prizeName, cost: c.cost, status: c.status })) };
   const T = F.trivia, G = F.feud, D = F.deal, J = F.jeop;
   if (F.screen === 'trivia' && T) {
     const R = T.rounds[T.r], cur = R.qs[T.i];
-    S.trivia = { phase: T.phase, r: T.r, nr: T.rounds.length, i: T.i, per: R.qs.length, cat: R.cat, score: T.score, dur: T.dur, gains: T.gains };
+    S.trivia = { phase: T.phase, r: T.r, nr: T.rounds.length, i: T.i, per: R.qs.length, cat: R.cat, cats: T.rounds.map(x => x.cat), score: T.score, dur: T.dur, gains: T.gains };
     if (T.phase === 'question') Object.assign(S.trivia, { q: cur.q, endsAt: T.endsAt, answers: T.answers });
     if (T.phase === 'mark') Object.assign(S.trivia, { q: cur.q, ans: cur.a, answers: T.answers, marks: T.marks });
   }
@@ -1123,92 +1776,41 @@ function tryConnect(i) {
 const brokerOrder = first => [first, ...BROKERS.keys()].filter((v, i, a) => v >= 0 && v < BROKERS.length && a.indexOf(v) === i);
 
 // ---------- Where questions come from ----------
-// Trivia and the clue board: The Trivia API (CC BY-NC 4.0). Surveys: ProtoQA, a research dataset of real Family Feud surveys (CC BY 4.0).
-const Src = { busy: false };
+// Fresh extras: The Trivia API (CC BY-NC 4.0) and random ProtoQA surveys (CC BY 4.0). They are added beside the hand-picked sets, never over them.
+const Src = { busy: false }, FRESH = /· fresh$/;
 async function fetchJson(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
-// Answers are said or typed, not picked from a list, so skip questions that only make sense with the choices in view.
-const openOk = x => x && x.question && x.correctAnswer && !x.isNiche && x.correctAnswer.length <= 45 && !/which (one )?of|following|these|\bnot\b/i.test(x.question.text);
-async function loadTrivia() {
-  const out = [];
-  for (const cat of shuffle(Object.keys(TTA_CATS))) {
-    try {
-      const d = await fetchJson('https://the-trivia-api.com/v2/questions?limit=50&categories=' + cat);
-      out.push(...(Array.isArray(d) ? d : []).filter(openOk).slice(0, 14).map(x => ({ c: TTA_CATS[cat], q: String(x.question.text).trim(), o: [String(x.correctAnswer).trim()].concat(x.incorrectAnswers || []) })));
-    } catch (e) {}
-    await sleep(QS.get('fast') ? 10 : 350);
-  }
-  return out;
-}
-// Clue board: The Trivia API (CC BY-NC 4.0). Its questions are fact-checked and tagged by topic, so a board gets
-// themed categories (a place, an era, a cuisine) with clues that climb from easy to hard.
-const TTA_CATS = { music: 'Music', sport_and_leisure: 'Sport & leisure', film_and_tv: 'Film & TV', arts_and_literature: 'Arts & literature', history: 'History',
-  society_and_culture: 'Society & culture', science: 'Science', geography: 'Geography', food_and_drink: 'Food & drink', general_knowledge: 'General knowledge' };
-async function loadJeop() {
-  const pool = [], rank = { easy: 0, medium: 1, hard: 2 };
-  for (const cat of shuffle(Object.keys(TTA_CATS))) {
-    try {
-      const d = await fetchJson('https://the-trivia-api.com/v2/questions?limit=50&categories=' + cat);
-      pool.push(...(Array.isArray(d) ? d : []).filter(openOk).map(x => ({ cat, q: String(x.question.text).trim(), a: String(x.correctAnswer).trim(), d: rank[x.difficulty] == null ? 1 : rank[x.difficulty], tags: (x.tags || []).filter(t => !/^category:/.test(t)) })));
-    } catch (e) {}
-    await sleep(QS.get('fast') ? 10 : 350);
-  }
-  const ladder = list => {   // five clues spread from the easiest to the hardest available
-    const L = shuffle(list).sort((a, b) => a.d - b.d), n = L.length;
-    return [0, 1, 2, 3, 4].map(k => L[Math.round(k * (n - 1) / 4)]);
-  };
-  const title = t => { const w = t.split(':').pop().replace(/[-_]/g, ' '); return w.charAt(0).toUpperCase() + w.slice(1); };
-  const groups = {}; for (const x of pool) for (const t of x.tags) (groups[t] = groups[t] || []).push(x);
-  const themed = shuffle(Object.keys(groups).filter(t => groups[t].length >= 6 && groups[t].length <= 30 && new Set(groups[t].map(x => x.d)).size >= 2));
-  const cats = [], usedQ = new Set(), usedCat = new Set();
-  for (const t of themed) {
-    if (cats.length >= 6) break;
-    const free = groups[t].filter(x => !usedQ.has(x.q)), home = free[0] && free[0].cat;
-    if (free.length < 6 || usedCat.has(home) || cats.some(c => c.name === title(t))) continue;
-    const five = ladder(free); if (new Set(five).size < 5) continue;
-    five.forEach(x => usedQ.add(x.q)); usedCat.add(home); cats.push({ name: title(t).slice(0, 30), clues: five.map(x => ({ q: x.q, a: x.a })) });
-  }
-  for (const cat of shuffle(Object.keys(TTA_CATS))) {   // top up with broad categories if themes ran short
-    if (cats.length >= 6) break;
-    const free = pool.filter(x => x.cat === cat && !usedQ.has(x.q)); if (usedCat.has(cat) || free.length < 5) continue;
-    const five = ladder(free); if (new Set(five).size < 5) continue;
-    five.forEach(x => usedQ.add(x.q)); cats.push({ name: TTA_CATS[cat], clues: five.map(x => ({ q: x.q, a: x.a })) });
-  }
-  return cats;
+// Answers are said or typed, not picked from a list, so skip questions that only make sense with the choices in view, and ones flagged for other countries.
+const openOk = x => x && x.question && x.correctAnswer && !x.isNiche && x.correctAnswer.length <= 34 && x.question.text.length <= 150 && !/which (one )?of|following|these|\bnot\b/i.test(x.question.text) && !(x.regions && x.regions.length && !x.regions.includes('US'));
+const TTA_CATS = { film_and_tv: 'Film & TV', music: 'Music', science: 'Science', geography: 'Geography', history: 'History', food_and_drink: 'Food & drink', arts_and_literature: 'Arts & books', society_and_culture: 'Society', general_knowledge: 'General', sport_and_leisure: 'Sport & leisure' };
+async function loadTrivia(cat) {
+  const D = { easy: 1, medium: 2, hard: 3 }, want = [...new Set(LEVELS[F.set.tl].mix)], ds = Object.keys(D).filter(k => want.includes(D[k]));
+  const d = await fetchJson('https://the-trivia-api.com/v2/questions?limit=50&categories=' + cat + '&difficulties=' + ds.join(','));
+  return (Array.isArray(d) ? d : []).filter(x => openOk(x) && (!D[x.difficulty] || want.includes(D[x.difficulty]))).slice(0, 24).map(x => ({ c: TTA_CATS[cat] + ' · fresh', q: String(x.question.text).trim(), o: [String(x.correctAnswer).trim()], d: D[x.difficulty] || 2 }));
 }
 async function loadFeud() {
   const off = Math.floor(Math.random() * 8600), cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   const d = await fetchJson('https://datasets-server.huggingface.co/rows?dataset=community-datasets%2Fproto_qa&config=proto_qa&split=train&offset=' + off + '&length=100');
-  const rude = /\b(sex|sexy|naked|nude|strip|bra|panties|hooker|porn|condom|viagra|breast|boob|butt|drunk driving)\b/i, out = [];
+  const rude = /\b(sex|sexy|naked|nude|strip|bra|panties|hooker|porn|condom|viagra|breast|boob|butt|drunk driving|wife|husband|mistress|affair)\b/i, out = [];
   for (const r of d.rows || []) {
-    const row = r.row || {}, cl = row['answer-clusters'] || {}, q = String(row.question || '').trim();
-    const a = (cl.answers || []).map((x, i) => [cap(String((x && x[0]) || '').trim()), (cl.count || [])[i] || 0, (x || []).join('|').toLowerCase()]).filter(x => x[0] && x[1] > 1);
-    if (q.length < 12 || q.length > 150 || a.length < 4 || a.every(x => /^[\d\s.,$%]+$/.test(x[0])) || rude.test(q + ' ' + a.map(x => x[0]).join(' '))) continue;
-    out.push({ q: /[.?!]$/.test(q) ? q : q + '.', a });
+    const row = r.row || {}, cl = row['answer-clusters'] || {}, q = cap(String(row.question || '').trim());
+    const a = (cl.answers || []).map((x, i) => [cap(String((x && x[0]) || '').trim()), (cl.count || [])[i] || 0, '']).filter(x => x[0] && x[1] > 1).sort((x, y) => y[1] - x[1]).slice(0, 8);
+    const tot = a.reduce((n, x) => n + x[1], 0), top = a.slice(0, 3).reduce((n, x) => n + x[1], 0) / (tot || 1);
+    if (q.length < 12 || q.length > 110 || a.length < 4 || tot < 70 || a.every(x => /^[\d\s.,$%]+$/.test(x[0])) || rude.test(q + ' ' + a.map(x => x[0]).join(' '))) continue;
+    out.push({ q: /[.?!]$/.test(q) ? q : q + '.', c: 'Surveys · fresh', d: top >= 0.87 ? 1 : top >= 0.77 ? 2 : 3, a });
   }
-  return shuffle(out).slice(0, 40);
+  return shuffle(out).slice(0, 25);
 }
-async function sourceAll(which) {
+async function sourceAll(kind, cat) {
   if (Src.busy || role !== 'stage') return;
-  Src.busy = true; const failed = [];
-  F.srcNote = 'Fetching real questions. This takes about a minute.'; commit();
-  if (which === 'jeop') try {
-    const j = (await loadJeop()).map(x => cleanItem('jeop', x)).filter(Boolean);
-    if (j.length < 4) throw new Error('too few');
-    CONTENT.jeop = j; CONTENT.src.jeop = 'The Trivia API, fresh and unreviewed'; saveContent('jeop');
-  } catch (e) { failed.push('a board'); }
-  if (which === 'all' || which === 'trivia') try {
-    const t = (await loadTrivia()).map(x => cleanItem('trivia', x)).filter(Boolean);
-    if (t.length < 20) throw new Error('too few');
-    CONTENT.trivia = t; CONTENT.src.trivia = 'The Trivia API'; saveContent('trivia');
-  } catch (e) { failed.push('trivia'); }
-  if (which === 'all' || which === 'feud') try {
-    const f = (await loadFeud()).map(x => cleanItem('feud', x)).filter(Boolean);
-    if (f.length < 8) throw new Error('too few');
-    CONTENT.feud = f; CONTENT.src.feud = 'ProtoQA dataset of real Family Feud surveys'; saveContent('feud');
-  } catch (e) { failed.push('surveys'); }
-  Src.busy = false; F.src = CONTENT.src;
-  F.srcNote = failed.length ? 'Could not fetch ' + failed.join(' or ') + ' just now. Using what was already here.' : '';
-  contentChanged(); commit();
+  Src.busy = true; F.srcNote = 'Fetching…'; commit();
+  try {
+    const have = new Set(CONTENT[kind].map(x => x.q));
+    const L = (kind === 'feud' ? await loadFeud() : await loadTrivia(cat || 'film_and_tv')).map(x => cleanItem(kind, x)).filter(x => x && !have.has(x.q));
+    if (!L.length) throw new Error('none');
+    CONTENT[kind] = CONTENT[kind].concat(L); saveContent(kind);
+    F.srcNote = 'Added ' + L.length + (kind === 'feud' ? ' surveys' : ' questions') + ' under “' + L[0].c + '”. Nobody has checked these, so skim them first.';
+  } catch (e) { F.srcNote = 'Nothing came back. The hand-picked set is untouched.'; }
+  Src.busy = false; contentChanged(); commit();
 }
 
 // ---------- Admin password ----------
@@ -1246,10 +1848,10 @@ async function adminLogin(pw) {
 let role = 'landing', PID = null;
 const C = { room: '', hint: 0, key: '', c: null, last: 0, skew: 0, S: null, busy: false, status: 'looking' };
 const local = { name: '', pick: null, vote: null, sentGuess: '', tab: 'game' };   // phone-only, optimistic
-const opts = { tr: '3', tp: '5', td: '45', fr: '4', dc: 'random' };
 const tn = t => { const P = role === 'phone' ? (C.S && C.S.pt) : (F && F.pt); return (P && P.names[t]) || 'No team'; };
 const NT = () => { const P = role === 'phone' ? (C.S && C.S.pt) : (F && F.pt); return P ? P.names.length : 0; };
 let draftTimer = 0;          // host panel choices
+let gtab = 'trivia', peek = false, efil = { c: '', d: '', s: '' };   // host panel: open tab, preview, editor filter
 let drawerOpen = false, drawerMode = 'host', confirming = '', confettiOn = false, edit = null, editErr = '', pedit = null, contentRev = 0;
 
 function save() { store.set('nyegs_host', F); }
@@ -1265,9 +1867,9 @@ function publish() {
 }
 function publishContent() {
   if (role !== 'stage' || Net.state !== 'online' || !Net.c) return;
-  try { Net.c.publish(topic(F.room, 'h/' + F.key + '/c'), JSON.stringify({ trivia: CONTENT.trivia, feud: CONTENT.feud, jeop: CONTENT.jeop }), { qos: 1, retain: true }); } catch (e) {}
+  try { Net.c.publish(topic(F.room, 'h/' + F.key + '/c'), JSON.stringify(deltaAll()), { qos: 1, retain: true }); } catch (e) {}
 }
-function contentChanged() { contentRev++; publishContent(); }
+function contentChanged() { contentRev++; refreshBoard(); publishContent(); }
 function commit() { save(); publish(); renderStage(); }
 
 async function hostConnect() {
@@ -1322,10 +1924,10 @@ async function clientConnect() {
 }
 function onClientMsg(t, payload) {
   let s; try { s = JSON.parse(payload.toString()); } catch (e) { return; }
-  if (t.endsWith('/c')) { if (s && role === 'remote') { CONTENT = Object.assign(CONTENT || {}, s); contentRev++; renderClient(); } return; }
+  if (t.endsWith('/c')) { if (s && role === 'remote') { CONTENT = Object.assign(CONTENT || {}, composeAll(s)); contentRev++; renderClient(); } return; }
   if (!s || s.room !== C.room) return;
   C.last = Date.now(); C.status = 'ok';
-  if (role === 'remote' || role === 'admin') { F = s; C.S = s; CONTENT = Object.assign(CONTENT || {}, { prizes: s.prizeCopy || [], rates: s.ratesCopy || DEFAULT_RATES }); }
+  if (role === 'remote' || role === 'admin') { F = s; C.S = s; if (role === 'remote') F.set = Object.assign(defSet(), F.set); CONTENT = Object.assign(CONTENT || {}, { prizes: s.prizeCopy || [], rates: s.ratesCopy || DEFAULT_RATES }); }
   else { C.S = s; C.skew = Date.now() - s.t; }
   renderClient();
 }
@@ -1391,9 +1993,9 @@ function actionsFor(S) {
   const A = [], add = (label, cmd, cls = '') => A.push({ label, cmd, cls });
   const T = S.trivia, G = S.feud, D = S.deal;
   if (S.screen === 'lobby') {
-    add('Play ' + GAME_NAME.trivia, { a: 'trivia.start', rounds: opts.tr, per: opts.tp, dur: opts.td }, 'primary');
-    add('Play ' + GAME_NAME.feud, { a: 'feud.start', n: opts.fr }, 'primary');
-    add('Play ' + GAME_NAME.deal, { a: 'deal.start', pid: opts.dc }, 'primary');
+    add('Play ' + GAME_NAME.trivia, { a: 'trivia.start' }, 'primary');
+    add('Play ' + GAME_NAME.feud, { a: 'feud.start' }, 'primary');
+    add('Play ' + GAME_NAME.deal, { a: 'deal.start', pid: F.set.dc }, 'primary');
     add('Play ' + GAME_NAME.jeop, { a: 'jeop.start' }, 'primary');
     add('Leaderboard', { a: 'goto', screen: 'scores' });
     add('Show prizes', { a: 'goto', screen: 'prizes' });
@@ -1403,6 +2005,7 @@ function actionsFor(S) {
     if (T.phase === 'setup') add('Start round 1', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'question') add('Lock answers and show the answer', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'mark') add(lastQ ? 'Give points and show round scores' : 'Give points, next question', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'question') add('Swap in a different question', { a: 'trivia.swap' }, 'quiet');
     if (T.phase === 'question' || T.phase === 'mark') add('Skip this question, score nobody', { a: 'trivia.skip' }, 'quiet');
     if (T.phase === 'roundEnd') add(T.r + 1 < T.nr ? 'Start round ' + (T.r + 2) : 'Final trivia scores', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
@@ -1519,11 +2122,11 @@ function stageMain(S) {
         h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#addName'); doHost({ a: 'addPlayer', name: i.value }); i.value = ''; } },
           h('input', { id: 'addName', maxlength: 14, placeholder: 'Add a player by name', autocomplete: 'off', 'aria-label': 'Player name' }), btn('Add', null, '', { type: 'submit' })),
         h('div', { class: 'games' },
-          gameCard('trivia', 'Pub-quiz style. Teams talk it over and send one answer per question. No points for speed.', { a: 'trivia.start', rounds: opts.tr, per: opts.tp, dur: opts.td }),
-          gameCard('feud', 'Two teams guess the top survey answers. Three strikes and the other team can steal.', { a: 'feud.start', n: opts.fr }),
-          gameCard('deal', 'One contestant, 20 cases, and a Banker. Everyone else votes on every offer.', { a: 'deal.start', pid: opts.dc }),
-          gameCard('jeop', 'Pick a category and a value, then race to buzz. Wrong answers lose the points.', { a: 'jeop.start' })),
-        h('p', { class: 'muted small' }, (S.src.trivia === 'The Trivia API' ? 'Trivia and the board: The Trivia API (CC BY-NC 4.0). ' : 'Trivia: backup set written for this game. Board: The Trivia API (CC BY-NC 4.0). ') + (S.src.feud ? 'Surveys: ProtoQA dataset (CC BY 4.0).' : 'Surveys: backup set.'))));
+          gameCard('trivia', 'Pub-quiz style. Teams talk it over and send one answer per question. No points for speed.', { a: 'trivia.start' }, setLine('trivia')),
+          gameCard('feud', 'Two teams guess the top survey answers. Three strikes and the other team can steal.', { a: 'feud.start' }, setLine('feud')),
+          gameCard('deal', 'One contestant, 20 cases, and a Banker. Everyone else votes on every offer.', { a: 'deal.start', pid: F.set.dc }),
+          gameCard('jeop', 'Pick a category and a value, then race to buzz. Wrong answers lose the points.', { a: 'jeop.start' }, setLine('jeop'))),
+        h('p', { class: 'muted small' }, CREDIT)));
   }
   if (S.screen === 'trivia' && T) {
     const teams = Array.from({ length: NT() }, (_, t) => t);
@@ -1531,13 +2134,14 @@ function stageMain(S) {
       const loose = S.players.filter(p => p.pt == null);
       return h('div', { class: 'teams', style: '--n:' + clamp(NT(), 1, 4) },
         h('p', { class: 'eyebrow wide' }, GAME_NAME.trivia + ' · ' + T.nr + ' rounds of ' + T.per + ' · make or join a team on your phone'),
+        h('p', { class: 'cats wide' }, T.cats.map((c, i) => h('span', { class: 'chip k' + i % 6 }, (i + 1) + '. ' + c))),
         teams.map(t => h('section', { class: 'teamcol k' + t % 6 }, h('h2', null, tn(t), S.pt.locked[t] ? h('span', { class: 'lock' }, ' locked') : null),
           h('div', { class: 'chips' }, S.players.filter(p => p.pt === t).map(p => h('span', { class: 'chip' }, p.name))))),
         !NT() ? h('p', { class: 'lead wide' }, 'No teams yet. Type a team name on your phone to start one.') : null,
         loose.length ? h('p', { class: 'muted wide note' }, 'Still choosing: ' + loose.map(p => p.name).join(', ')) : null,
         h('p', { class: 'muted wide note' }, 'Teams talk it over and type one answer. Every right answer is a point. No points for speed.'));
     }
-    if (T.phase === 'roundEnd') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'After round ' + (T.r + 1) + ' of ' + T.nr + ' · ' + T.cat), teamStandings(S));
+    if (T.phase === 'roundEnd') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'After round ' + (T.r + 1) + ' of ' + T.nr + ' · ' + T.cat), teamStandings(S), T.cats[T.r + 1] ? h('p', { class: 'lead' }, 'Next round: ', h('b', null, T.cats[T.r + 1])) : null);
     if (T.phase === 'done') {
       const top = Math.max(...T.score), win = teams.filter(t => T.score[t] === top);
       return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Final trivia scores'), h('h1', { class: 'big' }, top === 0 ? 'Nobody scored' : win.length > 1 ? 'A tie at the top' : tn(win[0]) + ' wins'), teamStandings(S),
@@ -1559,7 +2163,7 @@ function stageMain(S) {
       h('p', { class: 'eyebrow wide' }, GAME_NAME.feud + ' · ' + G.n + ' rounds · tap a name to switch teams'),
       [0, 1].map(t => h('section', { class: 'teamcol t' + t }, h('h2', null, TEAM[t]),
         h('div', { class: 'chips' }, S.players.filter(p => p.team === t).map(p => h('button', { class: 'chip', type: 'button', onclick: () => doHost({ a: 'setTeam', id: p.id, team: 1 - t }) }, p.name))))),
-      h('p', { class: 'muted wide note' }, S.src.feud ? 'Surveys come from the ' + S.src.feud + ' (CC BY 4.0).' : 'These are backup surveys written for this game. Nobody was actually polled.'));
+      h('p', { class: 'muted wide note' }, 'These are real surveys: 100 people were asked. Give the most popular answer, not the cleverest one.'));
     if (G.phase === 'done') {
       const w = G.score[0] === G.score[1] ? -1 : (G.score[0] > G.score[1] ? 0 : 1);
       return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Final feud score · ' + G.score[0] + ' to ' + G.score[1]),
@@ -1631,7 +2235,7 @@ function cardHead(k) {
   wrap.append(h('img', { class: 'gimg', src: LOGO_IMG[k], alt: GAME_NAME[k], onerror: () => wrap.replaceChildren(wordmark(k)) }));   // no picture file: fall back to the sign
   return wrap;
 }
-const gameCard = (k, blurb, cmd) => h('article', { class: 'gcard g-' + k }, cardHead(k), h('p', null, blurb), btn('Play', () => doHost(cmd), 'primary'));
+const gameCard = (k, blurb, cmd, line) => h('article', { class: 'gcard g-' + k }, cardHead(k), h('p', null, blurb), line ? h('p', { class: 'gline' }, line) : null, btn('Play', () => doHost(cmd), 'primary'));
 
 function hostSetupView() {
   const on = Net.state === 'online';
@@ -1672,8 +2276,58 @@ function twoStep(key, label, fn, cls = 'danger') {
   }, cls);
 }
 const rerender = () => role === 'stage' ? renderStage() : renderClient();
-const sel = (id, label, key, choices) => h('label', { class: 'field' }, h('span', null, label),
-  h('select', { id, onchange: e => { opts[key] = e.target.value; rerender(); } }, choices.map(([v, t]) => h('option', { value: v, selected: opts[key] === String(v) }, t))));
+// ---------- Game setup in the host panel: one tab per game ----------
+const setOpt = (opt, v) => doHost({ a: 'set', opt, v });   // not "k": that field carries the host key
+const sel = (label, key, choices) => h('label', { class: 'field' }, h('span', null, label),   // no id: it always shows the shared setting
+  h('select', { onchange: e => setOpt(key, e.target.value) }, choices.map(([v, t]) => h('option', { value: v, selected: String(F.set[key]) === String(v) }, t))));
+const levelPick = (key, hint) => [h('h4', null, 'Difficulty'), h('div', { class: 'seg', role: 'group', 'aria-label': 'Difficulty' }, Object.keys(LEVELS).map(k => h('button', { type: 'button', class: F.set[key] === k ? 'on' : '', 'aria-pressed': String(F.set[key] === k), onclick: () => setOpt(key, k) }, LEVELS[k].name))),
+  h('p', { class: 'muted small' }, LEVELS[F.set[key]][hint])];
+function catPick(kind, key, title, presets) {
+  const all = catsOf(kind), cur = F.set[key], lv = kind === 'feud' ? LEVELS[F.set.fl].feud : null;
+  const num = c => CONTENT[kind].filter(x => (x.c || 'Custom') === c && (!lv || lv.includes(x.d || 2))).length;
+  const same = L => cur && L.length === cur.length && L.every(x => cur.includes(x));
+  const chip = (label, on, fn, n) => h('button', { type: 'button', class: 'chip pick' + (on ? ' on' : ''), 'aria-pressed': String(!!on), onclick: fn }, label, n != null ? h('span', { class: 'n' }, n) : null);
+  return [h('h4', null, title), h('div', { class: 'chips' }, chip('All', !cur, () => setOpt(key, null)), Object.entries(presets || {}).map(([n, L]) => { const l = L.filter(c => all.includes(c)); return l.length ? chip(n, same(l), () => setOpt(key, l)) : null; })),
+    h('div', { class: 'chips' }, all.map(c => chip(c, cur && cur.includes(c), () => {
+      const next = !cur ? [c] : cur.includes(c) ? cur.filter(x => x !== c) : cur.concat(c); setOpt(key, next.length ? next : null);
+    }, num(c)))),
+    h('p', { class: 'muted small' }, cur ? 'Only the lit ones are used. Tap to add or remove.' : 'Using everything. Tap one to narrow it down.')];
+}
+const peekBtn = label => btn(peek ? 'Hide' : label, () => { peek = !peek; rerender(); }, 'small quiet');
+const mirrorNote = onStage => onStage && peek ? h('p', { class: 'muted small' }, 'If the TV mirrors this laptop, everyone can read this.') : null;
+const dots = d => h('span', { class: 'lv l' + (d || 2) }, ['', 'Easy', 'Medium', 'Hard'][d || 2]);
+
+function gameSetup(S, onStage) {
+  const out = [h('div', { class: 'seg tabs', role: 'tablist' }, ['trivia', 'feud', 'jeop', 'deal'].map(k => h('button', { type: 'button', role: 'tab', 'aria-selected': String(gtab === k), class: gtab === k ? 'on' : '', onclick: () => { gtab = k; peek = false; rerender(); } }, GAME_NAME[k])))];
+  if (gtab === 'trivia') out.push(levelPick('tl', 'hint'), catPick('trivia', 'tc', 'Categories', PRESETS),
+    h('h4', null, 'Length'), sel('Rounds', 'tr', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]), sel('Questions per round', 'tp', [[4, '4'], [5, '5'], [6, '6'], [8, '8']]),
+    sel('Timer', 'td', [[0, 'No timer'], [30, '30 seconds'], [45, '45 seconds'], [60, '60 seconds'], [90, '90 seconds']]),
+    h('div', { class: 'p-actions' }, btn('Set up ' + GAME_NAME.trivia, () => doHost({ a: 'trivia.start' }), 'primary')), h('p', { class: 'muted small' }, 'You can change each round’s category, or swap single questions, while teams form.'));
+  if (gtab === 'feud') out.push(levelPick('fl', 'fhint'), catPick('feud', 'fc', 'Survey themes'),
+    h('h4', null, 'Length'), sel('Rounds', 'fr', [[3, '3'], [4, '4'], [5, '5']]),
+    h('div', { class: 'p-actions' }, btn('Set up ' + GAME_NAME.feud, () => doHost({ a: 'feud.start' }), 'primary')), h('p', { class: 'muted small' }, 'You can swap surveys while teams form.'));
+  if (gtab === 'jeop') {
+    const pool = boardPool(), names = F.set.board.map(c => c.name);
+    out.push(levelPick('jl', 'hint'), h('h4', null, 'The board'), h('div', { class: 'p-list' }, F.set.board.map((col, i) => h('div', { class: 'p-claim' },
+      h('select', { class: 'grow', 'aria-label': 'Category ' + (i + 1), onchange: e => doHost({ a: 'board.set', i, name: e.target.value }) }, Object.keys(KINDS).map(k => { const L = pool.filter(c => c.k === k && (c.name === col.name || !names.includes(c.name))); return L.length ? h('optgroup', { label: KINDS[k] }, L.map(c => h('option', { value: c.name, selected: c.name === col.name }, c.name))) : null; })),
+      btn('Shuffle', () => doHost({ a: 'board.swap', i }), 'small'),
+      peek ? h('ol', { class: 'review wideList' }, col.clues.map((x, r) => h('li', null, dots(x.d), ' ' + x.q, h('b', null, ' ' + x.a + ' '), btn('Swap', () => doHost({ a: 'board.clue', i, r }), 'tiny')))) : null))),
+      h('div', { class: 'p-actions' }, btn('Deal a new board', () => doHost({ a: 'board.deal' })), peekBtn('Check the clues'), btn('Play ' + GAME_NAME.jeop, () => doHost({ a: 'jeop.start' }), 'primary')), mirrorNote(onStage),
+      h('p', { class: 'muted small' }, 'A new board mixes pop culture, knowledge, lifestyle and wordplay, and skips categories you have already played.'));
+  }
+  if (gtab === 'deal') out.push(sel('Contestant', 'dc', [['random', 'Pick at random']].concat(F.players.map(p => [p.id, p.name]))), h('div', { class: 'p-actions' }, btn('Play ' + GAME_NAME.deal, () => doHost({ a: 'deal.start', pid: F.set.dc }), 'primary')));
+  return out;
+}
+function triviaLineup(T, onStage) {
+  const cats = [MIXED].concat(catsOf('trivia').filter(c => CONTENT.trivia.filter(x => (x.c || 'Custom') === c).length >= 4));
+  return [h('h4', null, 'Rounds. Change anything before you start'), h('div', { class: 'p-list' }, T.rounds.map((R, r) => h('div', { class: 'p-claim' }, h('b', null, r + 1),
+    h('select', { class: 'grow', 'aria-label': 'Round ' + (r + 1) + ' category', onchange: e => doHost({ a: 'trivia.cat', r, cat: e.target.value }) }, (cats.includes(R.cat) ? cats : [R.cat].concat(cats)).map(c => h('option', { value: c, selected: c === R.cat }, c))),
+    btn('New questions', () => doHost({ a: 'trivia.cat', r, cat: R.cat }), 'small'),
+    peek ? h('ol', { class: 'review wideList' }, R.qs.map((x, i) => h('li', null, dots(x.d), ' ' + x.q, h('b', null, ' ' + x.a + ' '), btn('Swap', () => doHost({ a: 'trivia.swap', r, i }), 'tiny')))) : null))),
+    h('div', { class: 'p-actions' }, peekBtn('Check the questions')), mirrorNote(onStage)];
+}
+const feudLineup = (G, onStage) => [h('h4', null, 'Surveys'), peek ? h('div', { class: 'p-list' }, G.qs.map((x, r) => h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, h('b', null, 'Round ' + (r + 1)), h('div', { class: 'small' }, x.q), h('div', { class: 'muted small' }, x.a.length + ' answers · ' + (x.c || 'Custom'))), btn('Swap', () => doHost({ a: 'feud.redo', r }), 'small')))) : null,
+  h('div', { class: 'p-actions' }, peekBtn('Check the surveys')), mirrorNote(onStage)];
 
 function panelView(S, onStage) {
   if (edit) return editorView();
@@ -1693,7 +2347,7 @@ function panelView(S, onStage) {
     })));
     if (T.phase === 'mark') out.push(h('h4', null, 'Marks. Tap to flip'), h('div', { class: 'p-list' }, teams.map(t => h('button', { type: 'button', class: 'p-ans' + (T.marks[t] ? ' hint' : ''), onclick: () => doHost({ a: 'trivia.mark', t }) },
       h('span', { class: 'grow' }, tn(t) + ': ' + (T.answers[t] ? T.answers[t].text : 'no answer')), h('b', null, T.marks[t] ? 'Right' : 'Wrong')))));
-    if (T.phase === 'setup') out.push(h('h4', null, 'Teams'),
+    if (T.phase === 'setup') out.push(triviaLineup(T, onStage), h('h4', null, 'Teams'),
       h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#pt-new'); if (i.value.trim()) doHost({ a: 'pt.add', name: i.value }); i.value = ''; } },
         h('input', { id: 'pt-new', maxlength: 18, placeholder: 'Add a team by name', autocomplete: 'off', 'aria-label': 'Team name' }), btn('Add', null, '', { type: 'submit' })),
       h('div', { class: 'p-list' }, teams.map(t => h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, h('b', null, tn(t)), h('div', { class: 'muted small' }, F.players.filter(p => p.pt === t).map(p => p.name).join(', ') || 'Nobody yet')),
@@ -1708,7 +2362,7 @@ function panelView(S, onStage) {
       h('span', { class: 'grow' }, (i + 1) + '. ' + x[0]), h('b', null, x[1])))));
     if (onStage) out.push(h('p', { class: 'muted small' }, 'If the TV mirrors this laptop, guests can read this panel. Run the game from the host remote on a phone to keep answers hidden.'));
   }
-  if (S.screen === 'feud' && G && G.phase === 'setup') out.push(h('h4', null, 'Teams. Tap to switch'), h('div', { class: 'p-list' }, F.players.map(p => h('div', { class: 'p-row' }, h('span', { class: 'grow' }, p.name), btn(TEAM[p.team] || 'No team', () => doHost({ a: 'setTeam', id: p.id, team: p.team === 0 ? 1 : 0 }), 'small t' + p.team)))));
+  if (S.screen === 'feud' && G && G.phase === 'setup') out.push(feudLineup(G, onStage), h('h4', null, 'Teams. Tap to switch'), h('div', { class: 'p-list' }, F.players.map(p => h('div', { class: 'p-row' }, h('span', { class: 'grow' }, p.name), btn(TEAM[p.team] || 'No team', () => doHost({ a: 'setTeam', id: p.id, team: p.team === 0 ? 1 : 0 }), 'small t' + p.team)))));
   if (S.screen === 'jeop' && F.jeop) {
     const J = F.jeop;
     if (J.cur) out.push(h('h4', null, 'Answer'), h('p', { class: 'secret' }, J.cats[J.cur.c].clues[J.cur.r].a));
@@ -1719,21 +2373,14 @@ function panelView(S, onStage) {
   if (S.screen === 'deal' && S.deal && ['pick', 'open'].includes(S.deal.phase)) out.push(h('h4', null, dealStatus(S)), dealCases(S, i => doHost({ a: 'deal.pick', i })));
 
   if (S.screen === 'lobby') {
-    out.push(h('h4', null, 'Game options'),
-      sel('opt-tr', 'Trivia rounds', 'tr', [[2, '2'], [3, '3'], [4, '4'], [5, '5']]),
-      sel('opt-tp', 'Questions per round', 'tp', [[4, '4'], [5, '5'], [6, '6'], [8, '8']]),
-      sel('opt-td', 'Trivia timer', 'td', [[0, 'No timer'], [30, '30 seconds'], [45, '45 seconds'], [60, '60 seconds'], [90, '90 seconds']]),
-      sel('opt-fr', 'Feud rounds', 'fr', [[3, '3'], [4, '4'], [5, '5']]),
-      sel('opt-dc', 'Deal contestant', 'dc', [['random', 'Pick at random']].concat(F.players.map(p => [p.id, p.name]))));
-    const cnt = k => CONTENT && CONTENT[k] ? ' (' + CONTENT[k].length + ')' : '';
-    out.push(h('h4', null, 'Questions. Add or change'), h('div', { class: 'p-actions' },
-      btn('Trivia' + cnt('trivia'), () => { edit = { kind: 'trivia', i: null }; rerender(); }),
-      btn('Feud surveys' + cnt('feud'), () => { edit = { kind: 'feud', i: null }; rerender(); }),
-      btn('Big Board' + cnt('jeop'), () => { edit = { kind: 'jeop', i: null }; rerender(); })));
-    const src = F.src || {};
-    out.push(h('p', { class: 'muted small' }, 'Trivia: ' + (src.trivia || 'backup set written for this game') + '. Big Board: ' + (src.jeop || 'backup set written for this game') + '. Surveys: ' + (src.feud || 'backup set written for this game') + '.'),
-      h('div', { class: 'p-actions' }, twoStep('fx1', 'Fetch fresh trivia', () => doHost({ a: 'content.fetch', which: 'trivia' }), ''), twoStep('fx3', 'Fetch a fresh board', () => doHost({ a: 'content.fetch', which: 'jeop' }), ''), twoStep('fx2', 'Fetch fresh real surveys', () => doHost({ a: 'content.fetch', which: 'feud' }), '')),
-      h('p', { class: 'muted small' }, F.srcNote || 'Fetching replaces the current list, including your edits to it.'));
+    out.push(h('h4', null, 'Game setup'), gameSetup(S, onStage));
+    const cnt = k => ' (' + CONTENT[k].length + ')', go = kind => () => { edit = { kind, i: null }; efil = { c: '', d: '', s: '' }; rerender(); };
+    out.push(h('h4', null, 'Questions. Add or change'), h('div', { class: 'p-actions' }, btn('Trivia' + cnt('trivia'), go('trivia')), btn('Feud surveys' + cnt('feud'), go('feud')), btn('Big Board' + cnt('jeop'), go('jeop'))),
+      h('p', { class: 'muted small' }, CREDIT),
+      h('div', { class: 'p-claim' }, h('select', { id: 'fx-cat', class: 'grow', 'aria-label': 'Topic to fetch' }, Object.entries(TTA_CATS).map(([v, t]) => h('option', { value: v }, t))),
+        btn('Fetch more trivia', () => doHost({ a: 'content.fetch', which: 'trivia', cat: $('#fx-cat').value }), 'small'), btn('Fetch more surveys', () => doHost({ a: 'content.fetch', which: 'feud' }), 'small')),
+      h('p', { class: 'muted small', role: 'status' }, F.srcNote || 'Fetched questions match your trivia difficulty and get their own category. Nobody has checked them.'),
+      CONTENT.trivia.concat(CONTENT.feud).some(x => FRESH.test(x.c)) ? h('div', { class: 'p-actions' }, twoStep('dropf', 'Remove fetched questions', () => doHost({ a: 'content.dropFresh' }), 'small danger')) : null);
     out.push(h('h4', null, 'Players'),
       h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#p-add'); doHost({ a: 'addPlayer', name: i.value }); i.value = ''; } },
         h('input', { id: 'p-add', maxlength: 14, placeholder: 'Add a player by name', autocomplete: 'off', 'aria-label': 'Player name' }), btn('Add', null, '', { type: 'submit' })),
@@ -1753,29 +2400,39 @@ function editorView() {
   if (!list) { out.push(h('p', { class: 'muted' }, 'Loading the questions from the host screen…')); return out; }
   if (edit.i == null) {
     out.push(btn(kind === 'jeop' ? 'Add a category' : 'Add a new one', () => { edit.i = -1; rerender(); }, 'primary'));
-    out.push(h('div', { class: 'p-list' }, list.map((it, i) => [h('div', { class: 'p-row' }, h('span', { class: 'grow qtext' }, kind === 'jeop' ? it.name : kind === 'trivia' ? [h('span', { class: 'muted' }, it.c + ' · '), it.q] : it.q),
+    const D3 = [['', 'Any difficulty'], ['1', 'Easy'], ['2', 'Medium'], ['3', 'Hard']], pickF = (key, label, L) => h('select', { class: 'grow', 'aria-label': label, onchange: e => { efil[key] = e.target.value; rerender(); } }, L.map(([v, t]) => h('option', { value: v, selected: efil[key] === v }, t)));
+    out.push(h('div', { class: 'p-row' }, kind !== 'jeop' ? [pickF('c', 'Category', [['', 'All categories']].concat(catsOf(kind).map(c => [c, c]))), pickF('d', 'Difficulty', D3)] : null,
+      h('input', { id: 'ed-find', class: 'grow find', type: 'search', placeholder: 'Search', 'aria-label': 'Search', value: efil.s, autocomplete: 'off', oninput: e => { efil.s = e.target.value; rerender(); } })));
+    const q = efil.s.trim().toLowerCase(), hits = list.map((it, i) => ({ it, i })).filter(({ it }) => (kind === 'jeop' || ((!efil.c || (it.c || 'Custom') === efil.c) && (!efil.d || String(it.d || 2) === efil.d))) && (!q || JSON.stringify(it).toLowerCase().includes(q)));
+    out.push(h('p', { class: 'muted small' }, hits.length > 40 ? 'Showing 40 of ' + hits.length + '. Filter or search to see the rest.' : hits.length + ' shown'));
+    out.push(h('div', { class: 'p-list' }, hits.slice(0, 40).map(({ it, i }) => [h('div', { class: 'p-row' }, h('span', { class: 'grow qtext' }, kind === 'jeop' ? [it.name, h('span', { class: 'muted' }, ' · ' + KINDS[it.k || 'mine'])] : [dots(it.d), h('span', { class: 'muted' }, ' ' + it.c + ' · '), it.q]),
       btn('Edit', () => { edit.i = i; rerender(); }, 'small'), twoStep('del' + kind + i, 'Delete', () => doHost({ a: 'content.del', kind, i }), 'small danger')),
-      kind === 'jeop' ? h('ol', { class: 'review' }, it.clues.map(c => h('li', null, c.q, h('b', null, ' ' + c.a)))) : kind === 'trivia' ? h('p', { class: 'review' }, h('b', null, it.o[0])) : null])));
+      kind === 'jeop' ? h('ol', { class: 'review' }, it.clues.map(c => h('li', null, dots(c.d), ' ' + c.q, h('b', null, ' ' + c.a)))) : kind === 'trivia' ? h('p', { class: 'review' }, h('b', null, it.o[0])) : null])));
     out.push(h('h4', null, 'Backup'), h('p', { class: 'muted small' }, 'Your changes are saved in the host laptop\u2019s browser. Copy a backup if you might clear it or switch laptops.'),
-      h('div', { class: 'p-actions' }, btn('Copy all questions', () => { const t = JSON.stringify({ trivia: CONTENT.trivia, feud: CONTENT.feud, jeop: CONTENT.jeop }); try { navigator.clipboard.writeText(t).catch(() => { $('#imp').value = t; }); } catch (e) { $('#imp').value = t; } }),
+      h('div', { class: 'p-actions' }, btn('Copy my changes', () => { const t = JSON.stringify(deltaAll()); try { navigator.clipboard.writeText(t).catch(() => { $('#imp').value = t; }); } catch (e) { $('#imp').value = t; } }),
         twoStep('rst' + kind, 'Reset to the built-in set', () => doHost({ a: 'content.reset', kind }))),
       h('textarea', { id: 'imp', rows: 3, placeholder: 'Paste a copied backup here', 'aria-label': 'Backup text' }), btn('Load the pasted backup', () => { const i = $('#imp'); if (i.value.trim()) doHost({ a: 'content.import', text: i.value }); i.value = ''; }));
     return out;
   }
   const i = edit.i, it = i >= 0 ? list[i] : null, id = k => 'ed-' + kind + '-' + i + '-' + k, val = k => ($('#' + id(k)) || {}).value || '';
-  const field = (k, label, v, max = 200, type = 'text') => h('label', { class: 'vfield' }, h('span', null, label), h('input', { id: id(k), value: v == null ? '' : v, maxlength: max, type, autocomplete: 'off' }));
+  const field = (k, label, v, max = 200, type = 'text') => h('label', { class: 'vfield' }, h('span', null, label), h('input', { id: id(k), value: v == null ? '' : v, maxlength: max, type, autocomplete: 'off', list: k === 'c' ? 'known-cats' : null }));
+  const pickD = (k, v, label = 'Difficulty') => h('label', { class: 'vfield' }, h('span', null, label), h('select', { id: id(k) }, [[1, 'Easy'], [2, 'Medium'], [3, 'Hard']].map(([n, t]) => h('option', { value: n, selected: (v || 2) === n }, t))));
+  const known = h('datalist', { id: 'known-cats' }, kind === 'jeop' ? null : catsOf(kind).map(c => h('option', { value: c })));
   let build;
   if (kind === 'trivia') {
-    out.push(field('c', 'Category (rounds are built from these)', it && it.c, 30), field('q', 'Question', it && it.q, 220), field('o0', 'Answer', it && it.o[0], 80));
-    build = () => ({ c: val('c'), q: val('q'), o: [val('o0')] });
+    out.push(field('c', 'Category (pick one or type a new one)', it && it.c, 30), known, pickD('d', it && it.d), field('q', 'Question', it && it.q, 220), field('o0', 'Answer', it && it.o[0], 80), field('alt', 'Also accept (separate with ;)', it && (it.alt || []).join('; '), 200));
+    build = () => ({ c: val('c'), d: val('d'), q: val('q'), o: [val('o0')], alt: val('alt').split(';').map(x => x.trim()).filter(Boolean) });
   } else if (kind === 'feud') {
-    out.push(field('q', 'Survey question', it && it.q, 160), h('p', { class: 'muted small' }, 'At least three answers. Points are how popular each answer is, highest first.'),
+    out.push(field('c', 'Theme (pick one or type a new one)', it && it.c, 30), known, pickD('d', it && it.d), field('q', 'Survey question', it && it.q, 160), h('p', { class: 'muted small' }, 'At least three answers. Points are how popular each answer is, highest first.'),
       [0, 1, 2, 3, 4, 5, 6, 7].map(k => h('div', { class: 'p-row' }, h('input', { id: id('a' + k), class: 'grow', value: it && it.a[k] ? it.a[k][0] : '', maxlength: 50, placeholder: 'Answer ' + (k + 1), autocomplete: 'off', 'aria-label': 'Answer ' + (k + 1) }),
         h('input', { id: id('p' + k), class: 'num', type: 'number', min: 1, max: 99, value: it && it.a[k] ? it.a[k][1] : '', placeholder: 'Pts', 'aria-label': 'Points for answer ' + (k + 1) }))));
-    build = () => ({ q: val('q'), a: [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const t = val('a' + k), old = it && it.a.find(x => x[0] === t); return [t, val('p' + k), old ? old[2] : '']; }) });
+    build = () => ({ c: val('c'), d: val('d'), q: val('q'), a: [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const t = val('a' + k), old = it && it.a.find(x => x[0] === t); return [t, val('p' + k), old ? old[2] : '']; }) });
   } else {
-    out.push(field('name', 'Category name', it && it.name, 30), [0, 1, 2, 3, 4].map(k => [field('q' + k, 'Clue for ' + JEOP_VALUES[k], it && it.clues[k].q, 220), field('a' + k, 'Answer', it && it.clues[k].a, 80)]));
-    build = () => ({ name: val('name'), clues: [0, 1, 2, 3, 4].map(k => ({ q: val('q' + k), a: val('a' + k) })) });
+    const kv = (it && it.k) || 'mine';
+    out.push(field('name', 'Category name', it && it.name, 30), h('label', { class: 'vfield' }, h('span', null, 'Kind (a dealt board mixes these)'), h('select', { id: id('k') }, Object.entries(KINDS).map(([v, t]) => h('option', { value: v, selected: v === kv }, t)))),
+      h('p', { class: 'muted small' }, 'Five clues fill a column. Extra clues let the board match the difficulty you choose.'),
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => { const c = (it && it.clues[k]) || {}; return h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, field('q' + k, 'Clue ' + (k + 1), c.q, 220), field('a' + k, 'Answer', c.a, 80)), pickD('d' + k, c.d || [1, 1, 2, 2, 3][k])); }));
+    build = () => ({ name: val('name'), k: val('k'), clues: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => ({ q: val('q' + k), a: val('a' + k), d: val('d' + k) })) });
   }
   out.push(editErr ? h('p', { class: 'verdict bad' }, editErr) : null, btn('Save', () => {
     const item = build();
@@ -1851,7 +2508,7 @@ function adminView(onStage) {
 
 function newRoom() {
   try { if (Net.c) Net.c.end(true); } catch (e) {}
-  Net.c = null; Net.tries = 0; F = freshState(); F.src = CONTENT.src; drawerOpen = false; ADMIN.unlocked = false; save(); renderStage(); hostConnect(); adminInitStage();
+  Net.c = null; Net.tries = 0; F = freshState(); ensureSet(); drawerOpen = false; ADMIN.unlocked = false; save(); renderStage(); hostConnect(); adminInitStage();
 }
 
 // ---------- Phones ----------
@@ -1962,7 +2619,7 @@ let lastKey = '';
 function renderClient() {
   if (role !== 'phone' && role !== 'remote' && role !== 'admin') return;
   const root = $('#client'), S = C.S;
-  const key = JSON.stringify([C.status, confirming, local, opts, edit, editErr, pedit, contentRev, S && Object.assign({}, S, { t: 0 })]);
+  const key = JSON.stringify([C.status, confirming, local, gtab, peek, efil, edit, editErr, pedit, contentRev, S && Object.assign({}, S, { t: 0 })]);
   if (key === lastKey) return; lastKey = key;
   if (role === 'admin' && !C.K) return mount(root, h('form', { class: 'join', onsubmit: e => { e.preventDefault(); const v = $('#apw').value; if (v) adminLogin(v); } },
     h('p', { class: 'eyebrow' }, 'Room ' + C.room), h('h1', null, 'Prize admin'), pwField('apw', 'Admin password'),
@@ -1997,14 +2654,11 @@ function confetti() {
 // ---------- Boot ----------
 function showOnly(id) { for (const x of ['landing', 'stage', 'client']) $('#' + x).hidden = x !== id; }
 function startStage(state) {
-  role = 'stage'; loadContent(); F = state || freshState(); delete F.adminKey; F.src = CONTENT.src; F.srcNote = '';
+  role = 'stage'; loadContent(); F = state || freshState(); delete F.adminKey; delete F.src; F.srcNote = ''; ensureSet();
   if (!['lobby', 'trivia', 'feud', 'deal', 'jeop', 'prizes', 'scores', 'final'].includes(F.screen)) F.screen = 'lobby';
   if (!F.pt) { F.pt = { names: [], owner: [], locked: [] }; F.players.forEach(p => { p.pt = null; }); }
   if (F.trivia && !F.trivia.v3) { F.trivia = null; if (F.screen === 'trivia') F.screen = 'lobby'; }   // a trivia game saved by an earlier version
   showOnly('stage'); save(); renderStage(); hostConnect(); adminInitStage();
-  // first run, or questions from an earlier source: fetch the current ones once
-  if (!CONTENT.src.feud && !CONTENT.edited.feud) sourceAll('all');
-  else if (CONTENT.src.trivia !== 'The Trivia API') sourceAll('trivia');
   setInterval(publish, 8000);
   setInterval(() => {
     updateTimers(); $('#clock').textContent = clockText();
@@ -2015,7 +2669,7 @@ function startStage(state) {
   }, 250);
 }
 function startClient(r, room, hint, key) {
-  role = r; C.room = room.toUpperCase(); C.hint = +hint || 0; C.key = key || '';
+  role = r; if (r === 'remote') CONTENT = composeAll(null); C.room = room.toUpperCase(); C.hint = +hint || 0; C.key = key || '';
   showOnly('client'); document.body.classList.add(r === 'phone' ? 'is-phone' : 'is-remote');
   if (r === 'phone') {
     PID = store.get('nyegs_pid_' + C.room) || ('p' + rid(9)); store.set('nyegs_pid_' + C.room, PID);
