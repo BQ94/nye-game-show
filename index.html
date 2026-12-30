@@ -160,7 +160,7 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 .hsetup{display:grid;gap:1em;align-content:center;justify-items:center;text-align:center}.hcards{display:grid;grid-template-columns:1fr 1fr;gap:1.5em;width:100%}
 .hcards .teamcol{justify-items:center;font-size:1.15em}.hcards .qr{width:13em}.hcode{font:400 1.2em var(--display);color:var(--gold);letter-spacing:.1em}
 .lock{font:700 .5em var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
-#tv-peek{display:none;position:absolute;right:.6em;bottom:.5em;font:600 .7em var(--body);color:var(--muted);background:transparent;border:.1em solid #232a66;border-radius:.5em;padding:.2em .6em;opacity:.3;cursor:pointer}
+#tv-peek{display:none;position:absolute;right:.6em;bottom:.5em;font:600 .7em var(--body);color:var(--muted);background:transparent;border:.1em solid #232a66;border-radius:.5em;padding:.5em .9em;opacity:.75;cursor:pointer}
 #tv-peek:hover,#tv-peek:focus-visible{opacity:1}#stage.tv .bar{display:none}#stage.tv #tv-peek{display:block}
 
 /* host panel */
@@ -282,6 +282,7 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 .pair:has(>.vfield>select[id$='-k']){grid-template-columns:minmax(0,1fr) 10em}
 @container (max-width:24em){.pair:has(>.vfield>select[id$='-k']){grid-template-columns:minmax(0,1fr)}}
 .panel textarea{field-sizing:content;min-height:3.6em}
+a.btn{text-decoration:none;display:inline-grid;place-items:center}.code .plain{font:600 .8em var(--body);letter-spacing:0;word-break:break-all}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1593,7 +1594,10 @@ function hostAct(m) {
     case 'setup': F.setupSeen = !!m.seen; if (m.tv != null) F.tv = !!m.tv; break;
     case 'trivia.go':
       if (!T) return;
-      if (T.phase === 'setup') { if (!F.pt.names.length || !F.players.some(p => p.pt != null)) return; T.score = F.pt.names.map(() => 0); triviaStartQ(); }
+      if (T.phase === 'setup') { 
+        if (!F.pt.names.length) F.pt = { names: ['Team 1', 'Team 2'], owner: [null, null], locked: [false, false] };   // never leave the start button doing nothing
+        if (!F.players.some(p => p.pt != null)) shuffle(F.players).forEach((p, k) => { p.pt = k % F.pt.names.length; });
+        T.score = F.pt.names.map(() => 0); triviaStartQ(); }
       else if (T.phase === 'question') triviaLock();
       else if (T.phase === 'mark') triviaNext(true);
       else if (T.phase === 'roundEnd') { if (T.r + 1 < T.rounds.length) { T.r++; T.i = 0; triviaStartQ(); } else triviaFinish(); }
@@ -1883,6 +1887,12 @@ const BROKERS = QS.get('broker') ? [QS.get('broker')] :
 const topic = (room, tail) => 'nyegs1/' + room + '/' + tail;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const Net = { c: null, state: 'off', tries: 0 }; // off | connecting | online | offline
+// Inside a claude.ai artifact the browser blocks the connection phones use, so don't wait for it: the host runs everything on this screen.
+const LIVE = 'https://bq94.github.io/nye-game-show/';
+let NO_PHONES = /(^|\.)claudeusercontent\.com$|\.frame\.localhost$/.test(location.hostname);
+document.addEventListener('securitypolicyviolation', e => { if (/^wss?:/.test(e.blockedURI) && !NO_PHONES) { NO_PHONES = true; Net.state = 'offline'; if (role === 'stage') { soloSetup(); renderStage(); } } });
+function soloSetup() { if (NO_PHONES && F) { F.setupSeen = true; F.tv = false; save(); } }   // no remote can connect, so the buttons must stay on this screen
+const liveLink = label => h('a', { class: 'btn primary', href: LIVE, target: '_blank', rel: 'noopener' }, label);
 
 function tryConnect(i) {
   return new Promise(res => {
@@ -1995,10 +2005,11 @@ function contentChanged() { contentRev++; QKINDS.forEach(k => { CONTENT[k] = com
 function commit() { save(); publish(); renderStage(); }
 
 async function hostConnect() {
-  if (!window.mqtt) { Net.state = 'offline'; renderStage(); return; }
+  if (!window.mqtt || NO_PHONES) { Net.state = 'offline'; renderStage(); return; }
   Net.state = 'connecting'; renderStage();
   const room = F.room;
   for (const i of brokerOrder(F.b)) {
+    if (NO_PHONES) return;
     Net.at = i; renderStage();
     const c = await tryConnect(i);
     if (!c) continue;
@@ -2012,14 +2023,14 @@ async function hostConnect() {
     return;
   }
   Net.state = 'offline'; renderStage();
-  if (++Net.tries < 3) setTimeout(() => { if (Net.state === 'offline') hostConnect(); }, 20000);
+  if (!NO_PHONES && ++Net.tries < 3) setTimeout(() => { if (Net.state === 'offline') hostConnect(); }, 20000);
 }
 function onCmd(payload) {
   let m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
   if (!m || typeof m !== 'object' || typeof m.mid !== 'string' || seen.has(m.mid)) return;
   seen.add(m.mid);   // mid identifies the message; id inside a command means a player, prize or request
   if (typeof m.sig === 'string') verifyAdmin(m);   // signed with the admin password's key
-  else if (m.k !== undefined) { if (m.k === F.key) hostAct(m); }
+  else if (m.k !== undefined) { if (m.k === F.key) { if (!Net.remote) { Net.remote = true; renderStage(); } hostAct(m); } }
   else if (typeof m.p === 'string' && /^[a-z0-9]{6,16}$/.test(m.p)) playerAct(m.p, m);
 }
 
@@ -2036,7 +2047,7 @@ async function clientConnect() {
         c.on('message', (t, pl) => { clearTimeout(to); onClientMsg(t, pl); res(true); });
         c.subscribe(tp, { qos: 1 }); if (role === 'remote') c.subscribe(tp + '/c', { qos: 1 });
       });
-      if (got) { C.c = c; C.hint = i; C.busy = false; return; }
+      if (got) { C.c = c; C.hint = i; C.busy = false; if (role === 'remote') send({ a: 'hello' }); return; }
       try { c.end(true); } catch (e) {}
     }
     if (role === 'admin') { C.busy = false; C.K = null; C.status = 'notfound'; renderClient(); return; }   // wrong password, or the host screen is closed: ask again
@@ -2121,7 +2132,7 @@ function actionsFor(S) {
     add('Crown the champion', { a: 'goto', screen: 'final' });
   } else if (S.screen === 'trivia' && T) {
     const lastQ = T.i + 1 >= T.per;
-    if (T.phase === 'setup') add('Start round 1', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'setup') add(F.pt.names.length ? 'Start round 1' : 'Make 2 teams and start', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'question') add('Lock answers', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'mark') add(lastQ ? 'Give points, end round' : 'Give points, next question', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'question') add('Swap question', { a: 'trivia.swap' }, 'quiet');
@@ -2221,14 +2232,16 @@ function stageMain(S) {
       ? [qrCanvas(joinUrl(), 520), h('h2', null, 'Scan to play'), h('p', { class: 'url' }, shortUrl()), h('p', { class: 'code' }, 'Room code ', h('b', null, S.room))]
       : Net.state === 'connecting'
         ? [h('div', { class: 'qr ghost' }), h('h2', null, 'Connecting phones…'), h('p', { class: 'muted' }, 'The join code appears here in a few seconds. Trying relay ' + ((Net.at || 0) + 1) + ' of ' + BROKERS.length + '.')]
-        : [h('div', { class: 'qr ghost' }, 'No phones'), h('h2', null, 'Phone play is off here'),
-            h('p', { class: 'muted' }, 'This page cannot reach phones from where it is hosted. Everything still works with the host entering answers. To let guests join by QR code, put this file on a public web address.'),
+        : NO_PHONES ? [h('h2', null, 'Playing without phones'), h('p', { class: 'muted' }, 'Phones can’t join this copy. Add names and run the games from here, or open the party page on this laptop so guests can scan in.'),
+            liveLink('Open the party page'), h('p', { class: 'code' }, h('b', { class: 'plain' }, LIVE.replace(/^https:\/\/|\/$/g, '')))]
+        : [h('div', { class: 'qr ghost' }, 'No phones'), h('h2', null, 'Phones can’t connect'),
+            h('p', { class: 'muted' }, 'Check this laptop’s internet connection, then try again. You can still play with the host entering answers.'),
             btn('Try connecting again', () => { Net.tries = 0; hostConnect(); }, 'quiet')];
     return h('div', { class: 'lobby' },
       h('section', { class: 'joincard' }, join),
       h('section', { class: 'side' },
         h('h2', null, 'Players ', h('span', { class: 'muted' }, S.players.length)),
-        h('div', { class: 'chips' }, S.players.length ? S.players.map(p => h('span', { class: 'chip' + (p.phone ? ' phone' : '') }, p.name)) : h('p', { class: 'muted' }, 'Nobody yet. Scan the code, or add names below for anyone playing without a phone.')),
+        h('div', { class: 'chips' }, S.players.length ? S.players.map(p => h('span', { class: 'chip' + (p.phone ? ' phone' : '') }, p.name)) : h('p', { class: 'muted' }, Net.state === 'offline' ? 'Nobody yet. Add everyone’s names below.' : 'Nobody yet. Scan the code, or add names below for anyone playing without a phone.')),
         h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#addName'); doHost({ a: 'addPlayer', name: i.value }); i.value = ''; } },
           h('input', { id: 'addName', maxlength: 14, placeholder: 'Add a player by name', autocomplete: 'off', 'aria-label': 'Player name' }), btn('Add', null, '', { type: 'submit' })),
         h('div', { class: 'games' },
@@ -2243,11 +2256,11 @@ function stageMain(S) {
     if (T.phase === 'setup') {
       const loose = S.players.filter(p => p.pt == null);
       return h('div', { class: 'teams', style: '--n:' + clamp(NT(), 1, 4) },
-        h('p', { class: 'eyebrow wide' }, GAME_NAME.trivia + ' · ' + T.nr + ' rounds of ' + T.per + ' · make or join a team on your phone'),
+        h('p', { class: 'eyebrow wide' }, GAME_NAME.trivia + ' · ' + T.nr + ' rounds of ' + T.per + (Net.state === 'offline' ? '' : ' · make or join a team on your phone')),
         h('p', { class: 'cats wide' }, T.cats.map((c, i) => h('span', { class: 'chip k' + i % 6 }, (i + 1) + '. ' + c))),
         teams.map(t => h('section', { class: 'teamcol k' + t % 6 }, h('h2', null, tn(t), S.pt.locked[t] ? h('span', { class: 'lock' }, ' locked') : null),
           h('div', { class: 'chips' }, S.players.filter(p => p.pt === t).map(p => h('span', { class: 'chip' }, p.name))))),
-        !NT() ? h('p', { class: 'lead wide' }, 'No teams yet. Type a team name on your phone to start one.') : null,
+        !NT() ? h('p', { class: 'lead wide' }, Net.state === 'offline' ? 'No teams yet. The host can make them.' : 'No teams yet. Type a team name on your phone to start one.') : null,
         loose.length ? h('p', { class: 'muted wide note' }, 'Still choosing: ' + loose.map(p => p.name).join(', ')) : null,
         h('p', { class: 'muted wide note' }, 'Teams talk it over and type one answer. Every right answer is a point. No points for speed.'));
     }
@@ -2319,7 +2332,7 @@ function stageMain(S) {
         ? h('div', { class: 'buzzbox won' }, h('span', null, 'Answer'), h('b', null, J.ans), h('span', null, J.last && J.last.ok ? nameOf(S, J.last.pid) + ' gets ' + J.cur.v : 'Nobody got it'))
         : h('div', { class: 'buzzbox' + (first ? ' hot' : '') }, first
           ? [h('span', null, 'First to buzz'), h('b', null, nameOf(S, first)), J.queue.length > 1 ? h('span', { class: 'muted' }, 'Then ' + J.queue.slice(1, 5).map(id => nameOf(S, id)).join(', ')) : null]
-          : [h('span', null, J.out.length ? 'Still open for everyone else' : 'Buzz in on your phone'), h('b', null, 'Who knows it?')]),
+          : [h('span', null, J.out.length ? 'Still open for everyone else' : Net.state === 'offline' ? 'Shout it out' : 'Buzz in on your phone'), h('b', null, 'Who knows it?')]),
       J.phase === 'clue' ? h('div', { class: 'chips buzzers' }, S.players.map(p => h('button', { type: 'button', class: 'chip' + (J.out.includes(p.id) ? ' out' : '') + (J.queue.includes(p.id) ? ' in' : ''), onclick: () => doHost({ a: 'jeop.hit', pid: p.id }) }, p.name))) : null,
       J.phase === 'clue' ? h('p', { class: 'muted note' }, 'No phone, or using a real buzzer? The host taps the name of whoever buzzed.') : null);
   }
@@ -2360,18 +2373,20 @@ function hostSetupView() {
     h('div', { class: 'hcards' },
       h('section', { class: 'teamcol k0' }, h('h2', null, 'Host remote'), h('p', null, 'Runs the games and shows the answers. Share it with co-hosts.'),
         on ? qrCanvas(remoteUrl(), 300) : h('p', { class: 'muted' }, Net.state === 'connecting' ? 'Connecting. The code appears in a few seconds.' : 'Needs phone play, which is off on this page.'),
-        h('p', { class: 'muted' }, 'On a laptop: open ', h('b', null, shortUrl()), ', choose Host controls, then enter room ', h('b', null, F.room), ' and host code ', h('b', { class: 'hcode' }, F.key.toUpperCase()), '.')),
+        h('p', { class: 'muted' }, 'On a laptop: open ', h('b', null, shortUrl()), ', choose Host controls, then enter room ', h('b', null, F.room), ' and host code ', h('b', { class: 'hcode' }, F.key.toUpperCase()), '.'), Net.remote ? h('p', { class: 'yes' }, 'Host remote connected') : null),
       h('section', { class: 'teamcol k1' }, h('h2', null, 'Prize admin'), h('p', null, 'Approves and hands out prizes. For one person only.'),
         ADMIN.hash && on ? qrCanvas(adminUrl(), 300) : ADMIN.hash ? h('p', { class: 'muted' }, 'Needs phone play, which is off on this page.') : !(window.crypto && crypto.subtle) ? h('p', { class: 'muted' }, 'Needs a secure (https) page.')
           : h('form', { class: 'pwset', onsubmit: e => { e.preventDefault(); adminSetPassword($('#apw1').value, $('#apw2').value); } }, h('p', { class: 'muted' }, 'Choose a password to turn this on. There is no reset, so pick one you will remember.'), pwField('apw1', 'Password'), pwField('apw2', 'Same password again'), ADMIN.err ? h('p', { class: 'verdict bad' }, ADMIN.err) : null, btn('Save password', null, '', { type: 'submit' })),
         ADMIN.hash ? h('p', { class: 'muted' }, 'It asks for the admin password you set.') : null)),
-    h('div', { class: 'p-actions' }, btn('Done. Hide host buttons on this screen', () => hostAct({ a: 'setup', seen: true, tv: true }), 'primary'), btn('Done. Keep host buttons here', () => hostAct({ a: 'setup', seen: true, tv: false }))));
+    h('div', { class: 'p-actions' }, Net.remote ? [btn('Done. Hide host buttons on this screen', () => hostAct({ a: 'setup', seen: true, tv: true }), 'primary'), btn('Keep host buttons here', () => hostAct({ a: 'setup', seen: true, tv: false }))]
+      : btn(Net.state === 'offline' ? 'Continue without phones' : 'Continue without a host remote', () => hostAct({ a: 'setup', seen: true, tv: false }), 'primary')));
 }
 function renderStage() {
   if (role !== 'stage' || !F) return;
   const S = publicView();
-  $('#stage').classList.toggle('tv', !!F.tv && F.setupSeen);
-  if (F.tv) drawerOpen = false;
+  const tv = !!F.tv && F.setupSeen && Net.state !== 'offline';   // with no way to reach a remote, never hide the buttons
+  $('#stage').classList.toggle('tv', tv); $('#btn-tv').hidden = Net.state === 'offline'; $('#btn-panel').hidden = !F.setupSeen; $('#btn-tv').hidden = $('#btn-tv').hidden || !F.setupSeen;
+  if (tv) drawerOpen = false;
   if (!F.setupSeen) { $('#top-title').textContent = 'Host setup'; mount($('#top-join'), []); mount($('#main'), hostSetupView()); mount($('#bar-actions'), []); $('#drawer').hidden = true; return; }
   $('#top-title').textContent = S.screen === 'lobby' ? 'Lobby' : S.screen === 'scores' ? 'Leaderboard' : S.screen === 'final' ? 'Finale' : S.screen === 'prizes' ? 'Prizes' : GAME_NAME[S.screen];
   mount($('#top-join'), S.screen !== 'lobby' && Net.state === 'online' ? [qrCanvas(joinUrl(), 90), h('span', null, 'Join ', h('b', null, S.room))] : []);
@@ -2478,7 +2493,7 @@ function triviaLive(S, T, onStage) {
   const teams = Array.from({ length: NT() }, (_, t) => t);
   if (T.phase === 'setup') return h('div', { class: 'split' }, h('div', { class: 'col' }, sect('Teams', h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const i = $('#pt-new'); if (i.value.trim()) doHost({ a: 'pt.add', name: i.value }); i.value = ''; } },
       h('input', { id: 'pt-new', maxlength: 18, placeholder: 'Add a team by name', autocomplete: 'off', 'aria-label': 'Team name' }), btn('Add', null, '', { type: 'submit' })),
-    h('div', { class: 'p-actions' }, h('span', { class: 'muted small mid' }, 'Or split everyone into'), [2, 3, 4].map(n => twoStep('pta' + n, n + ' teams', () => doHost({ a: 'pt.auto', n }), 'small'))),
+    h('div', { class: 'p-actions' }, h('span', { class: 'muted small mid' }, 'Or split everyone into'), [2, 3, 4].map(n => F.pt.names.length ? twoStep('pta' + n, n + ' teams', () => doHost({ a: 'pt.auto', n }), 'small') : btn(n + ' teams', () => doHost({ a: 'pt.auto', n }), 'small'))),
     h('div', { class: 'p-list' }, teams.map(t => h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, h('b', null, tn(t)), h('div', { class: 'muted small' }, F.players.filter(p => p.pt === t).map(p => p.name).join(', ') || 'Nobody yet')),
       btn(F.pt.locked[t] ? 'Unlock' : 'Lock', () => doHost({ a: 'pt.lock', t, on: !F.pt.locked[t] }), 'small'), twoStep('ptx' + t, 'Remove', () => doHost({ a: 'pt.remove', t }), 'small danger'))))),
     F.players.length ? sect('Players. Tap to move', h('div', { class: 'names' }, F.players.map(p => h('button', { type: 'button', class: 'pmove', onclick: () => doHost({ a: 'setPT', id: p.id, t: p.pt == null ? 0 : p.pt + 1 }) }, h('span', null, p.name), h('small', null, p.pt == null ? 'No team' : tn(p.pt)))))) : null), h('div', { class: 'col' }, triviaLineup(onStage)));
@@ -2541,8 +2556,8 @@ function moreTab(S, onStage) {
   const games = ['trivia', 'feud', 'jeop', 'deal'];
   return [sect('Show on the TV', h('div', { class: 'tiles' }, [['lobby', 'Lobby'], ['scores', 'Leaderboard'], ['prizes', 'Prizes'], ['final', 'Champion']].map(([k, t]) => btn(t, () => doHost({ a: 'goto', screen: k }), S.screen === k ? 'on' : '')), F.back ? btn('Back to ' + GAME_NAME[F.back], () => doHost({ a: 'resume' }), 'primary') : null),
       games.includes(S.screen) ? h('p', { class: 'muted small' }, 'Your game is kept. You can go back to it from here.') : null),
-    sect('TV screen', h('div', { class: 'p-actions' }, onStage ? btn('Hide host buttons on this screen', () => doHost({ a: 'tv', on: true })) : btn(F.tv ? 'Show host buttons on the TV' : 'Hide host buttons on the TV', () => doHost({ a: 'tv', on: !F.tv })))),
-    onStage ? sect('Host devices', h('div', { class: 'p-actions' }, btn('Host remote and admin codes', () => { drawerOpen = false; hostAct({ a: 'setup', seen: false }); }), btn('Prize admin', () => { drawerMode = 'admin'; renderStage(); }))) : null,
+    onStage && Net.state === 'offline' ? null : sect('TV screen', h('div', { class: 'p-actions' }, onStage ? btn('Hide host buttons on this screen', () => doHost({ a: 'tv', on: true })) : btn(F.tv ? 'Show host buttons on the TV' : 'Hide host buttons on the TV', () => doHost({ a: 'tv', on: !F.tv })))),
+    onStage ? sect('Host devices', h('div', { class: 'p-actions' }, NO_PHONES ? null : btn('Host remote and admin codes', () => { drawerOpen = false; hostAct({ a: 'setup', seen: false }); }), btn('Prize admin', () => { drawerMode = 'admin'; renderStage(); }))) : null,
     sect('Start over', h('div', { class: 'p-actions' }, twoStep('rs', 'Reset all scores', () => doHost({ a: 'resetScores' })), onStage ? twoStep('nr', 'New room', newRoom) : null))];
 }
 function panelView(S, onStage) {
@@ -2839,7 +2854,7 @@ function startStage(state) {
   if (!['lobby', 'trivia', 'feud', 'deal', 'jeop', 'prizes', 'scores', 'final'].includes(F.screen)) F.screen = 'lobby';
   if (!F.pt) { F.pt = { names: [], owner: [], locked: [] }; F.players.forEach(p => { p.pt = null; }); }
   if (F.trivia && !F.trivia.v3) { F.trivia = null; if (F.screen === 'trivia') F.screen = 'lobby'; }   // a trivia game saved by an earlier version
-  showOnly('stage'); save(); renderStage(); hostConnect(); adminInitStage();
+  soloSetup(); showOnly('stage'); save(); renderStage(); hostConnect(); adminInitStage();
   setInterval(publish, 8000);
   setInterval(() => {
     updateTimers(); $('#clock').textContent = clockText();
@@ -2872,6 +2887,11 @@ function start(hot) {
   const saved = (hot && hot.room && hot.players) ? hot : store.get('nyegs_host');
   if (saved && saved.room) return startStage(saved.v === 2 ? saved : migrate(saved));
   showOnly('landing');
+  if (NO_PHONES) {   // rooms can't be joined from here either: point to the page that can
+    $('#code-form').hidden = $('#host-form').hidden = true; $('#host-btn').classList.remove('primary'); $('#host-btn').textContent = 'Play here without phones';
+    $('.land .muted').textContent = 'Playing with phones? Open the party page on the laptop plugged into the TV. Phones can’t join this copy.';
+    $('#host-btn').before(liveLink('Open the party page'), h('p', { class: 'code' }, LIVE.replace(/^https:\/\/|\/$/g, '')));
+  }
   $('#host-btn').addEventListener('click', () => { Snd.unlock(); startStage(null); });
   $('#host-form').addEventListener('submit', e => {
     e.preventDefault();
