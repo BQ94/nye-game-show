@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NYE game show night</title>
-<meta name="claude:search" content="A New Year's Eve party game show for a TV and phones, in the style of Jackbox. The host screen shows a QR code; guests join on their phones or the host enters answers. Hand-picked questions by category and difficulty; the host previews every survey and its answers. Four games: team pub trivia with typed answers, a two-team survey feud, a briefcase deal game with a banker, and a Jeopardy-style category board. The host can edit questions and run a points-for-prizes shop. Dark midnight stage with gold marquee styling.">
+<meta name="claude:search" content="A New Year's Eve party game show for a TV and phones, in the style of Jackbox. The host screen shows a QR code; guests join on their phones or the host enters answers. Hand-picked questions by category and difficulty; the host previews every survey and its answers. Four games: team pub trivia with typed answers, a two-team survey feud, a briefcase deal game with a banker, and a Jeopardy-style category board. The host can edit questions. Dark midnight stage with gold marquee styling.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet">
 <style>
@@ -139,12 +139,6 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 .buzzbox b{font:400 2.6em/1.05 var(--display);color:var(--muted)}
 .buzzbox.hot{border-color:var(--pink);box-shadow:0 0 2em #ff3d8188}.buzzbox.hot b{color:var(--gold)}.buzzbox.won{border-color:var(--good)}.buzzbox.won b{color:var(--good)}
 .buzzers{justify-content:center;font-size:1.3em}.chip.out{opacity:.35;text-decoration:line-through}.chip.in{border-color:var(--pink)}
-.prizewall{display:grid;gap:1em;align-content:start}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:1em}
-.pcard{background:var(--panel);border-radius:1em;padding:.8em;display:grid;gap:.4em;align-content:start;border:.12em solid #3a4391}
-.pcard img,.pimg{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:.6em}
-.pimg{display:grid;place-items:center;background:#0d1238;color:var(--muted);font-weight:700}
-.pcard h3{font:700 1.1em/1.2 var(--body)}.pcost b{font:400 1.4em var(--display);color:var(--gold)}.pcard.gone{opacity:.45}
 
 .k0{--k:var(--gold)}.k1{--k:var(--cyan)}.k2{--k:var(--pink)}.k3{--k:var(--violet)}.k4{--k:var(--good)}.k5{--k:#ff9f43}
 .teamcol[class*=" k"]{border-color:var(--k);min-height:8em}.teamcol[class*=" k"] h2{color:var(--k)}
@@ -191,7 +185,7 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 .p-claim{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;background:#0d1238;border-radius:.5em;padding:.5em .7em}.p-claim .grow{flex-basis:8em}.p-row{flex-wrap:wrap}.p-row select.grow{flex-basis:8em}
 .qtext{flex-basis:11em;overflow-wrap:anywhere}.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}input.num{width:4.5em;flex:none}textarea{width:100%;resize:vertical}
 #drawer .jboard,.panel .jboard{font-size:.5em}#drawer .jcat,.panel .jcat{font:700 1.7em/1.1 var(--body);min-height:3em;padding:.3em .1em;overflow-wrap:anywhere}.p-top{align-items:center;gap:12px}.p-top .grow{text-align:right}
-.is-phone .pgrid{grid-template-columns:1fr 1fr}
+
 #drawer .cases,.panel .cases,.is-phone .cases{font-size:.7em}
 
 /* phones and the host remote */
@@ -260,7 +254,7 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 .gcard{grid-template-columns:minmax(0,1fr);gap:.5em;padding:.8em 1em}.glogo svg{height:5.5em}.gtext{display:grid;gap:.25em}.gbtns{display:flex;gap:.5em}#stage.tv .gbtns,#stage.tv .side .addrow{display:none}
 .fboard{grid-template-rows:repeat(var(--r,4),auto)}
 .jeop{align-content:center;gap:1.2em}.jcat{font-size:1.15em;overflow-wrap:break-word;hyphens:manual;min-height:3.9em;min-width:0}.jcol{min-width:0}.jtile{font-size:2.5em;min-height:1.95em}
-.teams>.lead{justify-self:center}.pwset{display:grid;gap:.6em;width:min(100%,22em);text-align:left}.pwset p{text-align:center}.bar{gap:.5em}
+.teams>.lead{justify-self:center}.bar{gap:.5em}
 @media (max-height:700px) and (min-width:821px){.glogo svg{height:5.2em}.side{gap:.7em}.games{gap:.6em}.joincard .qr{width:16em}#main{padding-block:1em}}
 /* foldables, tablets and small windows: two columns where they fit, readable sizes, nothing hidden under the bar */
 @media (max-width:820px){
@@ -274,7 +268,7 @@ button.jtile:hover{border-color:var(--gold);color:#fff}.jtile.gone{background:#0
 @media (max-width:560px){.games,.fboard{grid-template-columns:1fr}.fboard{grid-auto-flow:row;grid-template-rows:none}.joincard{grid-template-columns:1fr;grid-template-rows:none;justify-items:center;text-align:center}.joincard>*{grid-row:auto!important}.moneycol{grid-template-columns:repeat(4,1fr)}.jcat{font-size:.68em}.jtile{font-size:1.15em}.srow{grid-template-columns:1.6em 6em 1fr 4em}.sgain{display:none}}
 
 /* ===== Player phones ===== */
-.is-phone .p-body{width:100%;max-width:36em;margin-inline:auto}.is-phone .p-top{padding-inline:max(16px,calc((100% - 36em)/2 + 16px))}.is-phone .buzzer{width:min(70vw,300px,56vh)}.is-phone .pgrid{grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr))}.is-phone .p-body>.muted.small{text-align:center}
+.is-phone .p-body{width:100%;max-width:36em;margin-inline:auto}.is-phone .p-top{padding-inline:max(16px,calc((100% - 36em)/2 + 16px))}.is-phone .buzzer{width:min(70vw,300px,56vh)}.is-phone .p-body>.muted.small{text-align:center}
 .is-phone .cases{font-size:.85em}.join{width:min(100%,26em);margin-inline:auto}
 .p-actions>select.full{flex:1 1 16em}
 @container (max-width:30em){.fld select,.scard select,.pair select{padding-inline:.45em .1em}}
@@ -340,7 +334,7 @@ button.case:hover{background:#8beeff;transform:translateY(-.08em)}button.case:ac
 .enter :nth-child(1){--i:0}.enter :nth-child(2){--i:1}.enter :nth-child(3){--i:2}.enter :nth-child(4){--i:3}.enter :nth-child(5){--i:4}.enter :nth-child(6){--i:5}.enter :nth-child(7){--i:6}.enter :nth-child(8){--i:7}.enter :nth-child(9){--i:8}.enter :nth-child(10){--i:9}.enter :nth-child(n+11){--i:10}
 .enter .jcol:nth-child(1){--c:0}.enter .jcol:nth-child(2){--c:1}.enter .jcol:nth-child(3){--c:2}.enter .jcol:nth-child(4){--c:3}.enter .jcol:nth-child(5){--c:4}.enter .jcol:nth-child(6){--c:5}
 @keyframes upin{from{transform:translateY(2.2em);opacity:0}}@keyframes sidein{from{transform:translateX(-4em);opacity:0}}@keyframes zoomin{from{transform:scale(.25);opacity:0}}@keyframes flipin{from{transform:perspective(40em) rotateX(-95deg);opacity:0}}@keyframes grow{from{transform:scaleX(0)}}@keyframes slam{0%{transform:scale(4);opacity:0}70%{transform:scale(.94);opacity:1}}
-#main.enter .gcard,#main.enter .tcard,#main.enter .teamcol,#main.enter .hcards>*,#main.enter .pcard{animation:upin .45s cubic-bezier(.2,1.2,.4,1) backwards;animation-delay:calc(var(--i,0)*80ms - var(--el,0ms))}
+#main.enter .gcard,#main.enter .tcard,#main.enter .teamcol,#main.enter .hcards>*{animation:upin .45s cubic-bezier(.2,1.2,.4,1) backwards;animation-delay:calc(var(--i,0)*80ms - var(--el,0ms))}
 #main.enter[data-fx=mark] .tcard{animation-name:flipin;animation-delay:calc(.45s + var(--i,0)*130ms - var(--el,0ms))}
 #main.enter:is([data-fx=q],[data-fx=round]) .question{animation:upin .5s cubic-bezier(.2,1.1,.4,1) backwards;animation-delay:calc(0ms - var(--el,0ms))}
 #main.enter[data-fx=round] .ftile{animation:flipin .4s ease backwards;animation-delay:calc(.35s + var(--i,0)*90ms - var(--el,0ms))}
@@ -368,6 +362,8 @@ button.case:hover{background:#8beeff;transform:translateY(-.08em)}button.case:ac
 .is-phone .buzzer{transition:transform .08s,box-shadow .08s;animation:buzzme 1.3s ease-in-out infinite}.is-phone .buzzer:active{transform:translateY(8px) scale(.97)}@keyframes buzzme{50%{filter:brightness(1.18)}}
 .toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:20;font:400 30px/1.1 var(--display);padding:.45em .8em;border-radius:.5em;border:4px solid #0b0f2e;white-space:nowrap;background:var(--good);color:#04130b;animation:toastin .4s cubic-bezier(.2,1.5,.4,1) backwards,out .3s ease 1.6s forwards;pointer-events:none}.toast.bad{background:var(--bad);color:#2a0406}@keyframes toastin{from{transform:translate(-50%,2em) scale(.4);opacity:0}}
 .btn:active{transform:translateY(1px) scale(.985)}
+.hcards{justify-items:center}.hcards>*{grid-column:1/-1;width:min(100%,34em)}
+.offer .rankup{color:var(--gold);font-weight:700}
 </style>
 </head>
 <body>
@@ -1443,12 +1439,6 @@ const DEAL_FACTOR = [0.32,0.45,0.6,0.75,0.88,1.0];
 
 const JEOP_VALUES = [200, 400, 600, 800, 1000];
 
-// Prizes. cost is in points. Gift cards cost more points per dollar than other prizes.
-const DEFAULT_RATES = { prize: 200, gift: 300 };
-const DEFAULT_PRIZES = [
-  {id:"lego76313", name:"LEGO Marvel Logo & Minifigures (76313)", kind:"prize", value:100, cost:20000, stock:1,
-   img:"https://i5.walmartimages.com/seo/LEGO-Marvel-MARVEL-Logo-Minifigures-Building-Toy-Marvel-Collectible-Set-Kids-Boys-Girls-Ages-12-Model-Kit-5-Minifigures-Gift-Idea-Birthday-76313_3146c06a-b7ff-4579-a4c7-2d993e004f98.f31723999d0d97b2cd21653d0b3e761c.jpeg"}
-];
 const OLD_BOARD = [-765413048, -988876925, -2058946416, 1643069301, -165338178];   // fingerprints of the first built-in board, so it is not mistaken for the host's own
 const CREDIT = 'Trivia and Big Board: OpenTriviaQA and Open Trivia Database (both CC BY-SA 4.0). Surveys: ProtoQA, real Family Feud surveys (CC BY 4.0).';
 'use strict';
@@ -1545,7 +1535,7 @@ const Snd = {
   fanfare() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, 'triangle', 0.13, i * 0.14)); }
 };
 
-// ---------- Questions and prizes (kept on the host laptop, editable from the host and admin panels) ----------
+// ---------- Questions (kept on the host laptop, editable from the host panel) ----------
 let CONTENT = null;
 const clone = x => JSON.parse(JSON.stringify(x));
 // Only what the host added, changed or removed is stored and sent to the host remote; the built-in sets are already in this page.
@@ -1569,19 +1559,11 @@ function loadContent() {
   let st = store.get('nyegs_content') || {};
   if (st.v !== 3) {
     if (st.trivia || st.feud || st.jeop) store.set('nyegs_content_old', st);
-    st = { v: 3, prizes: st.prizes, rates: st.rates, gone: st.gone, edited: st.edited, q: ownFromOld(st) };
+    st = { v: 3, q: ownFromOld(st) };
   }
-  CONTENT = Object.assign(composeAll(st.q), { rates: st.rates || clone(DEFAULT_RATES), gone: st.gone || [], edited: st.edited || {} });
-  // Prizes merge: what was changed on this laptop wins, and prizes added to the game file later still show up.
-  const mine = st.prizes || [];
-  CONTENT.prizes = mine.concat(clone(DEFAULT_PRIZES).filter(d => !mine.some(m => m.id === d.id) && !CONTENT.gone.includes(d.id)));
+  CONTENT = composeAll(st.q);
 }
-function saveContent(kind) {
-  CONTENT.edited[kind] = true;
-  const out = { v: 3, gone: CONTENT.gone, edited: CONTENT.edited, q: deltaAll() };
-  for (const k of ['prizes', 'rates']) if (CONTENT.edited[k]) out[k] = CONTENT[k];
-  store.set('nyegs_content', out);
-}
+function saveContent() { store.set('nyegs_content', { v: 3, q: deltaAll() }); }
 const lvl = d => clamp(parseInt(d) || 2, 1, 3);
 const str = (x, n) => String(x == null ? '' : x).trim().slice(0, n);
 function cleanItem(kind, it) {
@@ -1746,15 +1728,14 @@ const seen = new Set(); // command ids already handled
 
 function freshState() {
   return { v: 2, room: rid(4, 'BCDFGHJKLMNPQRSTVWXZ'), key: rid(6), b: 0, tv: false, setupSeen: false, pt: { names: [], owner: [], locked: [] }, screen: 'lobby', players: [],
-    used: { trivia: [], feud: [], clues: [], jcats: [], tcats: [] }, set: null, trivia: null, feud: null, deal: null, jeop: null, lastGains: null, lastLabel: '', shopOpen: false, claims: [] };
+    used: { trivia: [], feud: [], clues: [], jcats: [], tcats: [] }, set: null, trivia: null, feud: null, deal: null, jeop: null, lastGains: null, lastLabel: '' };
 }
 function migrate(old) {   // a room saved by an earlier version: keep the room, players and scores
   const s = freshState();
-  if (old && old.room) { s.room = old.room; s.key = old.key || s.key; s.b = old.b || 0; s.players = (old.players || []).map(p => ({ id: p.id, name: p.name, score: p.score || 0, team: p.team, phone: !!p.phone, spent: 0 })); }
+  if (old && old.room) { s.room = old.room; s.key = old.key || s.key; s.b = old.b || 0; s.players = (old.players || []).map(p => ({ id: p.id, name: p.name, score: p.score || 0, team: p.team, phone: !!p.phone })); }
   return s;
 }
 const player = id => F.players.find(p => p.id === id);
-const balance = p => p.score - (p.spent || 0);
 function give(gains) { for (const id in gains) { const p = player(id); if (p) p.score = Math.max(0, p.score + gains[id]); } }
 function autoTeam(p) {
   const c = [0, 1].map(t => F.players.filter(x => x.team === t).length);
@@ -1909,15 +1890,6 @@ function jeopScore(id, v) { const J = F.jeop; give({ [id]: v }); J.totals[id] = 
 function jeopClose() { const J = F.jeop; J.done[J.cur.c][J.cur.r] = true; J.phase = 'answer'; J.queue = []; J.out = []; }
 function jeopWrapUp() { const J = F.jeop; if (J && Object.keys(J.totals).length) { F.lastGains = J.totals; F.lastLabel = GAME_NAME.jeop; } }
 
-// ----- Prizes -----
-const prizeById = id => CONTENT.prizes.find(p => p.id === id);
-const claimById = id => F.claims.find(c => c.id === id);
-const autoCost = (value, kind) => Math.max(50, Math.round(value * (CONTENT.rates[kind === 'gift' ? 'gift' : 'prize']) / 50) * 50);
-function approveClaim(c) {
-  const p = player(c.pid), z = prizeById(c.prizeId);
-  if (!p || !z || z.stock < 1 || balance(p) < c.cost) return false;
-  p.spent = (p.spent || 0) + c.cost; z.stock--; c.status = 'approved'; saveContent('prizes'); return true;
-}
 
 // ----- Host commands (the host screen and the shared host remote) -----
 function hostAct(m) {
@@ -1925,7 +1897,7 @@ function hostAct(m) {
   switch (a) {
     case 'addPlayer': {
       const name = str(m.name, 14); if (!name) return;
-      const p = { id: 'm' + rid(6), name, score: 0, spent: 0, team: null, phone: false };
+      const p = { id: 'm' + rid(6), name, score: 0, team: null, phone: false };
       if (F.screen === 'feud') autoTeam(p);
       F.players.push(p); break;
     }
@@ -1933,11 +1905,11 @@ function hostAct(m) {
     case 'bump': { const p = player(m.id); if (p) p.score = Math.max(0, p.score + (Number(m.d) || 0)); break; }
     case 'setTeam': { const p = player(m.id); if (p) p.team = m.team === 1 ? 1 : 0; break; }
     case 'shuffleTeams': shuffle(F.players).forEach((p, i) => { p.team = i % 2; }); break;
-    case 'goto': if (['lobby', 'scores', 'final', 'prizes'].includes(m.screen)) {
+    case 'goto': if (['lobby', 'scores', 'final'].includes(m.screen)) {
       if (F.screen === 'jeop' && J && J.phase !== 'done') jeopWrapUp();
       if (GAME_NAME[F.screen] && F[F.screen]) F.back = F[F.screen].phase === 'done' ? null : F.screen;
       F.screen = m.screen; } break;
-    case 'resetScores': F.players.forEach(p => { p.score = 0; p.spent = 0; }); F.lastGains = null; F.claims = []; break;
+    case 'resetScores': F.players.forEach(p => { p.score = 0; }); F.lastGains = null; break;
 
     case 'set': {   // shared game settings, so the TV and every host device agree
       const k = m.opt, v = m.v, L = Array.isArray(v) ? v.map(x => str(x, 40)).slice(0, 60) : null;
@@ -2161,48 +2133,6 @@ function hostAct(m) {
   commit();
 }
 
-// ----- Admin commands (prizes): the host screen and the one admin panel only -----
-function adminAct(m) {
-  switch (m.a) {
-    case 'goto': case 'bump': return hostAct(m);
-    case 'shop.open': F.shopOpen = !!m.open; break;
-    case 'rates': {
-      CONTENT.rates = { prize: clamp(parseInt(m.prize) || 200, 1, 100000), gift: clamp(parseInt(m.gift) || 300, 1, 100000) };
-      CONTENT.prizes.forEach(z => { if (z.value > 0) z.cost = autoCost(z.value, z.kind); });
-      saveContent('rates'); saveContent('prizes'); break;
-    }
-    case 'prize.save': {
-      const z = m.prize || {}, name = str(z.name, 60); if (!name) return;
-      const kind = z.kind === 'gift' ? 'gift' : 'prize', value = clamp(Number(z.value) || 0, 0, 100000);
-      const img = /^https:\/\/[^\s"'<>]+$/.test(String(z.img || '')) ? String(z.img).slice(0, 600) : '';
-      const it = { id: str(z.id, 20) || 'z' + rid(7), name, kind, value, cost: clamp(parseInt(z.cost) || autoCost(value, kind), 0, 10000000), stock: clamp(parseInt(z.stock) || 0, 0, 999), img };
-      const i = CONTENT.prizes.findIndex(x => x.id === it.id);
-      if (i >= 0) CONTENT.prizes[i] = it; else { if (CONTENT.prizes.length >= 60) return; CONTENT.prizes.push(it); }
-      saveContent('prizes'); break;
-    }
-    case 'prize.del': {
-      if (!prizeById(m.id)) return;
-      CONTENT.prizes = CONTENT.prizes.filter(z => z.id !== m.id); CONTENT.gone.push(m.id); saveContent('prizes'); break;
-    }
-    case 'claim.approve': { const c = claimById(m.id); if (!c || c.status !== 'pending' || !approveClaim(c)) return; Snd.ding(); break; }
-    case 'claim.deny': { const c = claimById(m.id); if (!c || c.status !== 'pending') return; c.status = 'denied'; break; }
-    case 'claim.given': { const c = claimById(m.id); if (!c || c.status !== 'approved') return; c.status = 'given'; break; }
-    case 'claim.undo': {
-      const c = claimById(m.id); if (!c || !['approved', 'given'].includes(c.status)) return;
-      const p = player(c.pid), z = prizeById(c.prizeId);
-      if (p) p.spent = Math.max(0, (p.spent || 0) - c.cost); if (z) { z.stock++; saveContent('prizes'); }
-      c.status = 'denied'; break;
-    }
-    case 'claim.for': {
-      const p = player(m.pid), z = prizeById(m.prizeId); if (!p || !z) return;
-      const c = { id: 'c' + rid(7), pid: p.id, name: p.name, prizeId: z.id, prizeName: z.name, cost: z.cost, status: 'pending', at: Date.now() };
-      if (!approveClaim(c)) return; F.claims.push(c); break;
-    }
-    default: return;
-  }
-  commit();
-}
-
 // ----- Player commands (from phones) -----
 function playerAct(pid, m) {
   const p = player(pid), T = F.trivia, G = F.feud, D = F.deal;
@@ -2212,7 +2142,7 @@ function playerAct(pid, m) {
       if (p) { p.name = name; p.phone = true; }
       else {
         if (F.players.length >= 40) return;
-        const np = { id: pid, name, score: 0, spent: 0, team: null, phone: true };
+        const np = { id: pid, name, score: 0, team: null, phone: true };
         if (F.screen === 'feud') autoTeam(np);
         F.players.push(np);
       } break;
@@ -2247,14 +2177,6 @@ function playerAct(pid, m) {
       if (F.screen !== 'deal' || !p || !D || D.phase !== 'offer' || D.pid === pid || !['d', 'n'].includes(m.v)) return;
       D.votes[pid] = m.v; break;
     case 'jeop.buzz': if (!p || !jeopHit(pid)) return; break;
-    case 'prize.request': {
-      const z = prizeById(m.prizeId);
-      if (!p || !z || !F.shopOpen || z.stock < 1 || balance(p) < z.cost) return;
-      const mine = F.claims.filter(c => c.pid === pid && c.status === 'pending');
-      if (mine.length >= 3 || mine.some(c => c.prizeId === z.id)) return;
-      F.claims.push({ id: 'c' + rid(7), pid, name: p.name, prizeId: z.id, prizeName: z.name, cost: z.cost, status: 'pending', at: Date.now() }); Snd.tick(); break;
-    }
-    case 'prize.cancel': { const c = claimById(m.id); if (!c || c.pid !== pid || c.status !== 'pending') return; c.status = 'denied'; break; }
     default: return;
   }
   commit();
@@ -2262,10 +2184,8 @@ function playerAct(pid, m) {
 
 // ----- What phones are allowed to see -----
 function publicView() {
-  const S = { t: Date.now(), room: F.room, screen: F.screen, lastLabel: F.lastLabel, lastGains: F.lastGains, shopOpen: !!F.shopOpen, pt: F.pt,
-    players: F.players.map(p => ({ id: p.id, name: p.name, score: p.score, spent: p.spent || 0, team: p.team, pt: p.pt, phone: p.phone })),
-    prizes: (CONTENT && CONTENT.prizes) || F.prizeCopy || [],
-    claims: (F.claims || []).slice(-80).map(c => ({ id: c.id, pid: c.pid, name: c.name, prizeId: c.prizeId, prizeName: c.prizeName, cost: c.cost, status: c.status })) };
+  const S = { t: Date.now(), room: F.room, screen: F.screen, lastLabel: F.lastLabel, lastGains: F.lastGains, pt: F.pt,
+    players: F.players.map(p => ({ id: p.id, name: p.name, score: p.score, team: p.team, pt: p.pt, phone: p.phone })) };
   const T = F.trivia, G = F.feud, D = F.deal, J = F.jeop;
   if (F.screen === 'trivia' && T) {
     const R = T.rounds[T.r], cur = R.qs[T.i];
@@ -2362,56 +2282,24 @@ async function sourceAll(kind, cat) {
   Src.busy = false; contentChanged(); commit();
 }
 
-// ---------- Admin password ----------
-// The password never leaves the device it is typed on. Both sides derive a key from it and the room code; admin commands are signed with that key.
-const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(b => b.toString(16).padStart(2, '0')).join('');
-const ADMIN = { hash: null, K: null, topic: null, unlocked: false, err: '' };
-const pwHash = pw => sha('nyegs-admin:' + pw);
-async function adminDerive(hash, room) { const K = await sha(hash + ':' + room); return { K, topic: (await sha(K + ':topic')).slice(0, 20) }; }
-async function adminInitStage() {
-  ADMIN.hash = store.get('nyegs_admin'); ADMIN.K = ADMIN.topic = null;
-  if (ADMIN.hash && window.crypto && crypto.subtle) { Object.assign(ADMIN, await adminDerive(ADMIN.hash, F.room)); publish(); }
-  renderStage();
-}
-async function adminSetPassword(a, b) {
-  if (a.length < 4) ADMIN.err = 'Use at least 4 characters.';
-  else if (a !== b) ADMIN.err = 'The two entries do not match.';
-  else { store.set('nyegs_admin', await pwHash(a)); ADMIN.err = ''; ADMIN.unlocked = true; ADMIN.changing = false; await adminInitStage(); }
-  renderStage();
-}
-async function adminUnlock(pw) { ADMIN.unlocked = (await pwHash(pw)) === ADMIN.hash; ADMIN.err = ADMIN.unlocked ? '' : 'That is not the admin password.'; renderStage(); }
-async function verifyAdmin(m) {
-  if (!ADMIN.K || typeof m.body !== 'string' || Math.abs(Date.now() - m.ts) > 180000) return;
-  if ((await sha(ADMIN.K + '|' + m.mid + '|' + m.ts + '|' + m.body)) !== m.sig) return;
-  let cmd; try { cmd = JSON.parse(m.body); } catch (e) { return; }
-  if (cmd && typeof cmd === 'object') adminAct(cmd);
-}
-async function adminLogin(pw) {
-  C.status = 'looking'; renderClient();
-  const hash = await pwHash(pw); Object.assign(C, await adminDerive(hash, C.room));
-  try { sessionStorage.setItem('nyegs_adm_' + C.room, hash); } catch (e) {}
-  clientConnect();
-}
-
 // ---------- Roles ----------
 let role = 'landing', PID = null;
 const C = { room: '', hint: 0, key: '', c: null, last: 0, skew: 0, S: null, busy: false, status: 'looking' };
-const local = { name: '', pick: null, vote: null, sentGuess: '', tab: 'game' };   // phone-only, optimistic
+const local = { name: '', pick: null, vote: null, sentGuess: '' };   // phone-only, optimistic
 const tn = t => { const P = role === 'phone' ? (C.S && C.S.pt) : (F && F.pt); return (P && P.names[t]) || 'No team'; };
 const NT = () => { const P = role === 'phone' ? (C.S && C.S.pt) : (F && F.pt); return P ? P.names.length : 0; };
 let draftTimer = 0;          // host panel choices
 let ptab = 'play', gtab = 'trivia', picked = '', chipsOpen = false, veil = { trivia: true, feud: false, jeop: true }, efil = { c: '', d: '', s: '' };   // host panel: open tab, preview, editor filter
-let drawerOpen = false, drawerMode = 'host', confirming = '', confettiOn = false, edit = null, editErr = '', pedit = null, contentRev = 0;
+let drawerOpen = false, confirming = '', confettiOn = false, edit = null, editErr = '', contentRev = 0;
 
 function save() { store.set('nyegs_host', F); }
 function publish() {
   if (role !== 'stage' || Net.state !== 'online' || !Net.c) return;
   const o = { qos: 1, retain: true };
   try {
-    const full = JSON.stringify(Object.assign({}, F, { prizeCopy: CONTENT.prizes, ratesCopy: CONTENT.rates }));
+    const full = JSON.stringify(F);
     Net.c.publish(topic(F.room, 's'), JSON.stringify(publicView()), o);
     Net.c.publish(topic(F.room, 'h/' + F.key), full, o);
-    if (ADMIN.topic) Net.c.publish(topic(F.room, 'a/' + ADMIN.topic), full, o);
   } catch (e) {}
 }
 function publishContent() {
@@ -2445,16 +2333,15 @@ async function hostConnect() {
 function onCmd(payload) {
   let m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
   if (!m || typeof m !== 'object' || typeof m.mid !== 'string' || seen.has(m.mid)) return;
-  seen.add(m.mid);   // mid identifies the message; id inside a command means a player, prize or request
-  if (typeof m.sig === 'string') verifyAdmin(m);   // signed with the admin password's key
-  else if (m.k !== undefined) { if (m.k === F.key) { if (!Net.remote) { Net.remote = true; renderStage(); } hostAct(m); } }
+  seen.add(m.mid);   // mid identifies the message; id inside a command means a player
+  if (m.k !== undefined) { if (m.k === F.key) { if (!Net.remote) { Net.remote = true; renderStage(); } hostAct(m); } }
   else if (typeof m.p === 'string' && /^[a-z0-9]{6,16}$/.test(m.p)) playerAct(m.p, m);
 }
 
 async function clientConnect() {
   if (C.busy) return; C.busy = true; C.status = 'looking'; renderClient();
   if (!window.mqtt) { C.status = 'norelay'; C.busy = false; renderClient(); return; }
-  const tp = role === 'remote' ? topic(C.room, 'h/' + C.key) : role === 'admin' ? topic(C.room, 'a/' + C.topic) : topic(C.room, 's');
+  const tp = role === 'remote' ? topic(C.room, 'h/' + C.key) : topic(C.room, 's');
   for (;;) {
     for (const i of brokerOrder(C.hint)) {
       const c = await tryConnect(i);
@@ -2467,7 +2354,6 @@ async function clientConnect() {
       if (got) { C.c = c; C.hint = i; C.busy = false; if (role === 'remote') send({ a: 'hello' }); return; }
       try { c.end(true); } catch (e) {}
     }
-    if (role === 'admin') { C.busy = false; C.K = null; C.status = 'notfound'; renderClient(); return; }   // wrong password, or the host screen is closed: ask again
     C.status = 'notfound'; renderClient();
     await sleep(2500);
   }
@@ -2477,20 +2363,17 @@ function onClientMsg(t, payload) {
   if (t.endsWith('/c')) { if (s && role === 'remote') { CONTENT = Object.assign(CONTENT || {}, composeAll(s)); contentRev++; renderClient(); } return; }
   if (!s || s.room !== C.room) return;
   C.last = Date.now(); C.status = 'ok';
-  if (role === 'remote' || role === 'admin') { F = s; C.S = s; if (role === 'remote') F.set = Object.assign(defSet(), F.set); CONTENT = Object.assign(CONTENT || {}, { prizes: s.prizeCopy || [], rates: s.ratesCopy || DEFAULT_RATES }); }
+  if (role === 'remote') { F = s; C.S = s; F.set = Object.assign(defSet(), F.set); }
   else { C.S = s; C.skew = Date.now() - s.t; }
   renderClient();
 }
 async function send(cmd) {
   if (!C.c) return;
-  let m;
-  if (role === 'admin') { m = { mid: rid(10), ts: Date.now(), body: JSON.stringify(cmd) }; m.sig = await sha(C.K + '|' + m.mid + '|' + m.ts + '|' + m.body); }
-  else m = Object.assign({ mid: rid(10) }, cmd, role === 'remote' ? { k: C.key } : { p: PID });
+  const m = Object.assign({ mid: rid(10) }, cmd, role === 'remote' ? { k: C.key } : { p: PID });
   try { C.c.publish(topic(C.room, 'c'), JSON.stringify(m), { qos: 1 }); } catch (e) {}
 }
 // Host actions run directly on the host screen, or go over the relay from the remote.
 const doHost = cmd => role === 'stage' ? hostAct(cmd) : send(cmd);
-const doAdmin = cmd => role === 'stage' ? (ADMIN.unlocked && adminAct(cmd)) : send(cmd);
 
 // ---------- Shared pieces ----------
 function qrCanvas(text, px) {
@@ -2507,7 +2390,6 @@ function qrCanvas(text, px) {
 const pageUrl = () => location.origin + location.pathname + location.search;
 const joinUrl = () => pageUrl() + '#j-' + F.room + '-' + F.b;
 const remoteUrl = () => pageUrl() + '#h-' + F.room + '-' + F.b + '-' + F.key;
-const adminUrl = () => pageUrl() + '#a-' + F.room + '-' + F.b;
 const shortUrl = () => (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
 const btn = (label, onclick, cls = '', extra = {}) => h('button', Object.assign({ class: 'btn ' + cls, type: 'button', onclick }, extra), label);
 const fresh = (last, ms = 1600) => last && Date.now() - last.at < ms;
@@ -2545,7 +2427,6 @@ function actionsFor(S) {
   if (S.screen === 'lobby') {
     if (F.back) add('Go back to ' + GAME_NAME[F.back], { a: 'resume' }, 'primary');
     add('Leaderboard', { a: 'goto', screen: 'scores' });
-    add('Show prizes', { a: 'goto', screen: 'prizes' });
     add('Crown the champion', { a: 'goto', screen: 'final' });
   } else if (S.screen === 'trivia' && T) {
     const lastQ = T.i + 1 >= T.per;
@@ -2584,10 +2465,8 @@ function actionsFor(S) {
     if (J.phase === 'answer') add('Back to the board', { a: 'jeop.board' }, 'primary');
     if (J.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
     add(J.phase === 'done' ? 'Back to lobby' : 'End the board', { a: 'goto', screen: 'lobby' }, J.phase === 'done' ? '' : 'quiet');
-  } else if (S.screen === 'prizes') {
-    add('Back to lobby', { a: 'goto', screen: 'lobby' }, 'primary'); add('Leaderboard', { a: 'goto', screen: 'scores' });
   } else if (S.screen === 'scores') {
-    add('Back to lobby', { a: 'goto', screen: 'lobby' }, 'primary'); add('Show prizes', { a: 'goto', screen: 'prizes' }); add('Crown the champion', { a: 'goto', screen: 'final' });
+    add('Back to lobby', { a: 'goto', screen: 'lobby' }, 'primary'); add('Crown the champion', { a: 'goto', screen: 'final' });
   } else if (S.screen === 'final') add('Back to lobby', { a: 'goto', screen: 'lobby' }, 'primary');
   return A;
 }
@@ -2625,6 +2504,7 @@ function dealStatus(S) {
   if (D.phase === 'final') return 'Two cases left. Keep case ' + (D.own + 1) + ', or swap for case ' + (D.other + 1) + '?';
   const r = D.result; return who + (r.how === 'deal' ? ' took the deal' : r.how === 'swapped' ? ' swapped cases' : ' kept the case') + ' and wins ' + money(r.amount) + '.';
 }
+const dealRank = S => { const D = S.deal, R = ranked(S), at = R.findIndex(p => p.id === D.pid), p = R[at]; return p && R.length > 1 ? h('span', { class: 'rankup' }, at === 0 ? p.name + ' leads the night with ' + pts(p.score) + ' points' : p.name + ' is now #' + (at + 1) + ' tonight, ' + pts(R[0].score - p.score) + ' behind ' + R[0].name) : null; };
 const dealAfter = D => D.result.how !== 'deal' ? 'It was in case ' + (D.own + 1) + ' all along' : D.result.ownVal > D.result.amount ? 'Case ' + (D.own + 1) + ' held ' + money(D.result.ownVal) + '. Ouch' : 'Case ' + (D.own + 1) + ' held only ' + money(D.result.ownVal) + '. Good deal';
 // The case opening itself sits on its own layer, so redraws underneath never restart it.
 let shownCase = 0, caseTimer = 0;
@@ -2652,14 +2532,6 @@ function jeopBoard(S) {
   return h('div', { class: 'jboard', style: '--n:' + J.cats.length }, J.cats.map((name, c) => h('div', { class: 'jcol' }, h('div', { class: 'jcat' }, name),
     J.done[c].map((d, r) => d ? h('div', { class: 'jtile gone' }) : h('button', { class: 'jtile', type: 'button', onclick: () => doHost({ a: 'jeop.pick', c, r }) }, JEOP_VALUES[r])))));
 }
-const sortedPrizes = S => S.prizes.slice().sort((a, b) => b.cost - a.cost);
-function prizeCard(z, foot) {
-  return h('article', { class: 'pcard' + (z.stock < 1 ? ' gone' : '') },
-    z.img ? h('img', { src: z.img, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: e => e.target.remove() }) : h('div', { class: 'pimg' }, z.kind === 'gift' ? 'Gift card' : 'Prize'),
-    h('h3', null, z.name), h('p', { class: 'pcost' }, h('b', null, pts(z.cost)), ' points'),
-    h('p', { class: 'muted small' }, z.stock < 1 ? 'All gone' : z.stock + ' left'), foot);
-}
-
 // ---------- Stagecraft: what moves and sounds when the screen changes ----------
 // renderStage redraws everything on every change, so effects hang off differences between one state and the next, never off the redraw itself.
 let fxPrev = null, enterAt = 0, enterTimer = 0;
@@ -2826,7 +2698,7 @@ function stageMain(S) {
           mine ? h('div', { class: 'holder' + (since(D.ownAt) < 700 ? ' land' : ''), style: since(D.ownAt) < 700 ? playFrom(D.ownAt) : null }, caseArt(D.own + 1, true), h('p', { class: 'bc-tag' }, nameOf(S, D.pid) + '\u2019s case')) : null,
           h('div', { class: 'say' }, h('p', { class: 'eyebrow' }, GAME_NAME.deal + (['open', 'opening', 'offer'].includes(D.phase) && !D.fin ? ' · round ' + (D.round + 1) + ' of ' + DEAL_ROUNDS.length : '')),
             D.phase === 'offer' ? h('div', { class: 'offer' + (since(D.offerAt) < 600 ? ' ring' : ''), style: since(D.offerAt) < 600 ? playFrom(D.offerAt) : null }, h('span', null, 'The Banker offers'), h('b', null, money(D.offer)), voteBars(S))
-              : D.phase === 'done' ? h('div', { class: 'offer' }, h('span', null, dealStatus(S)), h('b', null, money(D.result.amount)), h('span', { class: 'muted' }, dealAfter(D)), D.gains ? gainList(S, D.gains, 5) : null)
+              : D.phase === 'done' ? h('div', { class: 'offer' }, h('span', null, dealStatus(S)), h('b', null, money(D.result.amount)), h('span', { class: 'muted' }, dealAfter(D)), dealRank(S), D.gains ? gainList(S, D.gains, 5) : null)
               : h('h1', { class: 'status' }, dealStatus(S)))),
         dealCases(S, i => doHost({ a: 'deal.pick', i }))),
       col(DEAL_VALUES.slice(10)));
@@ -2846,9 +2718,6 @@ function stageMain(S) {
       J.phase === 'clue' ? h('div', { class: 'chips buzzers' }, S.players.map(p => h('button', { type: 'button', class: 'chip' + (J.out.includes(p.id) ? ' out' : '') + (J.queue.includes(p.id) ? ' in' : ''), onclick: () => doHost({ a: 'jeop.hit', pid: p.id }) }, p.name))) : null,
       J.phase === 'clue' ? h('p', { class: 'muted note' }, 'No phone, or using a real buzzer? The host taps the name of whoever buzzed.') : null);
   }
-  if (S.screen === 'prizes') return h('div', { class: 'prizewall' },
-    h('p', { class: 'eyebrow' }, S.shopOpen ? 'Prizes · tap Prizes on your phone to request one' : 'Prizes · the prize shop opens later'),
-    S.prizes.length ? h('div', { class: 'pgrid' }, sortedPrizes(S).map(z => prizeCard(z))) : h('p', { class: 'muted' }, 'No prizes added yet.'));
   if (S.screen === 'scores' || S.screen === 'final') {
     const R = ranked(S), top = Math.max(1, R[0] ? R[0].score : 1);
     if (S.screen === 'final' && R.length) return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Champion of the night'), h('h1', { class: 'huge' }, R[0].name), h('p', { class: 'lead' }, pts(R[0].score) + ' points'),
@@ -2873,7 +2742,7 @@ function cardHead(k) {
   el.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 2 328 214" aria-hidden="true">' + LOGO[k] + '</svg>'; return el;
 }
 const gameCard = (k, blurb, cmd, line) => h('article', { class: 'gcard g-' + k }, cardHead(k), h('div', { class: 'gtext' }, h('p', null, blurb), line ? h('p', { class: 'gline' }, line) : null),
-  h('div', { class: 'gbtns' }, btn('Play', () => doHost(cmd), 'primary grow'), btn('Set up', () => { gtab = k; ptab = 'play'; edit = null; drawerMode = 'host'; drawerOpen = true; renderStage(); }, '')));
+  h('div', { class: 'gbtns' }, btn('Play', () => doHost(cmd), 'primary grow'), btn('Set up', () => { gtab = k; ptab = 'play'; edit = null; drawerOpen = true; renderStage(); }, '')));
 
 function hostSetupView() {
   const on = Net.state === 'online';
@@ -2883,11 +2752,7 @@ function hostSetupView() {
     h('div', { class: 'hcards' },
       h('section', { class: 'teamcol k0' }, h('h2', null, 'Host remote'), h('p', null, 'Runs the games and shows the answers. Share it with co-hosts.'),
         on ? qrCanvas(remoteUrl(), 300) : h('p', { class: 'muted' }, Net.state === 'connecting' ? 'Connecting. The code appears in a few seconds.' : 'Needs phone play, which is off on this page.'),
-        h('p', { class: 'muted' }, 'On a laptop: open ', h('b', null, shortUrl()), ', choose Host controls, then enter room ', h('b', null, F.room), ' and host code ', h('b', { class: 'hcode' }, F.key.toUpperCase()), '.'), Net.remote ? h('p', { class: 'yes' }, 'Host remote connected') : null),
-      h('section', { class: 'teamcol k1' }, h('h2', null, 'Prize admin'), h('p', null, 'Approves and hands out prizes. For one person only.'),
-        ADMIN.hash && on ? qrCanvas(adminUrl(), 300) : ADMIN.hash ? h('p', { class: 'muted' }, 'Needs phone play, which is off on this page.') : !(window.crypto && crypto.subtle) ? h('p', { class: 'muted' }, 'Needs a secure (https) page.')
-          : h('form', { class: 'pwset', onsubmit: e => { e.preventDefault(); adminSetPassword($('#apw1').value, $('#apw2').value); } }, h('p', { class: 'muted' }, 'Choose a password to turn this on. There is no reset, so pick one you will remember.'), pwField('apw1', 'Password'), pwField('apw2', 'Same password again'), ADMIN.err ? h('p', { class: 'verdict bad' }, ADMIN.err) : null, btn('Save password', null, '', { type: 'submit' })),
-        ADMIN.hash ? h('p', { class: 'muted' }, 'It asks for the admin password you set.') : null)),
+        h('p', { class: 'muted' }, 'On a laptop: open ', h('b', null, shortUrl()), ', choose Host controls, then enter room ', h('b', null, F.room), ' and host code ', h('b', { class: 'hcode' }, F.key.toUpperCase()), '.'), Net.remote ? h('p', { class: 'yes' }, 'Host remote connected') : null)),
     h('div', { class: 'p-actions' }, Net.remote ? [btn('Done. Hide host buttons on this screen', () => hostAct({ a: 'setup', seen: true, tv: true }), 'primary'), btn('Keep host buttons here', () => hostAct({ a: 'setup', seen: true, tv: false }))]
       : btn(Net.state === 'offline' ? 'Continue without phones' : 'Continue without a host remote', () => hostAct({ a: 'setup', seen: true, tv: false }), 'primary')));
 }
@@ -2898,12 +2763,12 @@ function renderStage() {
   $('#stage').classList.toggle('tv', tv); $('#btn-tv').hidden = Net.state === 'offline'; $('#btn-panel').hidden = !F.setupSeen; $('#btn-tv').hidden = $('#btn-tv').hidden || !F.setupSeen;
   if (tv) drawerOpen = false;
   if (!F.setupSeen) { fxPrev = null; $('#top-title').textContent = 'Host setup'; mount($('#top-join'), []); mount($('#main'), hostSetupView()); mount($('#bar-actions'), []); $('#drawer').hidden = true; return; }
-  $('#top-title').textContent = S.screen === 'lobby' ? 'Lobby' : S.screen === 'scores' ? 'Leaderboard' : S.screen === 'final' ? 'Finale' : S.screen === 'prizes' ? 'Prizes' : GAME_NAME[S.screen];
+  $('#top-title').textContent = S.screen === 'lobby' ? 'Lobby' : S.screen === 'scores' ? 'Leaderboard' : S.screen === 'final' ? 'Finale' : GAME_NAME[S.screen];
   mount($('#top-join'), S.screen !== 'lobby' && Net.state === 'online' ? [qrCanvas(joinUrl(), 90), h('span', null, 'Join ', h('b', null, S.room))] : []);
   mount($('#main'), stageMain(S));
   mount($('#bar-actions'), actionButtons(S));
   $('#drawer').hidden = !drawerOpen;
-  if (drawerOpen) mount($('#drawer'), h('div', { class: 'panel remote' }, drawerMode === 'admin' ? flat(adminGate()) : panelView(S, true)));
+  if (drawerOpen) mount($('#drawer'), h('div', { class: 'panel remote' }, panelView(S, true)));
   updateTimers(); dealShow(S); fxStage(S);
   const wantConfetti = S.screen === 'final' || (S.screen === 'deal' && S.deal && S.deal.phase === 'done' && S.deal.result.amount >= 4000) || (S.screen === 'trivia' && S.trivia && S.trivia.phase === 'done') || (S.screen === 'feud' && S.feud && S.feud.phase === 'done') || (S.screen === 'jeop' && S.jeop && S.jeop.phase === 'done');
   if (wantConfetti && !confettiOn) confetti(); confettiOn = wantConfetti;
@@ -3066,10 +2931,10 @@ function playersTab() {
 }
 function moreTab(S, onStage) {
   const games = ['trivia', 'feud', 'jeop', 'deal'];
-  return [sect('Show on the TV', h('div', { class: 'tiles' }, [['lobby', 'Lobby'], ['scores', 'Leaderboard'], ['prizes', 'Prizes'], ['final', 'Champion']].map(([k, t]) => btn(t, () => doHost({ a: 'goto', screen: k }), S.screen === k ? 'on' : '')), F.back ? btn('Back to ' + GAME_NAME[F.back], () => doHost({ a: 'resume' }), 'primary') : null),
+  return [sect('Show on the TV', h('div', { class: 'tiles' }, [['lobby', 'Lobby'], ['scores', 'Leaderboard'], ['final', 'Champion']].map(([k, t]) => btn(t, () => doHost({ a: 'goto', screen: k }), S.screen === k ? 'on' : '')), F.back ? btn('Back to ' + GAME_NAME[F.back], () => doHost({ a: 'resume' }), 'primary') : null),
       games.includes(S.screen) ? h('p', { class: 'muted small' }, 'Your game is kept. You can go back to it from here.') : null),
     onStage && Net.state === 'offline' ? null : sect('TV screen', h('div', { class: 'p-actions' }, onStage ? btn('Hide host buttons on this screen', () => doHost({ a: 'tv', on: true })) : btn(F.tv ? 'Show host buttons on the TV' : 'Hide host buttons on the TV', () => doHost({ a: 'tv', on: !F.tv })))),
-    onStage ? sect('Host devices', h('div', { class: 'p-actions' }, NO_PHONES ? null : btn('Host remote and admin codes', () => { drawerOpen = false; hostAct({ a: 'setup', seen: false }); }), btn('Prize admin', () => { drawerMode = 'admin'; renderStage(); }))) : null,
+    onStage && !NO_PHONES ? sect('Host remote', h('div', { class: 'p-actions' }, NO_PHONES ? null : btn('Host remote code', () => { drawerOpen = false; hostAct({ a: 'setup', seen: false }); }))) : null,
     sect('Start over', h('div', { class: 'p-actions' }, twoStep('rs', 'Reset all scores', () => doHost({ a: 'resetScores' })), onStage ? twoStep('nr', 'New room', newRoom) : null))];
 }
 function panelView(S, onStage) {
@@ -3082,7 +2947,7 @@ function panelView(S, onStage) {
   if (ptab === 'more') return shell(head, moreTab(S, onStage));
   if (G === 'lobby') return shell(head, gameSetup(onStage), btn('Start ' + GAME_NAME[gtab], () => { picked = ''; doHost(gtab === 'deal' ? { a: 'deal.start', pid: F.set.dc } : { a: gtab + '.start' }); }, 'primary grow'));
   const main = acts.filter(x => /primary/.test(x.cls)), rest = acts.filter(x => !/primary/.test(x.cls)), b = x => btn(x.label, () => doHost(x.cmd), x.cls);
-  const body = !playing ? sect('On the TV now', h('p', { class: 'sq big1' }, { scores: 'Leaderboard', prizes: 'Prizes', final: 'Champion of the night' }[G] || '')) : G === 'trivia' ? triviaLive(S, F.trivia, onStage) : G === 'feud' ? feudLive(S, F.feud, onStage) : G === 'jeop' ? jeopLive(S, F.jeop, onStage) : dealLive(S, F.deal && Object.assign({}, S.deal, { offers: F.deal.offers }));
+  const body = !playing ? sect('On the TV now', h('p', { class: 'sq big1' }, { scores: 'Leaderboard', final: 'Champion of the night' }[G] || '')) : G === 'trivia' ? triviaLive(S, F.trivia, onStage) : G === 'feud' ? feudLive(S, F.feud, onStage) : G === 'jeop' ? jeopLive(S, F.jeop, onStage) : dealLive(S, F.deal && Object.assign({}, S.deal, { offers: F.deal.offers }));
   const list = [].concat(body), at = list.length > 1 ? 1 : list.length;
   if (rest.length) list.splice(at, 0, h('div', { class: 'p-actions rest' }, rest.map(b)));
   return shell(head, list, main.map(x => btn(x.label, () => doHost(x.cmd), x.cls + ' grow')));
@@ -3150,73 +3015,9 @@ function editorView() {
   }, 'primary grow')]);
 }
 
-// ---------- Prize admin (the host laptop, or the one admin phone) ----------
-function pwField(id, label) { return h('label', { class: 'vfield' }, h('span', null, label), h('input', { id, type: 'password', maxlength: 60, autocomplete: 'off' })); }
-function adminGate() {   // host laptop: set a password once, then unlock with it
-  const head = h('div', { class: 'p-head' }, h('b', null, 'Prize admin'), h('span', { class: 'p-actions' }, btn('Host panel', () => { drawerMode = 'host'; renderStage(); }, 'small'), btn('Close', () => { drawerOpen = false; renderStage(); }, 'quiet small')));
-  const err = ADMIN.err ? h('p', { class: 'verdict bad' }, ADMIN.err) : null;
-  if (!(window.crypto && crypto.subtle)) return [head, h('p', { class: 'muted' }, 'The admin password needs a secure (https) page. Open the game from its web address.')];
-  if (!ADMIN.hash || ADMIN.changing) return [head, h('h4', null, ADMIN.hash ? 'Change the admin password' : 'Set an admin password'),
-    h('p', { class: 'muted small' }, 'Whoever has this password can open the prize shop, approve requests and change prizes. It is kept on this laptop only and there is no reset, so pick one you will remember.'),
-    h('form', { class: 'panel', onsubmit: e => { e.preventDefault(); adminSetPassword($('#apw1').value, $('#apw2').value); } }, pwField('apw1', 'Password'), pwField('apw2', 'Same password again'), err, btn('Save password', null, 'primary', { type: 'submit' }))];
-  if (!ADMIN.unlocked) return [head, h('form', { class: 'panel', onsubmit: e => { e.preventDefault(); adminUnlock($('#apw').value); } }, pwField('apw', 'Admin password'), err, btn('Unlock', null, 'primary', { type: 'submit' }))];
-  return adminView(true).concat([h('h4', null, 'Password'), h('div', { class: 'p-actions' }, btn('Lock the admin panel', () => { ADMIN.unlocked = false; renderStage(); }), btn('Change password', () => { ADMIN.changing = true; renderStage(); }, 'quiet'))]);
-}
-function adminView(onStage) {
-  const out = [], P = (CONTENT && CONTENT.prizes) || [], rates = (CONTENT && CONTENT.rates) || DEFAULT_RATES;
-  const bal = id => { const p = F.players.find(x => x.id === id); return p ? p.score - (p.spent || 0) : 0; };
-  const zOf = id => P.find(z => z.id === id);
-  out.push(h('div', { class: 'p-head' }, h('b', null, 'Prize admin'), h('span', { class: 'muted' }, 'Room ' + F.room),
-    onStage ? h('span', { class: 'p-actions' }, btn('Host panel', () => { drawerMode = 'host'; renderStage(); }, 'small'), btn('Close', () => { drawerOpen = false; renderStage(); }, 'quiet small')) : null));
-  out.push(h('div', { class: 'p-actions' },
-    btn(F.shopOpen ? 'Close the prize shop' : 'Open the prize shop', () => doAdmin({ a: 'shop.open', open: !F.shopOpen }), F.shopOpen ? '' : 'primary'),
-    btn('Show prizes on the TV', () => doAdmin({ a: 'goto', screen: 'prizes' })), btn('TV back to lobby', () => doAdmin({ a: 'goto', screen: 'lobby' }), 'quiet')));
-  out.push(h('p', { class: 'muted small' }, F.shopOpen ? 'The shop is open. Players can request prizes from their phones.' : 'The shop is closed. Players can look at prizes but cannot request them yet.'));
-  const pending = F.claims.filter(c => c.status === 'pending'), approved = F.claims.filter(c => c.status === 'approved'), given = F.claims.filter(c => c.status === 'given');
-  out.push(h('h4', null, 'Requests (' + pending.length + ')'), pending.length ? h('div', { class: 'p-list' }, pending.map(c => {
-    const z = zOf(c.prizeId), short = bal(c.pid) < c.cost, gone = !z || z.stock < 1;
-    return h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, h('b', null, c.name), ' wants ', h('b', null, c.prizeName),
-      h('div', { class: 'muted small' }, 'Costs ' + pts(c.cost) + ' · has ' + pts(bal(c.pid)) + (gone ? ' · none left' : short ? ' · not enough points' : ''))),
-      btn('Approve', () => doAdmin({ a: 'claim.approve', id: c.id }), 'small primary good', { disabled: short || gone }), btn('Deny', () => doAdmin({ a: 'claim.deny', id: c.id }), 'small danger'));
-  })) : h('p', { class: 'muted' }, 'No requests waiting.'));
-  if (approved.length) out.push(h('h4', null, 'Approved. Hand these over'), h('div', { class: 'p-list' }, approved.map(c => h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, h('b', null, c.name), ' gets ', h('b', null, c.prizeName)),
-    btn('Handed over', () => doAdmin({ a: 'claim.given', id: c.id }), 'small primary'), twoStep('undo' + c.id, 'Undo', () => doAdmin({ a: 'claim.undo', id: c.id }), 'small quiet')))));
-  if (given.length) out.push(h('h4', null, 'Handed over (' + given.length + ')'), h('div', { class: 'p-list' }, given.map(c => h('div', { class: 'p-claim' }, h('span', { class: 'grow muted' }, c.name + ' · ' + c.prizeName), twoStep('undo' + c.id, 'Undo', () => doAdmin({ a: 'claim.undo', id: c.id }), 'small quiet')))));
-  out.push(h('h4', null, 'Give a prize to someone directly'), h('div', { class: 'p-row' },
-    h('select', { id: 'ad-pl', class: 'grow', 'aria-label': 'Player' }, F.players.map(p => h('option', { value: p.id }, p.name + ' (' + pts(bal(p.id)) + ')'))),
-    h('select', { id: 'ad-pz', class: 'grow', 'aria-label': 'Prize' }, P.filter(z => z.stock > 0).map(z => h('option', { value: z.id }, z.name + ' (' + pts(z.cost) + ')'))),
-    btn('Give', () => { const a = $('#ad-pl'), b = $('#ad-pz'); if (a.value && b.value) doAdmin({ a: 'claim.for', pid: a.value, prizeId: b.value }); }, 'small')),
-    h('p', { class: 'muted small' }, 'Uses their points like a normal request. It does nothing if they are short.'));
-
-  out.push(h('h4', null, 'Prizes (' + P.length + ')'));
-  if (pedit) {
-    const z = pedit === 'new' ? null : zOf(pedit), id = k => 'pz-' + pedit + '-' + k, val = k => ($('#' + id(k)) || {}).value || '';
-    const field = (k, label, v, type = 'text', ph = '') => h('label', { class: 'vfield' }, h('span', null, label), h('input', { id: id(k), value: v == null ? '' : v, type, placeholder: ph, maxlength: 600, autocomplete: 'off' }));
-    out.push(field('name', 'Name', z && z.name),
-      h('label', { class: 'vfield' }, h('span', null, 'Type'), h('select', { id: id('kind') }, h('option', { value: 'prize', selected: !z || z.kind !== 'gift' }, 'Prize (' + rates.prize + ' points per $1)'), h('option', { value: 'gift', selected: z && z.kind === 'gift' }, 'Gift card (' + rates.gift + ' points per $1)'))),
-      field('value', 'Value in dollars', z && z.value, 'number'), field('cost', 'Cost in points', z && z.cost, 'number', 'Leave empty to work it out from the value'),
-      field('stock', 'How many you have', z ? z.stock : 1, 'number'), field('img', 'Picture web address (https)', z && z.img, 'url', 'https://…'),
-      h('div', { class: 'p-actions' }, btn('Save prize', () => { if (!val('name').trim()) return; doAdmin({ a: 'prize.save', prize: { id: z ? z.id : '', name: val('name'), kind: val('kind'), value: val('value'), cost: val('cost'), stock: val('stock'), img: val('img').trim() } }); pedit = null; rerender(); }, 'primary'),
-        btn('Cancel', () => { pedit = null; rerender(); }, 'quiet')));
-  } else {
-    out.push(btn('Add a prize', () => { pedit = 'new'; rerender(); }, 'primary'), h('div', { class: 'p-list' }, P.map(z => h('div', { class: 'p-claim' },
-      h('div', { class: 'grow' }, h('b', null, z.name), h('div', { class: 'muted small' }, (z.kind === 'gift' ? 'Gift card' : 'Prize') + ' · ' + pts(z.cost) + ' points · ' + z.stock + ' left' + (z.img ? '' : ' · no picture'))),
-      btn('Edit', () => { pedit = z.id; rerender(); }, 'small'), twoStep('pd' + z.id, 'Delete', () => doAdmin({ a: 'prize.del', id: z.id }), 'small danger')))));
-  }
-  out.push(h('h4', null, 'Points per dollar'), h('div', { class: 'p-row' },
-    h('label', { class: 'vfield grow' }, h('span', null, 'Prizes'), h('input', { id: 'ad-rp', type: 'number', value: rates.prize, min: 1 })),
-    h('label', { class: 'vfield grow' }, h('span', null, 'Gift cards'), h('input', { id: 'ad-rg', type: 'number', value: rates.gift, min: 1 }))),
-    twoStep('rates', 'Apply and reprice every prize', () => doAdmin({ a: 'rates', prize: $('#ad-rp').value, gift: $('#ad-rg').value }), ''),
-    h('p', { class: 'muted small' }, 'A higher number makes a prize cost more points. Keep gift cards higher so they are worth less per point.'));
-  out.push(h('h4', null, 'Balances'), h('div', { class: 'p-list' }, F.players.slice().sort((a, b) => bal(b.id) - bal(a.id)).map(p => h('div', { class: 'p-row' },
-    h('span', { class: 'grow' }, p.name, h('span', { class: 'muted' }, ' ' + pts(bal(p.id)) + ' to spend · ' + pts(p.score) + ' earned')),
-    btn('\u2212500', () => doAdmin({ a: 'bump', id: p.id, d: -500 }), 'small quiet'), btn('+500', () => doAdmin({ a: 'bump', id: p.id, d: 500 }), 'small quiet')))));
-  return out;
-}
-
 function newRoom() {
   try { if (Net.c) Net.c.end(true); } catch (e) {}
-  Net.c = null; Net.tries = 0; F = freshState(); ensureSet(); drawerOpen = false; ADMIN.unlocked = false; save(); renderStage(); hostConnect(); adminInitStage();
+  Net.c = null; Net.tries = 0; F = freshState(); ensureSet(); drawerOpen = false; save(); renderStage(); hostConnect();
 }
 
 // ---------- Phones ----------
@@ -3305,44 +3106,23 @@ function phoneView(S) {
     const R = ranked(S), pos = R.findIndex(p => p.id === PID) + 1;
     wait(S.screen === 'final' && pos === 1 ? 'You are the champion' : 'You are #' + pos + ' of ' + R.length, pts(me.score) + ' points');
   }
-  const shop = local.tab === 'prizes' && S.prizes.length;
-  return [h('header', { class: 'p-top' }, h('b', null, me.name), h('span', { class: 'grow' }, pts(me.score) + ' pts'),
-    S.prizes.length ? btn(shop ? 'Back to the game' : 'Prizes', () => { local.tab = shop ? 'game' : 'prizes'; renderClient(); }, 'small' + (shop ? '' : ' primary')) : null),
-    h('div', { class: 'p-body' }, shop ? shopView(S, me) : body)];
-}
-function shopView(S, me) {
-  const bal = me.score - (me.spent || 0), mine = S.claims.filter(c => c.pid === PID && c.status !== 'denied');
-  const label = { pending: 'Waiting for the prize admin', approved: 'Approved. Go collect it', given: 'Collected' };
-  return [h('p', { class: 'eyebrow' }, 'You have ' + pts(bal) + ' points to spend'),
-    S.shopOpen ? null : h('p', { class: 'muted' }, 'The prize shop is not open yet. Have a look around.'),
-    mine.length ? h('div', { class: 'p-list' }, mine.map(c => h('div', { class: 'p-claim' }, h('div', { class: 'grow' }, h('b', null, c.prizeName), h('div', { class: 'muted small' }, label[c.status])),
-      c.status === 'pending' ? btn('Cancel', () => send({ a: 'prize.cancel', id: c.id }), 'small quiet') : null))) : null,
-    h('div', { class: 'pgrid' }, sortedPrizes(S).map(z => {
-      const asked = mine.some(c => c.prizeId === z.id && c.status === 'pending');
-      const foot = asked ? h('p', { class: 'verdict' }, 'Requested') : z.stock < 1 || !S.shopOpen ? null
-        : bal < z.cost ? h('p', { class: 'muted small' }, 'You need ' + pts(z.cost - bal) + ' more points')
-        : btn('Request this prize', () => send({ a: 'prize.request', prizeId: z.id }), 'primary block');
-      return prizeCard(z, foot);
-    }))];
+  return [h('header', { class: 'p-top' }, h('b', null, me.name), h('span', { class: 'grow' }, pts(me.score) + ' pts')),
+    h('div', { class: 'p-body' }, body)];
 }
 
 let lastKey = '';
 function renderClient() {
-  if (role !== 'phone' && role !== 'remote' && role !== 'admin') return;
+  if (role !== 'phone' && role !== 'remote') return;
   const root = $('#client'), S = C.S;
-  const key = JSON.stringify([C.status, confirming, local, ptab, gtab, picked, chipsOpen, veil, efil, edit, editErr, pedit, contentRev, S && Object.assign({}, S, { t: 0 })]);
+  const key = JSON.stringify([C.status, confirming, local, ptab, gtab, picked, chipsOpen, veil, efil, edit, editErr, contentRev, S && Object.assign({}, S, { t: 0 })]);
   if (key === lastKey) return; lastKey = key;
-  if (role === 'admin' && !C.K) return mount(root, h('form', { class: 'join', onsubmit: e => { e.preventDefault(); const v = $('#apw').value; if (v) adminLogin(v); } },
-    h('p', { class: 'eyebrow' }, 'Room ' + C.room), h('h1', null, 'Prize admin'), pwField('apw', 'Admin password'),
-    C.status === 'notfound' ? h('p', { class: 'verdict bad' }, 'That did not work. Check the password, and that the host screen is open.') : null, btn('Sign in', null, 'primary block', { type: 'submit' })));
   if (!S) {
     const msg = C.status === 'norelay' ? ['Can\u2019t load the game', 'Check your connection, then reload this page.']
       : C.status === 'notfound' ? ['Looking for room ' + C.room + '…', 'Make sure the host screen is open. This page keeps trying.']
       : ['Connecting…', 'Room ' + C.room];
     return mount(root, h('div', { class: 'wait' }, h('h1', null, msg[0]), h('p', { class: 'muted' }, msg[1])));
   }
-  if (role === 'admin') mount(root, h('div', { class: 'panel remote' }, flat(adminView(false))));
-  else if (role === 'remote') mount(root, h('div', { class: 'panel remote' }, panelView(publicView(), false)));
+  if (role === 'remote') mount(root, h('div', { class: 'panel remote' }, panelView(publicView(), false)));
   else { mount(root, phoneView(S)); fxPhone(S, S.players.find(p => p.id === PID)); }
   updateTimers();
 }
@@ -3365,12 +3145,12 @@ function confetti() {
 // ---------- Boot ----------
 function showOnly(id) { for (const x of ['landing', 'stage', 'client']) $('#' + x).hidden = x !== id; }
 function startStage(state) {
-  role = 'stage'; loadContent(); F = state || freshState(); delete F.adminKey; delete F.src; F.srcNote = ''; ensureSet();
-  if (!['lobby', 'trivia', 'feud', 'deal', 'jeop', 'prizes', 'scores', 'final'].includes(F.screen)) F.screen = 'lobby';
+  role = 'stage'; loadContent(); F = state || freshState(); ['adminKey', 'src', 'claims', 'shopOpen'].forEach(k => delete F[k]); store.del('nyegs_admin'); F.srcNote = ''; ensureSet();
+  if (!['lobby', 'trivia', 'feud', 'deal', 'jeop', 'scores', 'final'].includes(F.screen)) F.screen = 'lobby';
   if (!F.pt) { F.pt = { names: [], owner: [], locked: [] }; F.players.forEach(p => { p.pt = null; }); }
   if (F.trivia && !F.trivia.v3) { F.trivia = null; if (F.screen === 'trivia') F.screen = 'lobby'; }   // a trivia game saved by an earlier version
   if (F.deal && !F.deal.v2) { F.deal = null; if (F.back === 'deal') F.back = null; if (F.screen === 'deal') F.screen = 'lobby'; }   // a deal saved before the amounts changed
-  soloSetup(); showOnly('stage'); save(); renderStage(); hostConnect(); adminInitStage();
+  soloSetup(); showOnly('stage'); save(); renderStage(); hostConnect();
   setInterval(publish, 8000);
   setInterval(() => {
     updateTimers(); $('#clock').textContent = clockText();
@@ -3388,10 +3168,7 @@ function startClient(r, room, hint, key) {
   if (r === 'phone') {
     PID = store.get('nyegs_pid_' + C.room) || ('p' + rid(9)); store.set('nyegs_pid_' + C.room, PID);
   }
-  if (r === 'admin') {
-    let h0 = null; try { h0 = sessionStorage.getItem('nyegs_adm_' + C.room); } catch (e) {}
-    if (h0 && window.crypto && crypto.subtle) adminDerive(h0, C.room).then(d => { Object.assign(C, d); clientConnect(); }); else { C.status = 'login'; renderClient(); }
-  } else clientConnect();
+  clientConnect();
   setInterval(() => {
     updateTimers();
     if (C.c && C.last && Date.now() - C.last > 30000) { try { C.c.end(true); } catch (e) {} C.c = null; C.last = 0; clientConnect(); }
@@ -3401,7 +3178,6 @@ function start(hot) {
   let m;
   if ((m = /^#j-([A-Za-z]{4})-(\d)$/.exec(location.hash))) return startClient('phone', m[1], m[2]);
   if ((m = /^#h-([A-Za-z]{4})-(\d)-([a-z0-9]{6,8})$/.exec(location.hash))) return startClient('remote', m[1], m[2], m[3]);
-  if ((m = /^#a-([A-Za-z]{4})-(\d)$/.exec(location.hash))) return startClient('admin', m[1], m[2]);
   const saved = (hot && hot.room && hot.players) ? hot : store.get('nyegs_host');
   if (saved && saved.room) return startStage(saved.v === 2 ? saved : migrate(saved));
   showOnly('landing');
