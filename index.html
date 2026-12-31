@@ -364,6 +364,15 @@ button.case:hover{background:#8beeff;transform:translateY(-.08em)}button.case:ac
 .btn:active{transform:translateY(1px) scale(.985)}
 .hcards{justify-items:center}.hcards>*{grid-column:1/-1;width:min(100%,34em)}
 .offer .rankup{color:var(--gold);font-weight:700}
+.dbl{color:var(--pink);font-weight:700}.p-body .dbl{font-size:1.2em}.p-body .dbl.small{font-size:.95em}.x2{font-style:normal;font-size:.8em;color:#fff;background:var(--pink);border-radius:.4em;padding:.05em .4em;margin-left:.45em;white-space:nowrap}
+.bets{grid-template-columns:minmax(0,1fr)}.betc{min-width:0}.betc.on{border-color:var(--pink);background:#3a1140;opacity:1}.betc.on .tmark{color:var(--pink)}.betc:disabled{opacity:.45;cursor:default}.betres{display:grid;gap:.2em;font-size:1.4em}.betres .good{color:var(--good)}.betres .bad{color:var(--bad)}.panel .betres{font-size:1em}
+.huge.dd{color:var(--pink);text-shadow:.05em .05em 0 #3a0a22;font-size:clamp(3em,9vw,6.5em)}#main.enter[data-fx=wager] .dd{animation:slam .6s cubic-bezier(.3,1.3,.5,1) backwards;animation-delay:calc(0ms - var(--el,0ms))}
+.ffrun{gap:1.6em}.ffrun .timer{font-size:1.8em}.ffrun .status.bad{color:var(--bad)}.ffdots{display:flex;gap:.6em}.ffdots i{font:400 1.4em/2em var(--display);width:2em;border-radius:50%;text-align:center;background:#0d1238;border:.12em solid #3a4391;color:var(--muted)}.ffdots .on{background:var(--good);border-color:var(--good);color:#05221a}.ffdots .now{border-color:var(--gold);color:var(--gold)}.ffdots .on.now{color:#05221a}
+.ffshow{display:grid;gap:.9em;justify-items:center;align-content:center;grid-template-columns:minmax(0,1fr)}.ffgrid{display:grid;gap:.45em;width:100%}.ffrow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:.6em;align-items:stretch}.ffh b{text-align:center;color:var(--gold);font-size:1.2em}.ffq{align-self:center;font-weight:600;font-size:1.1em;line-height:1.2;color:var(--muted)}
+.ffa{display:flex;align-items:center;justify-content:space-between;gap:.5em;min-height:2.3em;font-size:1.35em;font-weight:700;line-height:1.1;background:linear-gradient(#27308a,#161c5c);border:.1em solid #4450c4;border-radius:.4em;padding:.2em .6em}.ffa.open{background:linear-gradient(#ffd166,#f0a800);border-color:var(--gold);color:#1a1300}.ffa.wait1{background:var(--panel);border-color:var(--gold);color:var(--ink);animation:upin .3s ease}.ffa.zero{background:#2a1230;border-color:var(--bad);color:var(--muted)}.ffa b{font:400 1.1em var(--display)}
+.fftot{display:flex;align-items:baseline;gap:.5em;font-size:1.5em;font-weight:700;color:var(--muted)}.fftot b{font:400 2em/1 var(--display);color:var(--gold)}.fftot.won b{color:var(--good)}.p-ans.ffl{align-items:center;gap:.7em;font-size:.95em}.ffl .grow b{display:block;color:var(--gold)}.ffl .grow b.muted{color:var(--muted);font-weight:500}.pmove.hint{border-color:var(--good)}
+.g-panel .timer,.fmeta .timer{width:9em}#wager{min-width:0;flex:1}
+.center>.scores{width:min(40em,88vw)}
 </style>
 </head>
 <body>
@@ -1518,6 +1527,7 @@ const Snd = {
   whoosh() { this.noise(0.35, 400, 2600, 0.14); },
   zoom() { this.noise(0.4, 250, 3200, 0.16); this.tone(196, 0.5, 'triangle', 0.1, 0.12); this.tone(294, 0.5, 'triangle', 0.08, 0.18); },
   pop() { this.tone(520, 0.07, 'sine', 0.14); this.tone(880, 0.12, 'sine', 0.13, 0.06); },
+  double() { this.noise(0.6, 300, 4200, 0.16); [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { this.tone(f, 0.16, 'square', 0.06, i * 0.09); this.tone(f / 2, 0.16, 'triangle', 0.09, i * 0.09); }); this.tone(1568, 0.7, 'triangle', 0.12, 0.66); },
   points() { [784, 988, 1319].forEach((f, i) => this.tone(f, 0.16, 'square', 0.045, i * 0.07)); this.tone(1568, 0.35, 'triangle', 0.1, 0.21); },
   reveal(top) { this.noise(0.25, 800, 4000, 0.08); this.tune(top ? [659, 831, [988, 1319]] : [587, [740, 880]], 'triangle', 0.13, 0.1); },
   wrong() { this.tone(155, 0.5, 'sawtooth', 0.15); this.tone(147, 0.55, 'square', 0.09); this.noise(0.18, 900, 200, 0.12); },
@@ -1614,7 +1624,7 @@ const TKIND = { 'Science & space': 'know', Geography: 'know', 'History & myth': 
 const SUBJ = { 'Boy Wizard Business': 'Sci-fi & fantasy', 'A Galaxy Far, Far Away': 'Sci-fi & fantasy', 'Great Scott!': 'Movies', 'Pocket Monsters': 'Video games', 'Roll for Initiative': 'Video games', 'Springfield Residents': 'Animation', 'Name That Disney Movie': 'Animation',
   'Central Perk Regulars': 'TV shows', 'Dunder Mifflin': 'TV shows', 'Pop Stars of Y2K': 'Music', 'Dino-mite': 'Science & space', 'Greek Week': 'History & myth', 'Executive Decisions': 'History & myth', 'Capital Gains': 'Geography', 'Behind the Bar': 'Food & drink', 'Snack Attack': 'Food & drink', 'Hella Bay Area': 'California' };
 const subj = n => SUBJ[n] || n;
-const defSet = () => ({ tr: '3', tp: '5', td: '45', fr: '4', dc: 'random', tl: 'party', fl: 'party', jl: 'party', tc: null, fc: null, pk: 'best', board: [], fq: [], tqs: [] });
+const defSet = () => ({ tr: '3', tp: '5', td: '45', fr: '4', dc: 'random', tl: 'party', fl: 'party', jl: 'party', tc: null, fc: null, pk: 'best', tb: '0', ff: '0', jd: '0', board: [], fq: [], ffq: [], tqs: [] });
 function ensureSet() {
   if (F.set && !F.set.pk) Object.assign(F.set, { pk: 'best', tqs: [], board: [], fq: (F.set.fq || []).filter(x => x.pin) });   // lined up before the review: deal again from the best picks
   F.set = Object.assign(defSet(), F.set);
@@ -1679,8 +1689,36 @@ function feudPick(n, avoid) {
 // Tonight's surveys, one per round. keep: hold on to what is lined up and only fill or trim; otherwise only hand-picked ones stay.
 function dealFeud(keep) {
   const n = Math.min(clamp(parseInt(F.set.fr) || 4, 3, 5), CONTENT.feud.length), old = (F.set.fq || []).slice(0, n), hold = Array.from({ length: n }, (_, i) => old[i] && (keep || old[i].pin) ? old[i] : null);
-  const add = feudPick(hold.filter(x => !x).length, hold.filter(Boolean).map(x => x.q));
-  F.set.fq = hold.map(x => x || add.shift()).filter(Boolean);
+  const add = feudPick(hold.filter(x => !x).length, hold.filter(Boolean).concat(keep ? F.set.ffq || [] : []).map(x => x.q));
+  F.set.fq = hold.map(x => x || add.shift()).filter(Boolean); dealFast(true);
+}
+const FAST = { n: 5, goal: 200, secs: [25, 30], bonus: 1000 };
+function dealFast(keep) {   // five quick surveys, none of them also a round
+  const busy = F.set.fq.concat(F.feud && F.feud.phase !== 'done' ? F.feud.qs : []).map(x => x.q), old = keep ? (F.set.ffq || []).filter(x => !busy.includes(x.q)) : [], have = busy.concat((F.set.ffq || []).map(x => x.q));
+  const L = shuffle(feudPick(24, have)).filter(x => x.a.length >= 4), quick = L.filter(x => x.q.length <= 80);
+  F.set.ffq = old.concat(quick, L.filter(x => !quick.includes(x))).slice(0, FAST.n);
+}
+// ----- Fast Final: two players from the winning team, the same five surveys, against the clock -----
+const fastTotal = (X, paid) => X.ans.reduce((n, A, k) => n + A.reduce((m, x, j) => m + (x && x.i >= 0 && (!paid || k < X.k || j < X.paid) ? X.qs[j].a[x.i][1] : 0), 0), 0);
+function fastRecord(x) {   // the host records an answer, then the next open question comes up
+  const G = F.feud, X = G.ff; if (X.cur < 0 || (X.step === 'show' && X.cur < X.shown)) return;
+  if (x && x.i >= 0 && X.k === 1 && X.ans[0][X.cur] && X.ans[0][X.cur].i === x.i) { X.dup = Date.now(); Snd.wrong(); return; }
+  X.ans[X.k][X.cur] = x; Snd.tick();
+  if (X.step === 'show') { X.cur = -1; return; }
+  let j = -1; for (let n = 1; n <= FAST.n && j < 0; n++) if (!X.ans[X.k][(X.cur + n) % FAST.n]) j = (X.cur + n) % FAST.n;
+  if (j < 0) fastStop(); else X.cur = j;
+}
+function fastStop() { const X = F.feud.ff; if (X.step !== 'run') return; if (X.endsAt && Date.now() >= X.endsAt) Snd.timeup(); else Snd.ding(); Object.assign(X, { step: 'show', cur: -1, shown: 0, paid: 0, endsAt: 0 }); }
+function fastPay() {   // the points land a beat after the answer
+  const X = F.feud.ff; if (X.paid >= X.shown) return; X.paid = X.shown;
+  const x = X.ans[X.k][X.paid - 1], v = x && x.i >= 0 ? X.qs[X.paid - 1].a[x.i][1] : 0; v ? Snd.reveal(x.i === 0) : Snd.wrong();
+  if (X.k === 1 && X.paid === FAST.n) fastEnd();
+}
+function fastEnd() {
+  const G = F.feud, X = G.ff, total = fastTotal(X), won = total >= FAST.goal, each = won ? FAST.bonus : total, gains = {};
+  F.players.forEach(p => { if (p.team === X.team) gains[p.id] = each; });
+  give(gains); G.gains = G.gains || {}; for (const id in gains) G.gains[id] = (G.gains[id] || 0) + gains[id];
+  F.lastGains = G.gains; Object.assign(X, { step: 'end', total, won, each }); G.phase = 'done'; Snd.fanfare();
 }
 // The surveys that can still be changed: the lineup before a game, every round while teams form, later rounds once it is going.
 const feudOn = () => F.screen === 'feud' && F.feud && F.feud.phase !== 'done';
@@ -1720,7 +1758,7 @@ function refreshBoard() {   // after an edit: keep columns whose clues still exi
   F.set.tqs.forEach(R => { R.qs = R.qs.map(x => { if (have.has(x.q)) return x; const y = byLevel(triviaPool(R.cat, 1, F.set.tqs.flatMap(Z => Z.qs.map(z => z.q))), [x.d || 2], 1)[0]; return y ? asQ(y) : null; }).filter(Boolean); });
   if (!F.set.tqs.length || F.set.tqs.some(R => !R.qs.length)) dealTrivia();
 }
-const setLine = k => { const L = LEVELS[F.set[{ trivia: 'tl', feud: 'fl', jeop: 'jl' }[k]] || 'party'].name; return L + ' level · ' + (k === 'trivia' ? F.set.tr + ' rounds of ' + F.set.tp : k === 'feud' ? F.set.fr + ' rounds' : F.set.board.length + ' categories'); };
+const setLine = k => { const L = LEVELS[F.set[{ trivia: 'tl', feud: 'fl', jeop: 'jl' }[k]] || 'party'].name; return L + ' level · ' + (k === 'trivia' ? F.set.tr + ' rounds of ' + F.set.tp : k === 'feud' ? F.set.fr + ' rounds' : F.set.board.length + ' categories') + (F.set[{ trivia: 'tb', feud: 'ff', jeop: 'jd' }[k]] > 0 ? ' · ' + { trivia: 'double or nothing', feud: 'Fast Final', jeop: F.set.jd > 1 ? '2 hidden doubles' : 'hidden double' }[k] : ''); };
 
 // ---------- Game state (lives on the host screen) ----------
 let F = null;          // full state, host only
@@ -1784,10 +1822,23 @@ function triviaLock() {
   for (let t = 0; t < N; t++) T.marks[t] = !!(T.answers[t] && triviaRight(T.answers[t].text, cur));
   T.phase = 'mark'; if (T.endsAt && Date.now() >= T.endsAt) Snd.timeup();
 }
+// Double or nothing: once a game, a team can bet a round before it starts. Most of it right counts double; otherwise that round's points are gone.
+const betNeed = n => Math.max(1, Math.ceil(n * 0.6));
+function triviaRound0() {   // before each round, while any team still has its bet
+  const T = F.trivia; T.rs = []; T.asked = 0; T.out = null; T.marks = {};
+  if (T.dbl && F.pt.names.some((_, t) => T.bets[t] == null)) { T.phase = 'bet'; T.endsAt = 0; T.answers = {}; } else triviaStartQ();
+}
+function triviaBet(t, on) { const T = F.trivia; if (!T || T.phase !== 'bet' || !(t >= 0 && t < F.pt.names.length) || (T.bets[t] != null && T.bets[t] !== T.r)) return false; T.bets[t] = on ? T.r : null; on ? Snd.pop() : Snd.tick(); return true; }
+function triviaSettle() {
+  const T = F.trivia; if (!T.dbl) return; T.out = {};
+  F.pt.names.forEach((_, t) => { if (T.bets[t] !== T.r) return; const n = (T.rs || [])[t] || 0;
+    if (!T.asked) { T.bets[t] = null; return; }   // every question was skipped: the team keeps its bet
+    const win = n >= betNeed(T.asked); T.score[t] += win ? n : -n; T.out[t] = { win, n }; });
+}
 function triviaNext(scored) {
   const T = F.trivia;
-  if (scored) for (let t = 0; t < F.pt.names.length; t++) if (T.marks[t]) T.score[t]++;
-  if (T.i + 1 < T.rounds[T.r].qs.length) { T.i++; triviaStartQ(); } else { T.phase = 'roundEnd'; Snd.fanfare(); }
+  if (scored) { T.asked = (T.asked || 0) + 1; T.rs = T.rs || []; for (let t = 0; t < F.pt.names.length; t++) if (T.marks[t]) { T.score[t]++; T.rs[t] = (T.rs[t] || 0) + 1; } }
+  if (T.i + 1 < T.rounds[T.r].qs.length) { T.i++; triviaStartQ(); } else { triviaSettle(); T.phase = 'roundEnd'; Snd.fanfare(); }
 }
 function triviaFinish() {
   const T = F.trivia, top = Math.max(...T.score), gains = {};
@@ -1881,9 +1932,20 @@ function dealFinal(swap) {
 }
 
 // ----- Clue Board -----
+function hideDoubles(cats, n) {   // never a 200 clue, never two in one category
+  const row = [1, 2, 2, 3, 3, 3, 4, 4], C = shuffle(cats.map((_, c) => c)), out = [];
+  for (const c of C) { if (out.length >= n) break; const r = shuffle(row).find(r => cats[c].clues[r] && cats[c].clues[r].q && cats[c].clues[r].a); if (r != null) out.push(c + '.' + r); }
+  return out;
+}
+const wagerMax = pid => Math.max(1000, (F.jeop.totals[pid] || 0));
+function jeopWager(amt) {
+  const J = F.jeop; if (!J || J.phase !== 'wager' || !player(J.dw.pid)) return false;
+  amt = Math.round(Number(amt)); if (!(amt > 0)) return false;
+  J.dw.amt = clamp(amt, 100, wagerMax(J.dw.pid)); J.phase = 'clue'; J.queue = [J.dw.pid]; Snd.zoom(); return true;
+}
 function jeopHit(pid) {
   const J = F.jeop;
-  if (!J || F.screen !== 'jeop' || J.phase !== 'clue' || !player(pid) || J.queue.includes(pid) || J.out.includes(pid)) return false;
+  if (!J || J.dw || F.screen !== 'jeop' || J.phase !== 'clue' || !player(pid) || J.queue.includes(pid) || J.out.includes(pid)) return false;
   J.queue.push(pid); J.queue.length === 1 ? Snd.buzz() : Snd.tick(); return true;
 }
 function jeopScore(id, v) { const J = F.jeop; give({ [id]: v }); J.totals[id] = (J.totals[id] || 0) + v; }
@@ -1918,6 +1980,7 @@ function hostAct(m) {
       else if (k === 'tc' || k === 'fc') F.set[k] = L && L.length ? L : null;
 
       else if (['tr', 'tp', 'td', 'fr'].includes(k) && /^\d{1,3}$/.test(String(v))) F.set[k] = String(v);
+      else if (['tb', 'ff', 'jd'].includes(k) && /^[012]$/.test(String(v))) F.set[k] = String(v);   // the optional twists
       else if (k === 'dc') F.set.dc = str(v, 20) || 'random'; else return;
       if (k === 'fl' || k === 'fc') dealFeud(false); else if (k === 'fr') dealFeud(true); else if (k === 'tc') dealTrivia(); else if (k === 'tl' || k === 'tp') dealTrivia('cats'); else if (k === 'tr') dealTrivia('all');
       break;
@@ -1948,7 +2011,7 @@ function hostAct(m) {
       const o = F.set, dur = String(o.td) === '0' ? 0 : clamp(parseInt(o.td) || 45, 15, 180);
       if (!CONTENT.trivia.length) return;
       if (!o.tqs.length) dealTrivia(); const rounds = clone(o.tqs); if (!rounds.length) return;
-      F.trivia = { v3: 1, rounds, r: 0, i: 0, dur, phase: 'setup', answers: {}, drafts: {}, marks: {}, score: [], endsAt: 0, gains: null };
+      F.trivia = { v3: 1, rounds, r: 0, i: 0, dur, phase: 'setup', answers: {}, drafts: {}, marks: {}, score: [], endsAt: 0, gains: null, dbl: o.tb === '1', bets: [], rs: [], asked: 0, out: null };
       F.used.tcats.push(...rounds.map(R => R.cat)); dealTrivia('', rounds.flatMap(R => R.qs.map(x => x.q)));   // line up different ones for a second game
       F.screen = 'trivia'; break;
     }
@@ -1986,28 +2049,30 @@ function hostAct(m) {
       if (T.phase === 'setup') { 
         if (!F.pt.names.length) F.pt = { names: ['Team 1', 'Team 2'], owner: [null, null], locked: [false, false] };   // never leave the start button doing nothing
         if (!F.players.some(p => p.pt != null)) shuffle(F.players).forEach((p, k) => { p.pt = k % F.pt.names.length; });
-        T.score = F.pt.names.map(() => 0); triviaStartQ(); }
+        T.score = F.pt.names.map(() => 0); T.bets = F.pt.names.map(() => null); triviaRound0(); }
+      else if (T.phase === 'bet') triviaStartQ();
       else if (T.phase === 'question') triviaLock();
       else if (T.phase === 'mark') triviaNext(true);
-      else if (T.phase === 'roundEnd') { if (T.r + 1 < T.rounds.length) { T.r++; T.i = 0; triviaStartQ(); } else triviaFinish(); }
+      else if (T.phase === 'roundEnd') { if (T.r + 1 < T.rounds.length) { T.r++; T.i = 0; triviaRound0(); } else triviaFinish(); }
       else return;
       break;
+    case 'trivia.bet': if (!triviaBet(parseInt(m.t), !!m.on)) return; break;
     case 'trivia.lock': if (!T || T.phase !== 'question') return; triviaLock(); break;
     case 'trivia.mark': { const t = parseInt(m.t); if (!T || T.phase !== 'mark' || !(t >= 0 && t < F.pt.names.length)) return; T.marks[t] = !T.marks[t]; break; }
     case 'trivia.enter': { const t = parseInt(m.t), text = str(m.text, 60); if (!T || T.phase !== 'question' || !(t >= 0 && t < F.pt.names.length) || !text) return; T.answers[t] = { text, by: 'the host' }; break; }
     case 'trivia.skip': if (!T || !['question', 'mark'].includes(T.phase)) return; T.marks = {}; triviaNext(false); break;
 
     case 'feud.start': {
-      dealFeud(true); const qs = clone(F.set.fq).map(({ pin, ...x }) => x), n = qs.length;
+      dealFeud(true); F.feud = null; const qs = clone(F.set.fq).map(({ pin, ...x }) => x), n = qs.length;
       if (!n) return;
       F.players.forEach(p => { if (p.team == null) autoTeam(p); });
       F.feud = { qs, r: 0, n, phase: 'setup', score: [0, 0], rev: [], pot: 0, strikes: 0, turn: null, buzz: null, guess: null, awardedTo: null, last: null, gains: null, undo: null };
-      F.set.fq = feudPick(n, qs.map(x => x.q));   // line up different ones for a second game
+      F.set.fq = feudPick(n, qs.concat(F.set.ffq).map(x => x.q));   // line up different ones for a second game
       F.screen = 'feud'; break;
     }
     case 'feud.begin': if (G && G.phase === 'setup') feudResetRound(); break;
     case 'feud.reveal': {
-      if (!G || !G.rev.length) return;
+      if (!G || !G.rev.length || G.phase === 'fast') return;
       const i = parseInt(m.i); if (!(i >= 0 && i < G.rev.length) || G.rev[i]) return;
       feudMark(G); G.rev[i] = true; G.last = { type: 'reveal', i, at: Date.now() }; G.guess = null;
       if (['faceoff', 'play', 'steal'].includes(G.phase)) {
@@ -2029,14 +2094,14 @@ function hostAct(m) {
     case 'feud.undo': if (!G || !G.undo || G.phase === 'done') return; Object.assign(G, G.undo, { undo: null, last: null }); break;
     case 'feud.revealAll': if (!G || G.phase !== 'roundEnd') return; G.rev = G.rev.map(() => true); G.last = null; Snd.tick(); break;
     case 'feud.clearBuzz': if (G) { G.buzz = null; G.guess = null; } break;
-    case 'feud.swap': if (G && G.phase === 'faceoff' && !G.rev.some(Boolean)) { const x = feudPick(1, G.qs.map(y => y.q))[0]; if (!x) return; G.qs[G.r] = x; feudResetRound(); } break;
-    case 'fq.deal': if (feudOn()) return; F.set.fq = []; dealFeud(false); break;
-    case 'fq.swap': { const r = parseInt(m.r), Q = feudQs(); if (!Q[r] || !feudOpen(r)) return; const x = feudPick(1, Q.map(y => y.q))[0]; if (!x) return; Q[r] = x; break; }
+    case 'feud.swap': if (G && G.phase === 'faceoff' && !G.rev.some(Boolean)) { const x = feudPick(1, G.qs.concat(F.set.ffq).map(y => y.q))[0]; if (!x) return; G.qs[G.r] = x; feudResetRound(); } break;
+    case 'fq.deal': if (feudOn()) return; F.set.fq = []; dealFeud(false); dealFast(false); break;
+    case 'fq.swap': { const r = parseInt(m.r), Q = feudQs(); if (!Q[r] || !feudOpen(r)) return; const x = feudPick(1, Q.concat(F.set.ffq).map(y => y.q))[0]; if (!x) return; Q[r] = x; break; }
     case 'fq.put': {   // a survey chosen by hand; if it is already in another round, the two trade places
       const r = parseInt(m.r), Q = feudQs(), x = CONTENT.feud.find(y => y.q === m.q), at = Q.findIndex(y => y.q === m.q); if (!x || !Q[r] || !feudOpen(r)) return;
       if (at === r) { if (!feudOn()) Q[r].pin = 1; break; }
       if (at >= 0) { if (!feudOpen(at)) return; Q[at] = Q[r]; }
-      Q[r] = Object.assign(clone(x), feudOn() ? {} : { pin: 1 }); break;
+      Q[r] = Object.assign(clone(x), feudOn() ? {} : { pin: 1 }); dealFast(true); break;
     }
     case 'feud.next':
       if (!G || G.phase !== 'roundEnd') return;
@@ -2047,6 +2112,32 @@ function hostAct(m) {
         F.players.forEach(p => { if (p.team != null) gains[p.id] = w === -1 ? 700 : (p.team === w ? 1000 : 400); });
         G.gains = gains; give(gains); F.lastGains = gains; F.lastLabel = GAME_NAME.feud; Snd.fanfare();
       } break;
+
+    case 'ffq.swap': { const j = parseInt(m.i), Q = F.set.ffq; if (!Q[j]) return; const x = shuffle(feudPick(24, Q.concat(feudQs(), F.set.fq).map(y => y.q))).filter(y => y.a.length >= 4 && y.q.length <= 80)[0]; if (!x) return; Q[j] = x; break; }
+    case 'ff.open': {
+      if (!G || G.phase !== 'done' || G.ff) return;
+      const team = G.score[1] > G.score[0] ? 1 : 0, qs = clone(F.set.ffq).slice(0, FAST.n); if (qs.length < FAST.n) return;
+      G.ff = { qs, team, step: 'pick', pids: F.players.filter(p => p.team === team).slice(0, 2).map(p => p.id), k: 0, ans: [Array(FAST.n).fill(null), Array(FAST.n).fill(null)], cur: 0, shown: 0, paid: 0, endsAt: 0, dur: 0 };
+      G.phase = 'fast'; G.undo = null; G.last = null; F.used.feud.push(...qs.map(x => x.q)); dealFast(false); Snd.fanfare(); break;
+    }
+    case 'ff.team': { const X = G && G.ff; if (!X || X.step !== 'pick') return; X.team = m.team === 1 ? 1 : 0; X.pids = F.players.filter(p => p.team === X.team).slice(0, 2).map(p => p.id); break; }
+    case 'ff.who': {   // the first name is up first; a third tap replaces the second
+      const X = G && G.ff, p = player(m.pid); if (!X || X.step !== 'pick' || !p) return;
+      if (X.pids.includes(p.id)) X.pids = X.pids.filter(id => id !== p.id); else X.pids = X.pids.slice(0, 1).concat(p.id); break;
+    }
+    case 'ff.go': {   // the one next-step button
+      const X = G && G.ff; if (!X || G.phase !== 'fast') return;
+      if (X.step === 'pick' || X.step === 'ready') { X.dur = FAST.secs[X.k]; Object.assign(X, { step: 'run', cur: 0, shown: 0, paid: 0, endsAt: Date.now() + X.dur * 1000 }); Snd.ding(); }
+      else if (X.step === 'run') fastStop();
+      else if (X.step === 'show') { if (X.paid < X.shown) fastPay(); else if (X.shown < FAST.n) { X.cur = -1; X.shown++; X.shownAt = Date.now(); Snd.tick(); } else if (X.k === 0) Object.assign(X, { step: 'ready', k: 1, cur: 0, shown: 0, paid: 0 }); }
+      break;
+    }
+    case 'ff.ans': { const X = G && G.ff, i = parseInt(m.i); if (!X || !['run', 'show'].includes(X.step) || X.cur < 0 || !(i >= -1 && i < X.qs[X.cur].a.length)) return; fastRecord({ i }); break; }
+    case 'ff.pass': {   // leave it open and come back if there is time
+      const X = G && G.ff; if (!X || X.step !== 'run') return;
+      for (let n = 1; n <= FAST.n; n++) { const j = (X.cur + n) % FAST.n; if (!X.ans[X.k][j]) { X.cur = j; break; } } Snd.tick(); break;
+    }
+    case 'ff.at': { const X = G && G.ff, j = parseInt(m.i); if (!X || !(j >= 0 && j < FAST.n) || !(X.step === 'run' || (X.step === 'show' && j >= X.shown))) return; X.cur = X.step === 'show' && X.cur === j ? -1 : j; break; }
 
     case 'deal.start': {
       let pid = m.pid;
@@ -2065,9 +2156,9 @@ function hostAct(m) {
 
     case 'jeop.start': {
       if (!F.set.board.length) F.set.board = autoBoard();
-      const cats = clone(F.set.board).slice(0, 6);
+      const o0 = F.set, cats = clone(F.set.board).slice(0, 6);
       if (!cats.length) return;
-      F.jeop = { cats, done: cats.map(c => c.clues.map(x => !(x.q && x.a))), cur: null, phase: 'board', queue: [], out: [], last: null, totals: {}, picker: null };
+      F.jeop = { cats, done: cats.map(c => c.clues.map(x => !(x.q && x.a))), cur: null, phase: 'board', queue: [], out: [], last: null, totals: {}, picker: null, dd: hideDoubles(cats, parseInt(o0.jd) || 0), dw: null };
       F.used.jcats.push(...cats.map(c => c.name)); cats.forEach(c => c.clues.forEach(x => { if (x.q) { F.used.clues.push(x.q); F.used.trivia.push(x.q); } }));
       F.set.board = autoBoard();   // line up a different one for next time
       F.screen = 'jeop'; break;
@@ -2075,23 +2166,27 @@ function hostAct(m) {
     case 'jeop.pick': {
       const c = parseInt(m.c), r = parseInt(m.r);
       if (!J || J.phase !== 'board' || !J.done[c] || J.done[c][r] !== false) return;
-      J.cur = { c, r }; J.phase = 'clue'; J.queue = []; J.out = []; J.last = null; Snd.tick(); break;
+      J.cur = { c, r }; J.phase = 'clue'; J.queue = []; J.out = []; J.last = null; J.dw = null;
+      if ((J.dd || []).includes(c + '.' + r) && F.players.length) { J.phase = 'wager'; J.dw = { pid: player(J.picker) ? J.picker : F.players.length === 1 ? F.players[0].id : null, amt: null }; Snd.double(); } else Snd.tick();
+      break;
     }
+    case 'jeop.who': if (!J || J.phase !== 'wager' || !player(m.pid)) return; J.dw.pid = m.pid; Snd.tick(); break;
+    case 'jeop.wager': if (!jeopWager(m.amt)) return; break;
     case 'jeop.hit': if (!jeopHit(m.pid)) return; break;
     case 'jeop.right': {
       if (!J || J.phase !== 'clue' || !J.queue.length) return;
-      const id = J.queue[0], v = JEOP_VALUES[J.cur.r];
+      const id = J.queue[0], v = J.dw ? J.dw.amt : JEOP_VALUES[J.cur.r];
       jeopScore(id, v); J.last = { pid: id, ok: true, v }; J.picker = id; jeopClose(); Snd.points(); break;
     }
     case 'jeop.wrong': {
       if (!J || J.phase !== 'clue' || !J.queue.length) return;
-      const id = J.queue.shift(), v = JEOP_VALUES[J.cur.r];
-      J.out.push(id); jeopScore(id, -v); J.last = { pid: id, ok: false, v, at: Date.now() }; Snd.wrong(); break;
+      const id = J.queue.shift(), v = J.dw ? J.dw.amt : JEOP_VALUES[J.cur.r];
+      J.out.push(id); jeopScore(id, -v); J.last = { pid: id, ok: false, v, at: Date.now() }; if (J.dw) jeopClose(); Snd.wrong(); break;
     }
     case 'jeop.reveal': if (!J || J.phase !== 'clue') return; J.last = null; jeopClose(); Snd.low(); break;
     case 'jeop.board':
       if (!J || J.phase !== 'answer') return;
-      J.cur = null;
+      J.cur = null; J.dw = null;
       if (J.done.every(c => c.every(Boolean))) { J.phase = 'done'; jeopWrapUp(); Snd.fanfare(); } else J.phase = 'board';
       break;
 
@@ -2100,7 +2195,7 @@ function hostAct(m) {
       const kind = m.kind, it = cleanItem(kind, m.item), list = CONTENT[kind]; let i = parseInt(m.i); if (m.was && list) { i = list.findIndex(x => qKey(kind, x) === m.was); if (i < 0) return; }
       if (!it || !Array.isArray(list)) return;
       if (kind === 'trivia' && list[i]) trivQs().concat(F.set.tqs).forEach((R, r) => R.qs.forEach((x, j) => { if (x.q === list[i].q) R.qs[j] = asQ(it); }));
-      if (kind === 'feud' && list[i]) [F.set.fq, feudOn() ? F.feud.qs : []].forEach(Q => Q.forEach((x, r) => { if (x.q === list[i].q && (Q === F.set.fq || feudOpen(r))) Q[r] = Object.assign(clone(it), x.pin ? { pin: 1 } : {}); }));   // a lined-up survey follows its edit
+      if (kind === 'feud' && list[i]) [F.set.fq, F.set.ffq, feudOn() ? F.feud.qs : []].forEach(Q => Q.forEach((x, r) => { if (x.q === list[i].q && (Q !== (F.feud && F.feud.qs) || feudOpen(r))) Q[r] = Object.assign(clone(it), x.pin ? { pin: 1 } : {}); }));   // a lined-up survey follows its edit
       if (i >= 0 && i < list.length) list[i] = it; else { if (list.length >= (kind === 'jeop' ? 80 : 900)) return; list.unshift(it); }
       saveContent(kind); contentChanged(); break;
     }
@@ -2157,6 +2252,7 @@ function playerAct(pid, m) {
       const text = str(m.text, 60); if (text) T.drafts[pid] = { text, at: Date.now() }; else delete T.drafts[pid];
       return;
     }
+    case 'trivia.bet': if (F.screen !== 'trivia' || !p || p.pt == null || !triviaBet(p.pt, !!m.on)) return; break;
     case 'pt.create': { if (!p || !ptSetup()) return; const t = ptAdd(m.name, pid); if (t < 0) return; p.pt = t; break; }
     case 'pt.join': { const t = parseInt(m.t); if (!p || !(t >= 0 && t < F.pt.names.length) || F.pt.locked[t]) return; p.pt = t; break; }
     case 'pt.leave': if (!p || p.pt == null) return; p.pt = null; break;
@@ -2177,6 +2273,7 @@ function playerAct(pid, m) {
       if (F.screen !== 'deal' || !p || !D || D.phase !== 'offer' || D.pid === pid || !['d', 'n'].includes(m.v)) return;
       D.votes[pid] = m.v; break;
     case 'jeop.buzz': if (!p || !jeopHit(pid)) return; break;
+    case 'jeop.wager': if (F.screen !== 'jeop' || !p || !F.jeop || !F.jeop.dw || F.jeop.dw.pid !== pid || !jeopWager(m.amt)) return; break;
     default: return;
   }
   commit();
@@ -2189,7 +2286,7 @@ function publicView() {
   const T = F.trivia, G = F.feud, D = F.deal, J = F.jeop;
   if (F.screen === 'trivia' && T) {
     const R = T.rounds[T.r], cur = R.qs[T.i];
-    S.trivia = { phase: T.phase, r: T.r, nr: T.rounds.length, i: T.i, per: R.qs.length, cat: R.cat, cats: T.rounds.map(x => x.cat), score: T.score, dur: T.dur, gains: T.gains };
+    S.trivia = { phase: T.phase, r: T.r, nr: T.rounds.length, i: T.i, per: R.qs.length, cat: R.cat, cats: T.rounds.map(x => x.cat), score: T.score, dur: T.dur, gains: T.gains, dbl: !!T.dbl, bets: T.bets || [], rs: T.rs || [], out: T.out || null, need: betNeed(['bet', 'question', 'mark'].includes(T.phase) ? (T.asked || 0) + R.qs.length - T.i : T.asked || 1) };
     if (T.phase === 'question') Object.assign(S.trivia, { q: cur.q, endsAt: T.endsAt, answers: T.answers });
     if (T.phase === 'mark') Object.assign(S.trivia, { q: cur.q, ans: cur.a, answers: T.answers, marks: T.marks });
   }
@@ -2202,6 +2299,11 @@ function publicView() {
       S.feud.board = src.a.map((x, i) => G.rev[i] ? { t: x[0], p: x[1] } : null);
     }
   }
+  if (F.screen === 'feud' && G && G.ff) {
+    const X = G.ff, end = X.step === 'end', open = (k, j) => end || (X.step === 'show' && k === X.k ? j < X.shown : k < X.k && X.step === 'show');
+    S.feud.ff = { step: X.step, team: X.team, pids: X.pids, k: X.k, cur: X.cur, endsAt: X.endsAt, dur: X.dur, shown: X.shown, paid: X.paid, dup: X.dup || 0, goal: FAST.goal, total: X.step === 'show' || end ? fastTotal(X, !end) : X.k ? X.ans[0].reduce((n, x, j) => n + (x && x.i >= 0 ? X.qs[j].a[x.i][1] : 0), 0) : 0, won: X.won, each: X.each, in: X.ans[X.k].map(Boolean),
+      q: X.step === 'run' ? X.qs[X.cur].q : '', rows: X.qs.map((x, j) => ({ q: X.step === 'show' && X.k === 0 && j >= X.shown || ['pick', 'ready', 'run'].includes(X.step) ? '' : x.q, a: [0, 1].map(k => { if (!open(k, j)) return null; const y = X.ans[k][j]; return { t: y ? (y.i >= 0 ? x.a[y.i][0] : 'Not on the list') : 'No answer', p: y && y.i >= 0 ? x.a[y.i][1] : 0, w: !end && k === X.k && j >= X.paid }; }) })) };
+  }
   if (F.screen === 'deal' && D) {
     const done = D.phase === 'done';
     S.deal = { pid: D.pid, own: D.own, phase: D.phase, round: D.round, need: D.need, offer: D.offer, last: D.last, result: D.result, gains: D.gains, fin: D.fin ? D.fin.how : null, took: D.fin && D.fin.how === 'deal' ? D.fin.amount : null, ownAt: D.ownAt, offerAt: D.offerAt, outAt: D.outAt,
@@ -2213,7 +2315,7 @@ function publicView() {
   if (F.screen === 'jeop' && J) {
     const cl = J.cur && J.cats[J.cur.c].clues[J.cur.r];
     S.jeop = { cats: J.cats.map(c => c.name), done: J.done, phase: J.phase, queue: J.queue, out: J.out, last: J.last, picker: J.picker, totals: J.phase === 'done' ? J.totals : undefined,
-      cur: J.cur && { c: J.cur.c, r: J.cur.r, v: JEOP_VALUES[J.cur.r], q: cl.q }, ans: J.phase === 'answer' && cl ? cl.a : null };
+      cur: J.cur && { c: J.cur.c, r: J.cur.r, v: J.dw && J.dw.amt ? J.dw.amt : JEOP_VALUES[J.cur.r], q: J.phase === 'wager' ? '' : cl.q }, dw: J.dw && { pid: J.dw.pid, amt: J.dw.amt, max: J.dw.pid ? wagerMax(J.dw.pid) : 0 }, ans: J.phase === 'answer' && cl ? cl.a : null };
   }
   return S;
 }
@@ -2430,12 +2532,13 @@ function actionsFor(S) {
     add('Crown the champion', { a: 'goto', screen: 'final' });
   } else if (S.screen === 'trivia' && T) {
     const lastQ = T.i + 1 >= T.per;
-    if (T.phase === 'setup') add(F.pt.names.length ? 'Start round 1' : 'Make 2 teams and start', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'setup') add(F.pt.names.length ? (T.dbl ? 'Teams are ready' : 'Start round 1') : 'Make 2 teams and start', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'bet') add('Start round ' + (T.r + 1), { a: 'trivia.go' }, 'primary');
     if (T.phase === 'question') add('Lock answers', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'mark') add(lastQ ? 'Give points, end round' : 'Give points, next question', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'question') add('Swap question', { a: 'trivia.swap' }, 'quiet');
     if (T.phase === 'question' || T.phase === 'mark') add('Skip, no points', { a: 'trivia.skip' }, 'quiet');
-    if (T.phase === 'roundEnd') add(T.r + 1 < T.nr ? 'Start round ' + (T.r + 2) : 'Final trivia scores', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'roundEnd') add(T.r + 1 < T.nr ? (T.dbl ? 'On to round ' : 'Start round ') + (T.r + 2) : 'Final trivia scores', { a: 'trivia.go' }, 'primary');
     if (T.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
     add(T.phase === 'done' ? 'Back to lobby' : 'End trivia', { a: 'goto', screen: 'lobby' }, T.phase === 'done' ? '' : 'quiet');
   } else if (S.screen === 'feud' && G) {
@@ -2449,7 +2552,9 @@ function actionsFor(S) {
     if (live) { add('Pot to ' + TEAM[0], { a: 'feud.award', team: 0 }, 'quiet'); add('Pot to ' + TEAM[1], { a: 'feud.award', team: 1 }, 'quiet'); }
     if (G.phase === 'faceoff' && S.feud.board && !S.feud.board.some(Boolean)) add('Swap question', { a: 'feud.swap' }, 'quiet');
     if (G.phase === 'roundEnd') add(G.r + 1 < G.n ? 'Next round' : 'Final feud scores', { a: 'feud.next' }, 'primary');
-    if (G.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
+    if (G.phase === 'done' && !G.ff && F.set.ff === '1') add('Play the Fast Final', { a: 'ff.open' }, 'primary');
+    if (G.phase === 'fast' && G.ff) { const X = G.ff, n = FAST.secs[X.k]; add(X.step === 'pick' ? 'Start the clock, ' + n + ' seconds' : X.step === 'ready' ? 'Start the clock, ' + n + ' seconds' : X.step === 'run' ? 'Stop the clock' : X.shown < FAST.n ? 'Show answer ' + (X.shown + 1) : X.k === 0 && X.paid === X.shown ? 'Bring in the second player' : 'Show the points', { a: 'ff.go' }, 'primary'); }
+    if (G.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, !G.ff && F.set.ff === '1' ? '' : 'primary');
     add(G.phase === 'done' ? 'Back to lobby' : 'End feud', { a: 'goto', screen: 'lobby' }, G.phase === 'done' ? '' : 'quiet');
   } else if (S.screen === 'deal' && D) {
     if (D.phase === 'offer') { add('DEAL', { a: 'deal.answer', deal: true }, 'primary good'); add('NO DEAL', { a: 'deal.answer', deal: false }, 'primary danger'); }
@@ -2458,9 +2563,10 @@ function actionsFor(S) {
     add(D.phase === 'done' ? 'Back to lobby' : 'End deal', { a: 'goto', screen: 'lobby' }, D.phase === 'done' ? '' : 'quiet');
   } else if (S.screen === 'jeop' && S.jeop) {
     const J = S.jeop;
+    if (J.phase === 'wager' && J.dw.pid) [...new Set([200, 500, 1000, J.dw.max])].forEach(n => add(n === J.dw.max ? 'All in, ' + pts(n) : 'Bet ' + pts(n), { a: 'jeop.wager', amt: n }, 'primary'));
     if (J.phase === 'clue') {
-      if (J.queue.length) { add('Right, +' + J.cur.v, { a: 'jeop.right' }, 'primary good'); add('Wrong, \u2212' + J.cur.v, { a: 'jeop.wrong' }, 'primary danger'); }
-      add('Nobody got it', { a: 'jeop.reveal' }, J.queue.length ? '' : 'primary');
+      if (J.queue.length) { add('Right, +' + pts(J.cur.v), { a: 'jeop.right' }, 'primary good'); add('Wrong, \u2212' + pts(J.cur.v), { a: 'jeop.wrong' }, 'primary danger'); }
+      add(J.dw ? 'Skip, no points' : 'Nobody got it', { a: 'jeop.reveal' }, J.dw ? 'quiet' : J.queue.length ? '' : 'primary');
     }
     if (J.phase === 'answer') add('Back to the board', { a: 'jeop.board' }, 'primary');
     if (J.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
@@ -2476,8 +2582,10 @@ const actionButtons = S => actionsFor(S).map(x => btn(x.label, () => doHost(x.cm
 function teamStandings(S) {
   const T = S.trivia, top = Math.max(1, ...T.score);
   return h('div', { class: 'scores' }, T.score.map((v, t) => ({ v, t })).sort((a, b) => b.v - a.v).map((x, k) => h('div', { class: 'srow' }, h('span', { class: 'rank' }, k + 1), h('span', { class: 'sname' }, tn(x.t)),
-    h('div', { class: 'sbar' }, h('i', { style: { width: x.v / top * 100 + '%' } })), h('b', null, x.v), h('span', { class: 'sgain muted' }, S.players.filter(p => p.pt === x.t).length + ' players'))));
+    h('div', { class: 'sbar' }, h('i', { style: { width: x.v / top * 100 + '%' } })), h('b', null, x.v), h('span', { class: 'sgain muted' }, (n => n + (n === 1 ? ' player' : ' players'))(S.players.filter(p => p.pt === x.t).length)))));
 }
+const betResults = T => T.out && Object.keys(T.out).length ? h('div', { class: 'betres' }, Object.keys(T.out).map(t => { const x = T.out[t]; return h('p', { class: x.win ? 'good' : 'bad' }, h('b', null, tn(+t)), x.win ? ' doubled ' + x.n + ' to ' + x.n * 2 : x.n ? ' missed and lost ' + x.n : ' missed, with nothing to lose'); })) : null;
+const betOn = (T, t) => !!T.dbl && T.bets[t] === T.r;
 function feudBoard(S) {
   const G = S.feud;
   return h('div', { class: 'fboard', style: '--r:' + Math.ceil(G.board.length / 2) }, G.board.map((x, i) => h('div', { class: 'ftile' + (x ? ' open' : '') + (x && G.last && G.last.type === 'reveal' && G.last.i === i && fresh(G.last) ? ' just' : '') },
@@ -2527,6 +2635,16 @@ function voteBars(S) {
     h('div', { class: 'vote' }, h('span', null, 'Audience says NO DEAL'), h('div', { class: 'vbar' }, h('i', { class: 'bad', style: { width: n / tot * 100 + '%' } })), h('b', null, n)));
 }
 
+function fastStage(S) {
+  const X = S.feud.ff, who = k => X.pids[k] ? nameOf(S, X.pids[k]) : 'Player ' + (k + 1), end = X.step === 'end', total = h('div', { class: 'fftot' + (X.total >= X.goal ? ' won' : '') }, h('span', null, 'Total'), h('b', null, X.total), h('span', null, 'of ' + X.goal));
+  if (X.step === 'pick' || X.step === 'ready') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Fast Final · ' + TEAM[X.team]), h('h1', { class: 'big' }, X.step === 'pick' ? who(0) + ' and ' + who(1) : who(1) + ', you’re up'),
+    X.step === 'pick' ? h('p', { class: 'lead' }, 'Five quick surveys, one player at a time. Reach ' + X.goal + ' points together and the whole team gets ' + pts(FAST.bonus) + ' each. Fall short and they each get the total.') : h('p', { class: 'lead' }, who(0) + ' scored ' + X.total + '. You need ' + Math.max(0, X.goal - X.total) + ' more, and you can’t repeat an answer.'),
+    h('p', { class: 'muted foot' }, X.step === 'pick' ? who(1) + ' should leave the room. No listening in.' : FAST.secs[1] + ' seconds on the clock.'));
+  if (X.step === 'run') return h('div', { class: 'center ffrun' }, h('p', { class: 'eyebrow' }, who(X.k) + ' · question ' + (X.cur + 1) + ' of 5'), h('h1', { class: 'question' }, X.q), h('div', { class: 'ffdots' }, X.in.map((x, j) => h('i', { class: (x ? 'on' : '') + (j === X.cur ? ' now' : '') }, j + 1))), timerEl(X), X.dup && Date.now() - X.dup < 1500 ? h('p', { class: 'status bad' }, 'Taken. Try another answer.') : null);
+  return h('div', { class: 'ffshow' }, end ? h('h1', { class: 'big' }, X.won ? TEAM[X.team] + ' did it' : 'So close') : h('p', { class: 'eyebrow' }, 'Fast Final · ' + who(X.k) + '’s answers'),
+    h('div', { class: 'ffgrid' }, h('div', { class: 'ffrow ffh' }, h('span', null, ''), h('b', null, who(0)), h('b', null, who(1))), X.rows.map(r => h('div', { class: 'ffrow' }, h('span', { class: 'ffq' }, r.q || '· · ·'), r.a.map(a => h('div', { class: 'ffa' + (a ? ' open' + (a.w ? ' wait1' : a.p ? '' : ' zero') : '') }, a ? [h('span', null, a.t), h('b', null, a.w ? '' : a.p)] : null))))),
+    total, end ? h('p', { class: 'lead' }, X.won ? 'Everyone on the team gets ' + pts(X.each) + ' more points.' : 'Everyone on the team gets ' + pts(X.each) + ' more points for trying.') : null);
+}
 function jeopBoard(S) {
   const J = S.jeop;
   return h('div', { class: 'jboard', style: '--n:' + J.cats.length }, J.cats.map((name, c) => h('div', { class: 'jcol' }, h('div', { class: 'jcat' }, name),
@@ -2539,11 +2657,11 @@ const isGame = k => k in GAME_NAME;
 function fxState(S) {
   const T = S.trivia, G = S.feud, D = S.deal, J = S.jeop, s = S.screen; let view = s, kind = s;
   if (s === 'trivia' && T) { kind = T.phase === 'question' ? 'q' : T.phase; view = kind + (['q', 'mark', 'roundEnd'].includes(kind) ? T.r + '.' + (kind === 'roundEnd' ? '' : T.i) : ''); }
-  if (s === 'feud' && G) { kind = ['setup', 'done'].includes(G.phase) ? G.phase : 'round'; view = kind + (kind === 'round' ? G.r : ''); }
+  if (s === 'feud' && G) { kind = ['setup', 'done'].includes(G.phase) ? G.phase : G.phase === 'fast' ? 'fast' : 'round'; view = kind + (kind === 'round' ? G.r : kind === 'fast' ? G.ff.step + G.ff.k + (G.ff.step === 'run' ? '.' + G.ff.cur : '') : ''); }
   if (s === 'jeop' && J) { const first = J.phase === 'board' && !J.done.some(c => c.some(Boolean)); kind = J.phase === 'board' ? (first ? 'board0' : 'board') : J.phase; view = kind + (J.cur ? J.cur.c + '.' + J.cur.r : ''); }
   if (s === 'deal' && D) view = kind = ['pick', 'done'].includes(D.phase) ? D.phase : 'cases';
   return { s, kind, view: s + ':' + view, start: isGame(s) && ['setup', 'board0', 'pick'].includes(kind), n: S.players.length, last: S.players.length ? S.players[S.players.length - 1].name : '',
-    score: s === 'trivia' && T ? (T.score || []).slice() : null, marks: s === 'trivia' && T && T.phase === 'mark' ? JSON.stringify(T.marks) : '', lastAt: (s === 'feud' && G && G.last && G.last.at) || 0, lastType: s === 'feud' && G && G.last ? G.last.type : '', lastI: s === 'feud' && G && G.last ? G.last.i : -1,
+    score: s === 'trivia' && T ? (T.score || []).slice() : null, out: s === 'trivia' && T && T.phase === 'roundEnd' && T.out && Object.keys(T.out).length ? T.out : null, marks: s === 'trivia' && T && T.phase === 'mark' ? JSON.stringify(T.marks) : '', lastAt: (s === 'feud' && G && G.last && G.last.at) || 0, lastType: s === 'feud' && G && G.last ? G.last.type : '', lastI: s === 'feud' && G && G.last ? G.last.i : -1,
     fphase: s === 'feud' && G ? G.phase : '', pot: G ? G.pot : 0, took: G ? G.awardedTo : null, jl: J && J.last ? J.last.pid + (J.last.ok ? '+' : '-') + J.last.v + (J.last.at || '') : '', jlast: J && J.last };
 }
 function fly(big, small, cls = '') {   // a short callout over the game
@@ -2573,11 +2691,13 @@ function fxStage(S) {
     if (c.start && p.s !== c.s) splash(c.s);
     else if (c.kind === 'final') { Snd.roll(1.7); setTimeout(() => { if (F.screen === 'final') Snd.fanfare(); }, 1750); }
     else if (c.kind === 'mark' || c.kind === 'answer') Snd.reveal();
+    else if (c.kind === 'wager' || (c.kind === 'fast' && c.view.includes('run')) || (c.kind === 'clue' && S.jeop.dw)) {}   // these make their own sound
     else if (c.kind === 'clue') Snd.zoom();
     else if (!['done', 'roundEnd'].includes(c.kind)) Snd.whoosh();
   }
   if (c.s === 'lobby' && p.s === 'lobby' && c.n > p.n) { fly(c.last, c.n === p.n + 1 ? 'is in' : 'and friends are in', 'join'); Snd.pop(); }
-  if (c.score && p.score && c.view !== p.view) { const up = c.score.map((x, t) => x > (p.score[t] || 0) ? t : -1).filter(t => t >= 0); if (up.length && c.kind !== 'done') { fly('+1', up.map(t => F.pt.names[t]).join(', '), 'good'); Snd.points(); } }
+  if (c.out && c.view !== p.view) { const L = Object.keys(c.out), W = L.filter(t => c.out[t].win), N = (W.length ? W : L).map(t => F.pt.names[t]).join(', '); fly(W.length ? 'Doubled' : 'Busted', N, W.length ? 'gold' : 'bad'); if (!W.length) shakeStage(); }
+  else if (c.score && p.score && c.view !== p.view) { const up = c.score.map((x, t) => x > (p.score[t] || 0) ? t : -1).filter(t => t >= 0); if (up.length && c.kind !== 'done') { fly('+1', up.map(t => F.pt.names[t]).join(', '), 'good'); Snd.points(); } }
   if (c.marks && p.marks && c.marks !== p.marks) c.marks.split('true').length > p.marks.split('true').length ? Snd.points() : Snd.low();
   if (c.lastAt && c.lastAt !== p.lastAt) {
     if (c.lastType === 'strike') shakeStage();
@@ -2585,7 +2705,7 @@ function fxStage(S) {
   }
   if (c.fphase === 'steal' && p.fphase === 'play') Snd.tension();
   if (c.fphase === 'roundEnd' && p.fphase !== 'roundEnd' && c.took != null) fly('+' + c.pot, TEAM[c.took], 'gold');
-  if (c.jl && c.jl !== p.jl && c.jlast) { fly((c.jlast.ok ? '+' : '\u2212') + c.jlast.v, nameOf(S, c.jlast.pid), c.jlast.ok ? 'good' : 'bad'); if (!c.jlast.ok) shakeStage(); }
+  if (c.jl && c.jl !== p.jl && c.jlast) { fly((c.jlast.ok ? '+' : '\u2212') + pts(c.jlast.v), nameOf(S, c.jlast.pid), c.jlast.ok ? 'good' : 'bad'); if (!c.jlast.ok) shakeStage(); }
 }
 let lastSec = -1;
 function timerSound(T) {   // a soft clock that gets urgent at the end
@@ -2596,7 +2716,7 @@ function timerSound(T) {   // a soft clock that gets urgent at the end
 let phPrev = null, phTimer = 0;
 const hum = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 function fxPhone(S, me) {
-  const T = S.trivia, G = S.feud, J = S.jeop, D = S.deal, c = { score: me ? me.score : null, first: !!(J && J.phase === 'clue' && J.queue[0] === PID), view: S.screen + (T ? T.phase + T.r + '.' + T.i : '') + (G ? G.phase + G.r : '') + (J ? J.phase + (J.cur ? J.cur.c + '.' + J.cur.r : '') : '') + (D ? D.phase + D.round : ''), q: !!(T && T.phase === 'question'), vote: !!(D && D.phase === 'offer') };
+  const T = S.trivia, G = S.feud, J = S.jeop, D = S.deal, c = { score: me ? me.score : null, first: !!(J && J.phase === 'clue' && J.queue[0] === PID), view: S.screen + (T ? T.phase + T.r + '.' + T.i : '') + (G ? G.phase + G.r + (G.ff ? G.ff.step + G.ff.k : '') : '') + (J ? J.phase + (J.cur ? J.cur.c + '.' + J.cur.r : '') : '') + (D ? D.phase + D.round : ''), q: !!(T && T.phase === 'question'), vote: !!(D && D.phase === 'offer') };
   const p = phPrev, r = $('#client'); phPrev = c; if (!p || !me) return;
   if (c.view !== p.view) { r.classList.remove('enter'); void r.offsetWidth; r.classList.add('enter'); clearTimeout(phTimer); phTimer = setTimeout(() => r.classList.remove('enter'), 600); if ((c.q && !p.q) || (c.vote && !p.vote)) hum(60); }
   if (c.first && !p.first) hum([80, 50, 80]);
@@ -2643,7 +2763,11 @@ function stageMain(S) {
         loose.length ? h('p', { class: 'muted wide note' }, 'Still choosing: ' + loose.map(p => p.name).join(', ')) : null,
         h('p', { class: 'muted wide note' }, 'Teams talk it over and type one answer. Every right answer is a point. No points for speed.'));
     }
-    if (T.phase === 'roundEnd') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'After round ' + (T.r + 1) + ' of ' + T.nr + ' · ' + T.cat), teamStandings(S), T.cats[T.r + 1] ? h('p', { class: 'lead' }, 'Next round: ', h('b', null, T.cats[T.r + 1])) : null);
+    if (T.phase === 'bet') return h('div', { class: 'center bets' }, h('p', { class: 'eyebrow' }, 'Round ' + (T.r + 1) + ' of ' + T.nr + ' · ' + T.per + ' questions'), h('h1', { class: 'big' }, T.cat),
+      h('p', { class: 'lead' }, h('b', { class: 'dbl' }, 'Double or nothing? '), 'Get at least ' + T.need + ' of ' + T.per + ' right and the round counts double. Miss that and you lose the round’s points.'),
+      h('div', { class: 'tcards', style: '--n:' + clamp(NT(), 1, 6) }, teams.map(t => { const used = T.bets[t] != null && T.bets[t] !== T.r, on = T.bets[t] === T.r; return h('button', { type: 'button', class: 'tcard betc k' + t % 6 + (on ? ' in on' : ''), disabled: used, 'aria-pressed': String(on), onclick: () => doHost({ a: 'trivia.bet', t, on: !on }) }, h('b', null, tn(t)), h('span', { class: 'tmark' }, on ? '×2' : used ? '–' : '×1'), h('span', null, on ? 'Double or nothing' : used ? 'Used in round ' + (T.bets[t] + 1) : 'Playing it safe')); })),
+      h('p', { class: 'muted foot' }, Net.state === 'offline' ? 'One bet per team, per game. Tap a team to bet.' : 'One bet per team, per game. Choose on your phone.'));
+    if (T.phase === 'roundEnd') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'After round ' + (T.r + 1) + ' of ' + T.nr + ' · ' + T.cat), betResults(T), teamStandings(S), T.cats[T.r + 1] ? h('p', { class: 'lead' }, 'Next round: ', h('b', null, T.cats[T.r + 1])) : null);
     if (T.phase === 'done') {
       const top = Math.max(...T.score), win = teams.filter(t => T.score[t] === top);
       return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Final trivia scores'), h('h1', { class: 'big' }, top === 0 ? 'Nobody scored' : win.length > 1 ? 'A tie at the top' : tn(win[0]) + ' wins'), teamStandings(S),
@@ -2655,8 +2779,8 @@ function stageMain(S) {
       T.phase === 'mark' ? h('div', { class: 'buzzbox won' }, h('span', null, 'Answer'), h('b', null, T.ans)) : null,
       h('div', { class: 'tcards', style: '--n:' + NT() }, teams.map(t => {
         const a = T.answers[t];
-        if (T.phase === 'question') return h('div', { class: 'tcard k' + t % 6 + (a ? ' in' : '') }, h('b', null, tn(t)), h('span', null, a ? 'Answer sent' : 'Thinking…'));
-        return h('button', { type: 'button', class: 'tcard k' + t % 6 + (T.marks[t] ? ' right' : ' wrong'), onclick: () => doHost({ a: 'trivia.mark', t }) }, h('b', null, tn(t)), h('span', { class: 'tans' }, a ? a.text : 'No answer'), h('span', { class: 'tmark' }, T.marks[t] ? '✓' : '✕'));
+        if (T.phase === 'question') return h('div', { class: 'tcard k' + t % 6 + (a ? ' in' : '') }, h('b', null, tn(t), betOn(T, t) ? h('i', { class: 'x2' }, '×2') : null), h('span', null, a ? 'Answer sent' : 'Thinking…'));
+        return h('button', { type: 'button', class: 'tcard k' + t % 6 + (T.marks[t] ? ' right' : ' wrong'), onclick: () => doHost({ a: 'trivia.mark', t }) }, h('b', null, tn(t), betOn(T, t) ? h('i', { class: 'x2' }, '×2 · needs ' + T.need) : null), h('span', { class: 'tans' }, a ? a.text : 'No answer'), h('span', { class: 'tmark' }, T.marks[t] ? '✓' : '✕'));
       })),
       T.phase === 'mark' ? h('p', { class: 'muted foot' }, 'Host: tap a team to flip its mark before giving points.') : null);
   }
@@ -2666,10 +2790,12 @@ function stageMain(S) {
       [0, 1].map(t => h('section', { class: 'teamcol t' + t }, h('h2', null, TEAM[t]),
         h('div', { class: 'chips' }, S.players.filter(p => p.team === t).map(p => h('button', { class: 'chip', type: 'button', onclick: () => doHost({ a: 'setTeam', id: p.id, team: 1 - t }) }, p.name))))),
       h('p', { class: 'muted wide note' }, 'These are real surveys: 100 people were asked. Give the most popular answer, not the cleverest one.'));
+    if (G.ff) return fastStage(S);
     if (G.phase === 'done') {
       const w = G.score[0] === G.score[1] ? -1 : (G.score[0] > G.score[1] ? 0 : 1);
       return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Final feud score · ' + G.score[0] + ' to ' + G.score[1]),
-        h('h1', { class: 'big' }, w < 0 ? 'A dead tie' : TEAM[w] + ' wins'), h('p', { class: 'lead' }, w < 0 ? 'Everyone gets 700 points.' : 'Winners get 1,000 points each. Everyone else gets 400.'));
+        h('h1', { class: 'big' }, w < 0 ? 'A dead tie' : TEAM[w] + ' wins'), h('p', { class: 'lead' }, w < 0 ? 'Everyone gets 700 points.' : 'Winners get 1,000 points each. Everyone else gets 400.'),
+        F.set.ff === '1' ? h('p', { class: 'lead dbl' }, 'Next: the Fast Final') : null);
     }
     const status = G.phase === 'faceoff' ? (G.buzz ? G.buzz.name + ' buzzed first for ' + TEAM[G.buzz.team] : 'Face-off. Buzz in on your phone, or shout it out.')
       : G.phase === 'play' ? TEAM[G.turn] + ' is playing'
@@ -2707,16 +2833,19 @@ function stageMain(S) {
     const J = S.jeop, first = J.queue[0];
     if (J.phase === 'done') return h('div', { class: 'center' }, h('p', { class: 'eyebrow' }, 'Board cleared'), h('h1', { class: 'big' }, topName(S, J.totals) + ' wins the board'), gainList(S, J.totals, 8));
     if (J.phase === 'board') return h('div', { class: 'jeop' }, jeopBoard(S), h('p', { class: 'status' }, J.picker ? nameOf(S, J.picker) + ' picks the next clue' : 'Pick a category and a value'));
+    if (J.phase === 'wager') return h('div', { class: 'center ddc' }, h('p', { class: 'eyebrow' }, J.cats[J.cur.c] + ' · ' + JEOP_VALUES[J.cur.r]), h('h1', { class: 'huge dd' }, 'Hidden double'),
+      J.dw.pid ? [h('p', { class: 'lead' }, h('b', null, nameOf(S, J.dw.pid)), ' plays this one alone. Bet from 100 to ' + pts(J.dw.max) + '.'), h('p', { class: 'muted foot' }, 'Right wins the bet. Wrong loses it.')]
+        : [h('p', { class: 'lead' }, 'Who picked it? Tap a name.'), h('div', { class: 'chips buzzers' }, S.players.map(p => h('button', { type: 'button', class: 'chip', onclick: () => doHost({ a: 'jeop.who', pid: p.id }) }, p.name)))]);
     return h('div', { class: 'jclue' },
-      h('p', { class: 'eyebrow' }, J.cats[J.cur.c] + ' · ' + J.cur.v),
+      h('p', { class: 'eyebrow' }, J.cats[J.cur.c] + ' · ' + (J.dw ? 'Hidden double for ' + pts(J.cur.v) : J.cur.v)),
       h('h1', { class: 'question' }, J.cur.q),
       J.phase === 'answer'
-        ? h('div', { class: 'buzzbox won' }, h('span', null, 'Answer'), h('b', null, J.ans), h('span', null, J.last && J.last.ok ? nameOf(S, J.last.pid) + ' gets ' + J.cur.v : 'Nobody got it'))
+        ? h('div', { class: 'buzzbox won' }, h('span', null, 'Answer'), h('b', null, J.ans), h('span', null, J.last && J.last.ok ? nameOf(S, J.last.pid) + ' gets ' + pts(J.cur.v) : J.dw && J.last ? nameOf(S, J.last.pid) + ' loses ' + pts(J.cur.v) : 'Nobody got it'))
         : h('div', { class: 'buzzbox' + (first ? ' hot' : '') }, first
-          ? [h('span', null, 'First to buzz'), h('b', null, nameOf(S, first)), J.queue.length > 1 ? h('span', { class: 'muted' }, 'Then ' + J.queue.slice(1, 5).map(id => nameOf(S, id)).join(', ')) : null]
+          ? [h('span', null, J.dw ? 'Playing alone for ' + pts(J.cur.v) : 'First to buzz'), h('b', null, nameOf(S, first)), J.queue.length > 1 ? h('span', { class: 'muted' }, 'Then ' + J.queue.slice(1, 5).map(id => nameOf(S, id)).join(', ')) : null]
           : [h('span', null, J.out.length ? 'Still open for everyone else' : Net.state === 'offline' ? 'Shout it out' : 'Buzz in on your phone'), h('b', null, 'Who knows it?')]),
-      J.phase === 'clue' ? h('div', { class: 'chips buzzers' }, S.players.map(p => h('button', { type: 'button', class: 'chip' + (J.out.includes(p.id) ? ' out' : '') + (J.queue.includes(p.id) ? ' in' : ''), onclick: () => doHost({ a: 'jeop.hit', pid: p.id }) }, p.name))) : null,
-      J.phase === 'clue' ? h('p', { class: 'muted note' }, 'No phone, or using a real buzzer? The host taps the name of whoever buzzed.') : null);
+      J.phase === 'clue' && !J.dw ? h('div', { class: 'chips buzzers' }, S.players.map(p => h('button', { type: 'button', class: 'chip' + (J.out.includes(p.id) ? ' out' : '') + (J.queue.includes(p.id) ? ' in' : ''), onclick: () => doHost({ a: 'jeop.hit', pid: p.id }) }, p.name))) : null,
+      J.phase === 'clue' && !J.dw ? h('p', { class: 'muted note' }, 'No phone, or using a real buzzer? The host taps the name of whoever buzzed.') : null);
   }
   if (S.screen === 'scores' || S.screen === 'final') {
     const R = ranked(S), top = Math.max(1, R[0] ? R[0].score : 1);
@@ -2770,7 +2899,7 @@ function renderStage() {
   $('#drawer').hidden = !drawerOpen;
   if (drawerOpen) mount($('#drawer'), h('div', { class: 'panel remote' }, panelView(S, true)));
   updateTimers(); dealShow(S); fxStage(S);
-  const wantConfetti = S.screen === 'final' || (S.screen === 'deal' && S.deal && S.deal.phase === 'done' && S.deal.result.amount >= 4000) || (S.screen === 'trivia' && S.trivia && S.trivia.phase === 'done') || (S.screen === 'feud' && S.feud && S.feud.phase === 'done') || (S.screen === 'jeop' && S.jeop && S.jeop.phase === 'done');
+  const wantConfetti = S.screen === 'final' || (S.screen === 'deal' && S.deal && S.deal.phase === 'done' && S.deal.result.amount >= 4000) || (S.screen === 'trivia' && S.trivia && S.trivia.phase === 'done') || (S.screen === 'feud' && S.feud && S.feud.phase === 'done' && (!S.feud.ff || S.feud.ff.won)) || (S.screen === 'jeop' && S.jeop && S.jeop.phase === 'done');
   if (wantConfetti && !confettiOn) confetti(); confettiOn = wantConfetti;
 }
 
@@ -2836,11 +2965,13 @@ const mixText = L => { const n = [1, 2, 3].map(k => L.filter(x => (x.d || 2) ===
 const surveyAnswers = x => h('ol', { class: 'sans' }, x.a.map(a => h('li', null, h('span', null, a[0]), h('b', null, a[1]))));
 function feudLineup(onStage) {
   const Q = feudQs(), G = feudOn() ? F.feud : null, live = G && G.phase !== 'setup', V = veil.feud;
+  const quick = F.set.ff === '1' && !(G && G.phase === 'fast') ? sect('Fast Final surveys', h('div', { class: 'cards' }, F.set.ffq.map((x, i) => h('article', { class: 'scard' }, h('header', null, h('b', null, 'Quick ' + (i + 1)), dots(x.d)), h('p', { class: 'sq' }, x.q), V ? h('p', { class: 'muted small' }, x.a.length + ' answers') : surveyAnswers(x),
+    h('div', { class: 'p-actions' }, btn('Swap', () => doHost({ a: 'ffq.swap', i }), 'small'), btn('Edit', editItem('feud', x.q), 'small')))))) : null;
   return sect(lineHead(live ? 'The other rounds' : 'Tonight’s surveys', 'feud', G ? null : 'fq.deal'), V ? null : spoil(onStage),
     h('div', { class: 'cards' }, Q.map((x, r) => { const now = live && r === G.r, past = live && r < G.r, mult = feudMult(Q.length, r); if (now) return null; return h('article', { class: 'scard' + (past ? ' past' : '') },
       h('header', null, h('b', null, 'Round ' + (r + 1)), mult > 1 ? h('span', { class: 'mult' }, 'points ×' + mult) : null, dots(x.d), h('span', { class: 'muted small' }, past ? 'Played' : x.c || 'Custom')),
       h('p', { class: 'sq' }, x.q), V ? h('p', { class: 'muted small' }, x.a.length + ' answers') : surveyAnswers(x),
-      feudOpen(r) ? h('div', { class: 'p-actions' }, btn('Swap', () => doHost({ a: 'fq.swap', r }), 'small'), btn('Choose another', () => { edit = { kind: 'feud', i: null, slot: { r } }; efil = { c: '', d: '', s: '' }; rerender(); }, 'small'), btn('Edit', editItem('feud', x.q), 'small')) : null); })));
+      feudOpen(r) ? h('div', { class: 'p-actions' }, btn('Swap', () => doHost({ a: 'fq.swap', r }), 'small'), btn('Choose another', () => { edit = { kind: 'feud', i: null, slot: { r } }; efil = { c: '', d: '', s: '' }; rerender(); }, 'small'), btn('Edit', editItem('feud', x.q), 'small')) : null); })), quick);
 }
 function boardLineup(onStage) {
   const J = F.screen === 'jeop' && F.jeop && F.jeop.phase !== 'done' ? F.jeop : null, B = J ? J.cats : F.set.board, V = veil.jeop, pool = J ? [] : boardPool(), names = B.map(c => c.name);
@@ -2852,14 +2983,18 @@ function boardLineup(onStage) {
         ['Edit', CONTENT.jeop.some(c => c.name === col.name) ? editItem('jeop', col.name) : editItem('trivia', x.q)]]) : null))))));
 }
 // ----- Play tab in the lobby: pick a game, set it up, start it -----
+const twist = (key, title, text, on) => sect('Optional twist', h('b', null, title), seg(on || [['0', 'Off'], ['1', 'On']], F.set[key] || '0', k => setOpt(key, k), '', title), h('p', { class: 'muted small' }, text));
 function gameSetup(onStage) {
   const S1 = [seg(['trivia', 'feud', 'jeop', 'deal'].map(k => [k, GAME_NAME[k].replace('The ', '')]), gtab, k => { gtab = k; picked = ''; rerender(); }, 'tabs', 'Game')];
   if (F.back) S1.unshift(h('div', { class: 'resume' }, h('span', { class: 'grow' }, h('b', null, GAME_NAME[F.back]), ' is paused where you left it.'), btn('Go back to it', () => doHost({ a: 'resume' }), 'small primary')));
   const two = (l, r) => S1.concat(h('div', { class: 'split' }, h('div', { class: 'col' }, l), h('div', { class: 'col' }, r)));
   if (gtab === 'trivia') return two([levelPick('tl', 'hint'), catPick('trivia', 'tc', 'Categories', PRESETS),
-    sect('Length', h('div', { class: 'flds' }, sel('Rounds', 'tr', [2, 3, 4, 5, 6].map(n => [n, n])), sel('Per round', 'tp', [4, 5, 6, 8].map(n => [n, n])), sel('Timer', 'td', [[0, 'Off'], [30, '30 sec'], [45, '45 sec'], [60, '60 sec'], [90, '90 sec']])))], triviaLineup(onStage));
-  if (gtab === 'feud') return two([levelPick('fl', 'fhint'), catPick('feud', 'fc', 'Themes'), sect('Length', h('div', { class: 'flds' }, sel('Rounds', 'fr', [3, 4, 5].map(n => [n, n]))))], feudLineup(onStage));
-  if (gtab === 'jeop') return two([levelPick('jl', 'hint'), sect(null, h('p', { class: 'muted small' }, 'Six categories of five clues, easiest at 200. A new deal mixes pop culture, knowledge, lifestyle and wordplay, and skips categories you have played.'))], boardLineup(onStage));
+    sect('Length', h('div', { class: 'flds' }, sel('Rounds', 'tr', [2, 3, 4, 5, 6].map(n => [n, n])), sel('Per round', 'tp', [4, 5, 6, 8].map(n => [n, n])), sel('Timer', 'td', [[0, 'Off'], [30, '30 sec'], [45, '45 sec'], [60, '60 sec'], [90, '90 sec']]))),
+    twist('tb', 'Double or nothing', (n => 'Once a game, each team can bet a round before it starts. ' + betNeed(n) + ' or more right out of ' + n + ' counts double. Fewer, and they lose that round’s points.')(parseInt(F.set.tp) || 5))], triviaLineup(onStage));
+  if (gtab === 'feud') return two([levelPick('fl', 'fhint'), catPick('feud', 'fc', 'Themes'), sect('Length', h('div', { class: 'flds' }, sel('Rounds', 'fr', [3, 4, 5].map(n => [n, n])))),
+    twist('ff', 'Fast Final', 'After the last round, two winners answer five quick surveys against the clock. ' + FAST.goal + ' points or more wins ' + pts(FAST.bonus) + ' extra for everyone on the team.')], feudLineup(onStage));
+  if (gtab === 'jeop') return two([levelPick('jl', 'hint'), sect(null, h('p', { class: 'muted small' }, 'Six categories of five clues, easiest at 200. A new deal mixes pop culture, knowledge, lifestyle and wordplay, and skips categories you have played.')),
+    twist('jd', 'Hidden doubles', 'A secret clue. Whoever picks it plays alone and bets from 100 up to their board score, or 1,000 if that is more.', [['0', 'Off'], ['1', 'One'], ['2', 'Two']])], boardLineup(onStage));
   return S1.concat(sect('Contestant', h('div', { class: 'names' }, [['random', 'Pick at random']].concat(F.players.map(p => [p.id, p.name])).map(([v, t]) => h('button', { type: 'button', class: 'chip pick' + (F.set.dc === v ? ' on' : ''), 'aria-pressed': String(F.set.dc === v), onclick: () => setOpt('dc', v) }, t))),
     h('p', { class: 'muted small' }, 'No questions to set up. The contestant keeps one of 20 cases, worth ' + money(DEAL_VALUES[0]) + ' to ' + money(DEAL_VALUES[19]) + ', and opens the rest while the Banker makes offers.')));
 }
@@ -2874,18 +3009,34 @@ function triviaLive(S, T, onStage) {
       btn(F.pt.locked[t] ? 'Unlock' : 'Lock', () => doHost({ a: 'pt.lock', t, on: !F.pt.locked[t] }), 'small'), twoStep('ptx' + t, 'Remove', () => doHost({ a: 'pt.remove', t }), 'small danger'))))),
     F.players.length ? sect('Players. Tap to move', h('div', { class: 'names' }, F.players.map(p => h('button', { type: 'button', class: 'pmove', onclick: () => doHost({ a: 'setPT', id: p.id, t: p.pt == null ? 0 : p.pt + 1 }) }, h('span', null, p.name), h('small', null, p.pt == null ? 'No team' : tn(p.pt)))))) : null), h('div', { class: 'col' }, triviaLineup(onStage)));
   const R = T.rounds[T.r], cur = R.qs[T.i], out = [];
+  if (T.phase === 'bet') return [nowCard([h('b', null, 'Round ' + (T.r + 1) + ' of ' + T.rounds.length), h('span', null, R.cat)], h('p', { class: 'sq big1' }, 'Double or nothing?'), h('p', { class: 'muted small' }, S.trivia.need + ' or more right counts double. Fewer, and the round’s points are gone. Teams choose on their phones, or tap for them here.'),
+    h('div', { class: 'p-list' }, teams.map(t => { const used = T.bets[t] != null && T.bets[t] !== T.r, on = T.bets[t] === T.r; return h('button', { type: 'button', class: 'p-ans' + (on ? ' hint' : ''), disabled: used, 'aria-pressed': String(on), onclick: () => doHost({ a: 'trivia.bet', t, on: !on }) }, h('b', { class: 'grow' }, tn(t)), h('b', { class: on ? 'yes' : 'muted' }, on ? 'Double or nothing' : used ? 'Used in round ' + (T.bets[t] + 1) : 'Playing it safe')); }))), triviaLineup(onStage)];
   if (T.phase === 'question' || T.phase === 'mark') out.push(nowCard([h('b', null, 'Round ' + (T.r + 1) + ' of ' + T.rounds.length), h('span', null, R.cat), h('span', null, 'Question ' + (T.i + 1) + ' of ' + R.qs.length)],
     h('p', { class: 'sq big1' }, cur.q), h('p', { class: 'secret' }, cur.a, cur.alt ? h('span', { class: 'muted small' }, ' also ' + cur.alt.join(', ')) : null),
     T.phase === 'question' ? h('div', { class: 'p-list' }, teams.map(t => { const id = 'te-' + T.r + '-' + T.i + '-' + t, a = T.answers[t]; return h('form', { class: 'tarow' + (a ? ' in' : ''), onsubmit: e => { e.preventDefault(); const i = $('#' + id); if (i.value.trim()) doHost({ a: 'trivia.enter', t, text: i.value }); i.value = ''; } },
         h('div', null, h('b', null, tn(t)), h('div', { class: 'small ' + (a ? '' : 'muted') }, a ? '“' + a.text + '” from ' + a.by : 'Nothing yet')), h('input', { id, maxlength: 60, placeholder: 'Type it for them', autocomplete: 'off', 'aria-label': 'Answer for ' + tn(t) }), btn('Set', null, 'small', { type: 'submit' })); }))
       : h('div', { class: 'p-list' }, teams.map(t => h('button', { type: 'button', class: 'p-ans' + (T.marks[t] ? ' hint' : ''), onclick: () => doHost({ a: 'trivia.mark', t }) }, h('span', { class: 'grow' }, h('b', null, tn(t)), h('div', null, T.answers[t] ? T.answers[t].text : 'No answer')), h('b', { class: T.marks[t] ? 'yes' : 'no' }, T.marks[t] ? 'Right' : 'Wrong')))),
     T.phase === 'mark' ? h('p', { class: 'muted small' }, 'Tap a team to flip its mark.') : null, spoil(onStage)));
-  else out.push(sect(T.phase === 'done' ? 'Final scores' : 'Scores after round ' + (T.r + 1), h('div', { class: 'p-list' }, teams.map(t => ({ t, v: T.score[t] })).sort((a, b) => b.v - a.v).map(x => h('div', { class: 'p-claim' }, h('b', { class: 'grow' }, tn(x.t)), h('b', { class: 'yes' }, x.v))))));
+  else out.push(betResults(S.trivia), sect(T.phase === 'done' ? 'Final scores' : 'Scores after round ' + (T.r + 1), h('div', { class: 'p-list' }, teams.map(t => ({ t, v: T.score[t] })).sort((a, b) => b.v - a.v).map(x => h('div', { class: 'p-claim' }, h('b', { class: 'grow' }, tn(x.t)), h('b', { class: 'yes' }, x.v))))));
   if (T.phase !== 'done') out.push(triviaLineup(false));
   return out;
 }
+function fastLive(S, G, onStage) {
+  const X = G.ff, who = k => X.pids[k] ? nameOf(S, X.pids[k]) : 'Player ' + (k + 1), A = X.ans[X.k], team = F.players.filter(p => p.team === X.team);
+  const said = (x, j) => x ? x.i >= 0 ? X.qs[j].a[x.i][0] + ' (' + X.qs[j].a[x.i][1] + ')' : 'Not on the list (0)' : 'No answer yet';
+  if (X.step === 'pick') return nowCard([h('b', null, 'Fast Final'), h('span', null, TEAM[X.team])], h('p', { class: 'sq big1' }, 'Who plays? Tap two names'),
+    G.score[0] === G.score[1] ? seg([[0, TEAM[0]], [1, TEAM[1]]], X.team, t => doHost({ a: 'ff.team', team: t }), '', 'Team') : null,
+    team.length ? h('div', { class: 'names' }, team.map(p => { const k = X.pids.indexOf(p.id); return h('button', { type: 'button', class: 'pmove' + (k >= 0 ? ' hint' : ''), onclick: () => doHost({ a: 'ff.who', pid: p.id }) }, h('span', null, p.name), k >= 0 ? h('small', null, k ? 'Second' : 'First') : null); })) : h('p', { class: 'muted small' }, 'No names on this team, so it runs as Player 1 and Player 2.'),
+    h('p', { class: 'muted small' }, 'Send the second player out of earshot. Then start the clock and read the first question out loud. Tap the answer you hear and the next question comes up.'));
+  const open = X.cur >= 0 && ['run', 'show'].includes(X.step), pick = open ? [h('p', { class: 'sq big1' }, X.qs[X.cur].q), h('div', { class: 'answers' }, X.qs[X.cur].a.map((x, i) => { const dup = X.k === 1 && X.ans[0][X.cur] && X.ans[0][X.cur].i === i; return h('button', { type: 'button', class: 'p-ans fa' + (A[X.cur] && A[X.cur].i === i ? ' hint' : '') + (dup ? ' done' : ''), onclick: () => doHost({ a: 'ff.ans', i }) }, h('span', { class: 'grow' }, x[0]), dup ? h('span', { class: 'fs' }, 'Taken') : null, h('b', null, x[1])); })),
+    h('div', { class: 'two' }, btn('Not on the list', () => doHost({ a: 'ff.ans', i: -1 }), 'danger grow'), X.step === 'run' ? btn('Pass', () => doHost({ a: 'ff.pass' }), 'grow') : null)] : null;
+  return nowCard([h('b', null, 'Fast Final'), h('span', null, who(X.k)), X.step === 'run' ? timerEl(X) : h('span', null, 'Total ', h('b', null, S.feud.ff.total), ' of ' + FAST.goal)],
+    X.step === 'ready' ? h('p', { class: 'sq big1' }, 'Bring ' + who(1) + ' back in. The TV hides ' + who(0) + '’s answers.') : null, X.step === 'show' && !open ? h('p', { class: 'muted small' }, 'Show the answers one at a time. Tapped the wrong one? Tap its row below to fix it before it shows.') : null, pick,
+    X.step === 'ready' ? null : h('div', { class: 'p-list' }, X.qs.map((x, j) => h('button', { type: 'button', class: 'p-ans ffl' + (j === X.cur ? ' hint' : '') + (X.step === 'show' && j < X.shown ? ' shown' : ''), disabled: X.step === 'show' && j < X.shown, onclick: () => doHost({ a: 'ff.at', i: j }) }, h('span', { class: 'fi' }, j + 1), h('span', { class: 'grow' }, x.q, h('b', { class: A[j] ? '' : 'muted' }, said(A[j], j)))))), spoil(onStage));
+}
 function feudLive(S, G, onStage) {
-  if (G.phase === 'done') return sect('Final score', h('div', { class: 'p-list' }, [0, 1].map(t => h('div', { class: 'p-claim' }, h('b', { class: 'grow' }, TEAM[t]), h('b', { class: 'yes' }, G.score[t])))));
+  if (G.phase === 'fast') return fastLive(S, G, onStage);
+  if (G.phase === 'done') return sect('Final score', h('div', { class: 'p-list' }, [0, 1].map(t => h('div', { class: 'p-claim' }, h('b', { class: 'grow' }, TEAM[t]), h('b', { class: 'yes' }, G.score[t])))), G.ff ? h('p', null, 'Fast Final: ' + G.ff.total + ' of ' + FAST.goal + '. ' + TEAM[G.ff.team] + ' got ' + pts(G.ff.each) + ' more each.') : null);
   if (G.phase === 'setup') return h('div', { class: 'split' }, h('div', { class: 'col' }, sect('Teams. Tap a name to switch', h('div', { class: 'duo' }, [0, 1].map(t => h('div', { class: 'scard side' + t }, h('header', null, h('b', null, TEAM[t])), F.players.filter(p => p.team === t).map(p => h('button', { type: 'button', class: 'pmove', onclick: () => doHost({ a: 'setTeam', id: p.id, team: 1 - t }) }, p.name))))),
       F.players.some(p => p.team == null) ? h('div', { class: 'names' }, F.players.filter(p => p.team == null).map(p => h('button', { type: 'button', class: 'pmove', onclick: () => doHost({ a: 'setTeam', id: p.id, team: 0 }) }, h('span', null, p.name), h('small', null, 'No team')))) : null)), h('div', { class: 'col' }, feudLineup(onStage)));
   const src = G.qs[G.r], mult = feudMult(G.n, G.r), live = ['faceoff', 'play', 'steal'].includes(G.phase), g = G.guess, hit = g && g.m >= 0 && !G.rev[g.m] ? src.a[g.m] : null;
@@ -2898,12 +3049,16 @@ function feudLive(S, G, onStage) {
     h('div', { class: 'two' }, live ? btn(G.phase === 'steal' ? 'Steal fails ✕' : 'Strike ✕', () => doHost({ a: 'feud.strike' }), 'danger grow') : !G.rev.every(Boolean) ? btn('Show the rest on the TV', () => doHost({ a: 'feud.revealAll' }), 'grow') : null,
       G.undo ? btn('Undo last tap', () => doHost({ a: 'feud.undo' }), 'grow') : null), live ? h('p', { class: 'muted small' }, 'Tap an answer to show it on the TV.') : null, spoil(onStage)), feudLineup(false)];
 }
+const wagerForm = (max, go, bare) => [h('form', { class: 'addrow', onsubmit: e => { e.preventDefault(); const n = parseInt($('#wager').value); if (n > 0) go(n); } }, h('input', { id: 'wager', type: 'number', inputmode: 'numeric', min: 100, max, step: 1, placeholder: 'Any amount to ' + pts(max), autocomplete: 'off', 'aria-label': 'Bet' }), btn('Bet it', null, 'primary', { type: 'submit' })),
+  bare ? null : h('div', { class: 'two' }, [...new Set([500, 1000, max])].map(n => btn(n === max ? 'All in, ' + pts(n) : pts(n), () => go(n), 'grow')))];
 function jeopLive(S, J, onStage) {
   if (J.phase === 'done') return sect('Final', gainList(S, J.totals, 9));
   if (J.phase === 'board') return [sect('Pick the clue' + (J.picker ? '. ' + nameOf(S, J.picker) + ' chooses' : ''), h('div', { class: 'cards' }, J.cats.map((col, c) => h('article', { class: 'scard' }, h('header', null, h('b', null, col.name)), h('div', { class: 'vals' }, JEOP_VALUES.map((v, r) => h('button', { type: 'button', class: 'jtile' + (J.done[c][r] ? ' gone' : ''), disabled: J.done[c][r], onclick: () => doHost({ a: 'jeop.pick', c, r }) }, v))))))), boardLineup(onStage)];
   const cl = J.cats[J.cur.c].clues[J.cur.r];
-  return nowCard([h('b', null, J.cats[J.cur.c].name), h('span', null, JEOP_VALUES[J.cur.r] + ' points')], h('p', { class: 'sq big1' }, cl.q), h('p', { class: 'secret' }, cl.a),
-    J.phase === 'clue' ? [h('h4', null, J.queue.length ? nameOf(S, J.queue[0]) + ' buzzed first' : 'Who buzzed? Tap a name'), h('div', { class: 'names' }, F.players.map(p => h('button', { type: 'button', class: 'pmove' + (J.out.includes(p.id) ? ' done' : '') + (J.queue[0] === p.id ? ' hint' : ''), disabled: J.out.includes(p.id) || J.queue.includes(p.id), onclick: () => doHost({ a: 'jeop.hit', pid: p.id }) }, h('span', null, p.name), J.queue.includes(p.id) ? h('small', null, '#' + (J.queue.indexOf(p.id) + 1)) : J.out.includes(p.id) ? h('small', null, 'Missed') : null)))] : h('p', null, J.last && J.last.ok ? nameOf(S, J.last.pid) + ' got it.' : 'Nobody got it.'), spoil(onStage));
+  if (J.phase === 'wager') { const max = J.dw.pid ? wagerMax(J.dw.pid) : 0; return nowCard([h('b', null, 'Hidden double'), h('span', null, J.cats[J.cur.c].name)], h('p', { class: 'sq big1' }, J.dw.pid ? nameOf(S, J.dw.pid) + ' bets from 100 to ' + pts(max) : 'Who picked it? Tap a name'),
+    J.dw.pid ? wagerForm(max, n => doHost({ a: 'jeop.wager', amt: n }), true) : null, h('div', { class: 'names' }, F.players.map(p => h('button', { type: 'button', class: 'pmove' + (J.dw.pid === p.id ? ' hint' : ''), onclick: () => doHost({ a: 'jeop.who', pid: p.id }) }, p.name))), h('p', { class: 'muted small' }, 'Only this player answers. The clue shows once the bet is in.')); }
+  return nowCard([h('b', null, J.cats[J.cur.c].name), h('span', null, J.dw ? 'Hidden double for ' + pts(J.dw.amt) : JEOP_VALUES[J.cur.r] + ' points')], h('p', { class: 'sq big1' }, cl.q), h('p', { class: 'secret' }, cl.a),
+    J.phase === 'clue' && J.dw ? h('h4', null, nameOf(S, J.dw.pid) + ' is playing alone') : J.phase === 'clue' ? [h('h4', null, J.queue.length ? nameOf(S, J.queue[0]) + ' buzzed first' : 'Who buzzed? Tap a name'), h('div', { class: 'names' }, F.players.map(p => h('button', { type: 'button', class: 'pmove' + (J.out.includes(p.id) ? ' done' : '') + (J.queue[0] === p.id ? ' hint' : ''), disabled: J.out.includes(p.id) || J.queue.includes(p.id), onclick: () => doHost({ a: 'jeop.hit', pid: p.id }) }, h('span', null, p.name), J.queue.includes(p.id) ? h('small', null, '#' + (J.queue.indexOf(p.id) + 1)) : J.out.includes(p.id) ? h('small', null, 'Missed') : null)))] : h('p', null, J.last && J.last.ok ? nameOf(S, J.last.pid) + ' got it.' : 'Nobody got it.'), spoil(onStage));
 }
 function dealLive(S, D) {
   return nowCard([h('b', null, nameOf(S, D.pid)), D.own != null ? h('span', null, 'Holds case ' + (D.own + 1)) : null, F.deal.offers.length ? h('span', null, 'Last offer ' + money(F.deal.offers[F.deal.offers.length - 1].amt)) : null],
@@ -3044,9 +3199,16 @@ function phoneView(S) {
         h('p', { class: 'muted small' }, P.locked[mine] ? 'Locked. Nobody else can join.' : own ? 'Lock the team once everyone is in.' : 'Waiting for the host to start.'),
         btn('Leave this team', () => send({ a: 'pt.leave' }), 'quiet'));
     }
-    else if (T.phase === 'roundEnd' || T.phase === 'done') wait(tn(mine) + ' has ' + (T.score[mine] || 0), T.phase === 'done' ? (T.gains && T.gains[PID] ? 'You earned +' + pts(T.gains[PID]) : 'Trivia is over.') : 'Next round coming up.');
+    else if (T.phase === 'bet') {
+      const used = T.bets[mine] != null && T.bets[mine] !== T.r, on = T.bets[mine] === T.r;
+      body.push(h('p', { class: 'eyebrow' }, tn(mine) + ' · round ' + (T.r + 1) + ' of ' + T.nr), h('h2', { class: 'pq' }, T.cat), h('p', { class: 'dbl' }, used ? 'You used your bet in round ' + (T.bets[mine] + 1) + '.' : 'Double or nothing?'),
+        used ? null : [h('p', { class: 'muted' }, 'Get at least ' + T.need + ' of ' + T.per + ' right and this round counts double. Miss that and you lose the round’s points. One bet per game.'),
+          btn(on ? 'You’re in: double or nothing' : 'Double or nothing', () => { hum(50); send({ a: 'trivia.bet', on: true }); }, 'block tall' + (on ? ' primary' : '')), btn('Play it safe', () => send({ a: 'trivia.bet', on: false }), 'block tall' + (on ? '' : ' primary'))],
+        h('p', { class: 'muted small' }, 'Anyone on the team can change this until the round starts.'));
+    }
+    else if (T.phase === 'roundEnd' || T.phase === 'done') wait(tn(mine) + ' has ' + (T.score[mine] || 0), T.phase === 'done' ? (T.gains && T.gains[PID] ? 'You earned +' + pts(T.gains[PID]) : 'Trivia is over.') : T.out && T.out[mine] ? (T.out[mine].win ? 'Your bet paid off: ' + T.out[mine].n + ' counted double.' : 'The bet missed. This round’s points are gone.') : 'Next round coming up.');
     else {
-      body.push(h('div', { class: 'p-q' }, h('span', { class: 'eyebrow' }, tn(mine) + ' · ' + T.cat + ' · ' + (T.i + 1) + ' of ' + T.per), T.phase === 'question' && T.endsAt ? timerEl(T) : null), h('h2', { class: 'pq' }, T.q));
+      body.push(h('div', { class: 'p-q' }, h('span', { class: 'eyebrow' }, tn(mine) + ' · ' + T.cat + ' · ' + (T.i + 1) + ' of ' + T.per), T.phase === 'question' && T.endsAt ? timerEl(T) : null), betOn(T, mine) ? h('p', { class: 'dbl small' }, 'Double or nothing: ' + (T.rs[mine] || 0) + ' right so far, need ' + T.need) : null, h('h2', { class: 'pq' }, T.q));
       if (T.phase === 'question') body.push(
         h('form', { class: 'guessform', onsubmit: e => { e.preventDefault(); const i = $('#tans'); if (!i.value.trim()) return; clearTimeout(draftTimer); send({ a: 'trivia.answer', text: i.value }); i.value = ''; } },
           h('input', { id: 'tans', maxlength: 60, placeholder: 'Type your answer', autocomplete: 'off', 'aria-label': 'Your answer',
@@ -3060,7 +3222,14 @@ function phoneView(S) {
     const myTeam = me.team != null ? TEAM[me.team] : 'no team yet';
     const canGuess = G.phase === 'play' ? me.team === G.turn : G.phase === 'steal' ? me.team === 1 - G.turn : G.phase === 'faceoff' ? !!G.buzz && G.buzz.pid === PID : false;
     body.push(h('p', { class: 'eyebrow team t' + me.team }, 'You are on ' + myTeam));
-    if (G.phase === 'setup') wait('Feud is up next', 'Find your teammates.');
+    if (G.ff && G.phase === 'fast') {
+      const X = G.ff, k = X.pids.indexOf(PID), nm = nameOf(S, X.pids[X.k]);
+      if (k === 1 && X.k === 0) wait('You play second', 'Step out of earshot, and no peeking at the TV. The host will call you back.');
+      else if (k === X.k && X.step !== 'show') wait(X.step === 'run' ? 'Say it out loud' : 'You’re up', X.step === 'run' ? 'First thing you think of. Say “pass” to come back to one.' : 'Five quick surveys. The clock starts when the host does.');
+      else if (X.step === 'run') body.push(h('p', { class: 'muted' }, (X.pids[X.k] ? nm : 'Player ' + (X.k + 1)) + ' is answering. No helping.'), h('h2', { class: 'pq' }, X.q));
+      else wait(X.total + ' of ' + X.goal, 'Fast Final. Watch the TV.');
+    }
+    else if (G.phase === 'setup') wait('Feud is up next', 'Find your teammates.');
     else if (G.phase === 'done') wait(G.gains && G.gains[PID] ? '+' + pts(G.gains[PID]) + ' points' : 'Feud is over', G.score[0] + ' to ' + G.score[1]);
     else {
       body.push(h('h2', { class: 'pq' }, G.q));
@@ -3075,12 +3244,17 @@ function phoneView(S) {
     }
   } else if (S.screen === 'jeop' && S.jeop) {
     const J = S.jeop, pos = J.queue.indexOf(PID);
-    if (J.phase === 'done') wait('Board cleared', signed((J.totals || {})[PID] || 0) + ' points from the board');
+    if (J.phase === 'wager') {
+      if (J.dw.pid === PID) body.push(h('p', { class: 'eyebrow' }, 'Hidden double · ' + J.cats[J.cur.c]), h('h2', { class: 'pq' }, 'How much will you bet?'), h('p', { class: 'muted' }, 'You play this one alone. Right wins the bet, wrong loses it. Up to ' + pts(J.dw.max) + '.'), wagerForm(J.dw.max, n => { hum(50); send({ a: 'jeop.wager', amt: n }); }));
+      else wait('Hidden double', J.dw.pid ? nameOf(S, J.dw.pid) + ' is placing a bet.' : 'Watch the TV.');
+    }
+    else if (J.phase === 'done') wait('Board cleared', signed((J.totals || {})[PID] || 0) + ' points from the board');
     else if (J.phase === 'board') wait(J.picker === PID ? 'You pick the next clue' : 'Watch the board', J.picker === PID ? 'Call out a category and a value.' : 'Buzz when the clue appears.');
     else {
       body.push(h('p', { class: 'eyebrow' }, J.cats[J.cur.c] + ' · ' + J.cur.v), h('h2', { class: 'pq' }, J.cur.q));
-      if (J.phase === 'answer') body.push(h('p', { class: 'verdict' + (J.last && J.last.ok && J.last.pid === PID ? ' good' : '') }, J.last && J.last.ok ? (J.last.pid === PID ? 'Correct. +' + J.cur.v : nameOf(S, J.last.pid) + ' got it.') : 'Nobody got it.'), h('p', { class: 'muted' }, 'Answer: ' + J.ans));
+      if (J.phase === 'answer') body.push(h('p', { class: 'verdict' + (J.last && J.last.ok && J.last.pid === PID ? ' good' : '') }, J.last && J.last.ok ? (J.last.pid === PID ? 'Correct. +' + J.cur.v : nameOf(S, J.last.pid) + ' got it.') : J.dw && J.last ? (J.last.pid === PID ? 'You lose ' : nameOf(S, J.last.pid) + ' loses ') + pts(J.cur.v) + '.' : 'Nobody got it.'), h('p', { class: 'muted' }, 'Answer: ' + J.ans));
       else if (J.out.includes(PID)) wait('Locked out', 'You had your shot at this one.');
+      else if (J.dw) wait(pos === 0 ? 'Playing for ' + pts(J.cur.v) : nameOf(S, J.dw.pid) + ' plays for ' + pts(J.cur.v), pos === 0 ? 'Say your answer out loud.' : 'No buzzing on this one.');
       else if (pos === 0) wait('You buzzed first', 'Say your answer out loud.');
       else if (pos > 0) wait('You are #' + (pos + 1) + ' in line', 'You are up if the answers ahead of you miss.');
       else body.push(h('button', { class: 'buzzer', type: 'button', onclick: () => { hum(50); send({ a: 'jeop.buzz' }); } }, 'BUZZ'));
@@ -3158,6 +3332,9 @@ function startStage(state) {
     if (F.screen === 'trivia' && T && T.phase === 'question' && T.endsAt) timerSound(T);
     if (F.screen === 'trivia' && T && T.phase === 'question' && T.endsAt && Date.now() >= T.endsAt) hostAct({ a: 'trivia.lock' });
     if (F.screen === 'deal' && F.deal && F.deal.phase === 'opening' && Date.now() - F.deal.last.at >= DEAL_OPEN) { dealOpened(); commit(); }
+    const X = F.screen === 'feud' && F.feud && F.feud.phase === 'fast' ? F.feud.ff : null;
+    if (X && X.step === 'run') { if (Date.now() >= X.endsAt) { fastStop(); commit(); } else timerSound(X); }
+    if (X && X.step === 'show' && X.paid < X.shown && Date.now() - X.shownAt > 950) { fastPay(); commit(); }
     const G = F.feud; // clear the strike overlay once it has had its moment
     if (F.screen === 'feud' && G && G.last && G.last.type === 'strike' && !fresh(G.last, 1300) && $('.bigx')) renderStage();
   }, 250);
