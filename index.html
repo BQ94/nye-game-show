@@ -406,6 +406,7 @@ button.case:hover{background:#8beeff;transform:translateY(-.08em)}button.case:ac
     <div id="bar-actions"></div>
     <button class="btn small quiet" id="btn-mute" type="button">Sound on</button>
     <button class="btn small quiet" id="btn-full" type="button">Full screen</button>
+    <button class="btn small" id="btn-wake" type="button" hidden>Screen may sleep</button>
     <button class="btn small quiet" id="btn-tv" type="button">Hide these buttons</button>
     <button class="btn small" id="btn-panel" type="button">Host panel</button>
   </footer>
@@ -1470,18 +1471,44 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 // Replace a region's content but keep what people typed and where the cursor is.
+// A button must not be rebuilt between the press and the click, so updates wait for the finger to lift.
+const Press = { on: null, t: 0, wait: new Map(),
+  flush() { const L = [...this.wait]; this.wait.clear(); L.forEach(([root, nodes]) => mount(root, ...nodes)); },
+  end() { clearTimeout(this.t); this.on = null; this.flush(); } };
+document.addEventListener('pointerdown', e => { Press.on = e.target; clearTimeout(Press.t); Press.t = setTimeout(() => Press.end(), 1500); }, true);
+document.addEventListener('pointerup', () => { clearTimeout(Press.t); Press.t = setTimeout(() => Press.end(), 80); }, true);
+document.addEventListener('pointercancel', () => Press.end(), true);
+document.addEventListener('click', () => { Press.on = null; clearTimeout(Press.t); Press.t = setTimeout(() => Press.end(), 0); }, true);
+// While someone is typing, swap everything around the box but leave the box itself: a phone keyboard closes if it is replaced.
+function mountAround(root, act, L) {
+  const box = document.createElement('div'); box.append(...L);
+  const twin = act.id && act.matches('input,textarea') && [...box.querySelectorAll(act.tagName)].find(x => x.id === act.id); if (!twin) return [...box.childNodes];
+  const A = [], B = []; for (let x = act; x !== root; x = x.parentNode) A.unshift(x); for (let x = twin; x !== box; x = x.parentNode) B.unshift(x);
+  if (A.length !== B.length || A.some((x, i) => x.tagName !== B[i].tagName)) return [...box.childNodes];
+  let P = root, Q = box;
+  A.forEach((x, i) => {
+    const y = B[i]; [...P.childNodes].forEach(n => { if (n !== x) n.remove(); });
+    while (Q.firstChild !== y) P.insertBefore(Q.firstChild, x); while (y.nextSibling) P.appendChild(y.nextSibling);
+    [...x.attributes].forEach(a => { if (!y.hasAttribute(a.name) && a.name !== 'value') x.removeAttribute(a.name); }); [...y.attributes].forEach(a => { if (a.name !== 'value' && x.getAttribute(a.name) !== a.value) x.setAttribute(a.name, a.value); });
+    P = x; Q = y;
+  });
+  return null;
+}
 function mount(root, ...nodes) {
   if (!root) return;
+  Press.wait.delete(root); if (Press.on && root.contains(Press.on)) { Press.wait.set(root, nodes); return; }
   const act = document.activeElement;
   const fid = act && root.contains(act) ? act.id : '';
   const sel = fid && act.setSelectionRange ? [act.selectionStart, act.selectionEnd] : null;
   const vals = {};
   root.querySelectorAll('input,select,textarea').forEach(i => { if (i.id) vals[i.id] = i.value; });
-  root.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
-  for (const id in vals) { const i = document.getElementById(id); if (i && root.contains(i)) i.value = vals[id]; }
-  if (fid) {
+  let L = nodes.flat(Infinity).filter(Boolean);
+  if (fid) L = mountAround(root, act, L);
+  if (L) root.replaceChildren(...L);
+  for (const id in vals) { const i = document.getElementById(id); if (i && root.contains(i) && i.value !== vals[id]) i.value = vals[id]; }
+  if (fid && L) {
     const i = document.getElementById(fid);
-    if (i) { i.focus(); if (sel) try { i.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
+    if (i) { i.focus({ preventScroll: true }); if (sel) try { i.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
   }
 }
 const rid = (n, abc = 'abcdefghjkmnpqrstuvwxyz23456789') => Array.from({ length: n }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
@@ -1842,6 +1869,7 @@ function ptRemove(t) {
   return true;
 }
 function triviaStartQ() { const T = F.trivia; F.used.trivia.push(T.rounds[T.r].qs[T.i].q); T.answers = {}; T.drafts = {}; T.marks = {}; T.endsAt = T.dur ? Date.now() + T.dur * 1000 : 0; T.phase = 'question'; Snd.tick(); }
+const triviaAt = T => T.phase + T.r + '.' + T.i;
 function triviaLock() {
   const T = F.trivia; if (!T || T.phase !== 'question') return;
   const cur = T.rounds[T.r].qs[T.i], N = F.pt.names.length;
@@ -1850,7 +1878,8 @@ function triviaLock() {
     if (d) T.answers[t] = { text: d.d.text, by: d.p.name, auto: true };
   }
   for (let t = 0; t < N; t++) T.marks[t] = !!(T.answers[t] && triviaRight(T.answers[t].text, cur));
-  T.phase = 'mark'; if (T.endsAt && Date.now() >= T.endsAt) Snd.timeup();
+  T.phase = Net.state === 'offline' ? 'mark' : 'check';   // the host marks in private first; with no phones there is no private screen
+  if (T.endsAt && Date.now() >= T.endsAt) Snd.timeup();
 }
 // Double or nothing: once a game, a team can bet a round before it starts. Most of it right counts double; otherwise that round's points are gone.
 const betNeed = n => Math.max(1, Math.ceil(n * 0.6));
@@ -2085,22 +2114,24 @@ function hostAct(m) {
     case 'tv': F.tv = !!m.on; break;
     case 'setup': F.setupSeen = !!m.seen; if (m.tv != null) F.tv = !!m.tv; break;
     case 'trivia.go':
-      if (!T) return;
+      if (!T || (m.at && m.at !== triviaAt(T))) return;   // a second tap on a button that has already done its job
       if (T.phase === 'setup') { 
         if (!F.pt.names.length) F.pt = { names: ['Team 1', 'Team 2'], owner: [null, null], locked: [false, false] };   // never leave the start button doing nothing
         if (!F.players.some(p => p.pt != null)) shuffle(F.players).forEach((p, k) => { p.pt = k % F.pt.names.length; });
         T.score = F.pt.names.map(() => 0); T.bets = F.pt.names.map(() => null); triviaRound0(); }
       else if (T.phase === 'bet') triviaStartQ();
       else if (T.phase === 'question') triviaLock();
+      else if (T.phase === 'check') T.phase = 'mark';
       else if (T.phase === 'mark') triviaNext(true);
       else if (T.phase === 'roundEnd') { if (T.r + 1 < T.rounds.length) { T.r++; T.i = 0; triviaRound0(); } else triviaFinish(); }
       else return;
       break;
     case 'trivia.bet': if (!triviaBet(parseInt(m.t), !!m.on)) return; break;
     case 'trivia.lock': if (!T || T.phase !== 'question') return; triviaLock(); break;
-    case 'trivia.mark': { const t = parseInt(m.t); if (!T || T.phase !== 'mark' || !(t >= 0 && t < F.pt.names.length)) return; T.marks[t] = !T.marks[t]; break; }
+    case 'trivia.show': if (!T || T.phase !== 'check') return; T.phase = 'mark'; break;
+    case 'trivia.mark': { const t = parseInt(m.t); if (!T || !['check', 'mark'].includes(T.phase) || !(t >= 0 && t < F.pt.names.length)) return; T.marks[t] = !T.marks[t]; break; }
     case 'trivia.enter': { const t = parseInt(m.t), text = str(m.text, 60); if (!T || T.phase !== 'question' || !(t >= 0 && t < F.pt.names.length) || !text) return; T.answers[t] = { text, by: 'the host' }; break; }
-    case 'trivia.skip': if (!T || !['question', 'mark'].includes(T.phase)) return; T.marks = {}; triviaNext(false); break;
+    case 'trivia.skip': if (!T || !['question', 'check', 'mark'].includes(T.phase)) return; T.marks = {}; triviaNext(false); break;
 
     case 'feud.start': {
       dealFeud(true); F.feud = null; const qs = clone(F.set.fq).map(({ pin, ...x }) => x), n = qs.length;
@@ -2331,8 +2362,9 @@ function publicView() {
   const T = F.trivia, G = F.feud, D = F.deal, J = F.jeop;
   if (F.screen === 'trivia' && T) {
     const R = T.rounds[T.r], cur = R.qs[T.i];
-    S.trivia = { phase: T.phase, r: T.r, nr: T.rounds.length, i: T.i, per: R.qs.length, cat: R.cat, cats: T.rounds.map(x => x.cat), score: T.score, dur: T.dur, gains: T.gains, dbl: !!T.dbl, bets: T.bets || [], rs: T.rs || [], out: T.out || null, need: betNeed(['bet', 'question', 'mark'].includes(T.phase) ? (T.asked || 0) + R.qs.length - T.i : T.asked || 1) };
+    S.trivia = { phase: T.phase, r: T.r, nr: T.rounds.length, i: T.i, per: R.qs.length, cat: R.cat, cats: T.rounds.map(x => x.cat), score: T.score, dur: T.dur, gains: T.gains, dbl: !!T.dbl, bets: T.bets || [], rs: T.rs || [], out: T.out || null, need: betNeed(['bet', 'question', 'check', 'mark'].includes(T.phase) ? (T.asked || 0) + R.qs.length - T.i : T.asked || 1) };
     if (T.phase === 'question') Object.assign(S.trivia, { q: cur.q, endsAt: T.endsAt, answers: T.answers });
+    if (T.phase === 'check') Object.assign(S.trivia, { q: cur.q, answers: T.answers });   // no answer and no marks leave the host yet
     if (T.phase === 'mark') Object.assign(S.trivia, { q: cur.q, ans: cur.a, answers: T.answers, marks: T.marks });
   }
   if (F.screen === 'feud' && G) {
@@ -2577,13 +2609,14 @@ function actionsFor(S) {
     add('Crown the champion', { a: 'goto', screen: 'final' });
   } else if (S.screen === 'trivia' && T) {
     const lastQ = T.i + 1 >= T.per;
-    if (T.phase === 'setup') add(F.pt.names.length ? (T.dbl ? 'Teams are ready' : 'Start round 1') : 'Make 2 teams and start', { a: 'trivia.go' }, 'primary');
-    if (T.phase === 'bet') add('Start round ' + (T.r + 1), { a: 'trivia.go' }, 'primary');
-    if (T.phase === 'question') add('Lock answers', { a: 'trivia.go' }, 'primary');
-    if (T.phase === 'mark') add(lastQ ? 'Give points, end round' : 'Give points, next question', { a: 'trivia.go' }, 'primary');
+    if (T.phase === 'setup') add(F.pt.names.length ? (T.dbl ? 'Teams are ready' : 'Start round 1') : 'Make 2 teams and start', { a: 'trivia.go', at: triviaAt(T) }, 'primary');
+    if (T.phase === 'bet') add('Start round ' + (T.r + 1), { a: 'trivia.go', at: triviaAt(T) }, 'primary');
+    if (T.phase === 'question') add('Lock answers', { a: 'trivia.lock' }, 'primary');
+    if (T.phase === 'check') add('Show the answer', { a: 'trivia.show' }, 'primary');
+    if (T.phase === 'mark') add(lastQ ? 'Give points, end round' : 'Give points, next question', { a: 'trivia.go', at: triviaAt(T) }, 'primary');
     if (T.phase === 'question') add('Swap question', { a: 'trivia.swap' }, 'quiet');
-    if (T.phase === 'question' || T.phase === 'mark') add('Skip, no points', { a: 'trivia.skip' }, 'quiet');
-    if (T.phase === 'roundEnd') add(T.r + 1 < T.nr ? (T.dbl ? 'On to round ' : 'Start round ') + (T.r + 2) : 'Final trivia scores', { a: 'trivia.go' }, 'primary');
+    if (['question', 'check', 'mark'].includes(T.phase)) add('Skip, no points', { a: 'trivia.skip' }, 'quiet');
+    if (T.phase === 'roundEnd') add(T.r + 1 < T.nr ? (T.dbl ? 'On to round ' : 'Start round ') + (T.r + 2) : 'Final trivia scores', { a: 'trivia.go', at: triviaAt(T) }, 'primary');
     if (T.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
     add(T.phase === 'done' ? 'Back to lobby' : 'End trivia', { a: 'goto', screen: 'lobby' }, T.phase === 'done' ? '' : 'quiet');
   } else if (S.screen === 'feud' && G) {
@@ -2622,7 +2655,10 @@ function actionsFor(S) {
   } else if (S.screen === 'final') add('Back to lobby', { a: 'goto', screen: 'lobby' }, 'primary');
   return A;
 }
-const actionButtons = S => actionsFor(S).map(x => btn(x.label, () => doHost(x.cmd), x.cls));
+// In trivia a new main button ignores taps for a moment: it sits where Lock or Show just was.
+let mainKey = '', mainAt = 0;
+function tapMain(A) { const k = A.filter(x => /primary/.test(x.cls)).map(x => x.label).join('|'); if (k !== mainKey) { mainKey = k; mainAt = Date.now(); } return A.map(x => /primary/.test(x.cls) ? Object.assign({}, x, { go: () => { if (!/^trivia/.test(x.cmd.a) || Date.now() - mainAt > 450) doHost(x.cmd); } }) : Object.assign({}, x, { go: () => doHost(x.cmd) })); }
+const actionButtons = S => tapMain(actionsFor(S)).map(x => btn(x.label, x.go, x.cls));
 
 // ---------- Views shared by the TV and (in part) phones ----------
 function teamStandings(S) {
@@ -2702,7 +2738,7 @@ let fxPrev = null, enterAt = 0, enterTimer = 0;
 const isGame = k => k in GAME_NAME;
 function fxState(S) {
   const T = S.trivia, G = S.feud, D = S.deal, J = S.jeop, s = S.screen; let view = s, kind = s;
-  if (s === 'trivia' && T) { kind = T.phase === 'question' ? 'q' : T.phase; view = kind + (['q', 'mark', 'roundEnd'].includes(kind) ? T.r + '.' + (kind === 'roundEnd' ? '' : T.i) : ''); }
+  if (s === 'trivia' && T) { kind = T.phase === 'question' ? 'q' : T.phase; view = kind + (['q', 'check', 'mark', 'roundEnd'].includes(kind) ? T.r + '.' + (kind === 'roundEnd' ? '' : T.i) : ''); }
   if (s === 'feud' && G) { kind = ['setup', 'done'].includes(G.phase) ? G.phase : G.phase === 'fast' ? 'fast' : 'round'; view = kind + (kind === 'round' ? G.r : kind === 'fast' ? G.ff.step + G.ff.k + (G.ff.step === 'run' ? '.' + G.ff.cur : '') : ''); }
   if (s === 'jeop' && J) { const first = J.phase === 'board' && !J.done.some(c => c.some(Boolean)); kind = J.phase === 'board' ? (first ? 'board0' : 'board') : J.phase; view = kind + (J.cur ? J.cur.c + '.' + J.cur.r : ''); }
   if (s === 'deal' && D) view = kind = ['pick', 'done'].includes(D.phase) ? D.phase : 'cases';
@@ -2825,10 +2861,10 @@ function stageMain(S) {
       T.phase === 'mark' ? h('div', { class: 'buzzbox won' }, h('span', null, 'Answer'), h('b', null, T.ans)) : null,
       h('div', { class: 'tcards', style: '--n:' + NT() }, teams.map(t => {
         const a = T.answers[t];
-        if (T.phase === 'question') return h('div', { class: 'tcard k' + t % 6 + (a ? ' in' : '') }, h('b', null, tn(t), betOn(T, t) ? h('i', { class: 'x2' }, '×2') : null), h('span', null, a ? 'Answer sent' : 'Thinking…'));
+        if (T.phase === 'question' || T.phase === 'check') return h('div', { class: 'tcard k' + t % 6 + (a ? ' in' : '') }, h('b', null, tn(t), betOn(T, t) ? h('i', { class: 'x2' }, '×2') : null), h('span', null, a ? T.phase === 'check' ? 'Answer locked' : 'Answer sent' : T.phase === 'check' ? 'No answer' : 'Thinking…'));
         return h('button', { type: 'button', class: 'tcard k' + t % 6 + (T.marks[t] ? ' right' : ' wrong'), onclick: () => doHost({ a: 'trivia.mark', t }) }, h('b', null, tn(t), betOn(T, t) ? h('i', { class: 'x2' }, '×2 · needs ' + T.need) : null), h('span', { class: 'tans' }, a ? a.text : 'No answer'), h('span', { class: 'tmark' }, T.marks[t] ? '✓' : '✕'));
       })),
-      T.phase === 'mark' ? h('p', { class: 'muted foot' }, 'Host: tap a team to flip its mark before giving points.') : null);
+      T.phase === 'check' ? h('p', { class: 'lead' }, 'Answers are in. The host is checking them.') : T.phase === 'mark' ? h('p', { class: 'muted foot' }, 'Host: tap a team to flip its mark before giving points.') : null);
   }
   if (S.screen === 'feud' && G) {
     if (G.phase === 'setup') return h('div', { class: 'teams' },
@@ -3057,12 +3093,12 @@ function triviaLive(S, T, onStage) {
   const R = T.rounds[T.r], cur = R.qs[T.i], out = [];
   if (T.phase === 'bet') return [nowCard([h('b', null, 'Round ' + (T.r + 1) + ' of ' + T.rounds.length), h('span', null, R.cat)], h('p', { class: 'sq big1' }, 'Double or nothing?'), h('p', { class: 'muted small' }, S.trivia.need + ' or more right counts double. Fewer, and the round’s points are gone. Teams choose on their phones, or tap for them here.'),
     h('div', { class: 'p-list' }, teams.map(t => { const used = T.bets[t] != null && T.bets[t] !== T.r, on = T.bets[t] === T.r; return h('button', { type: 'button', class: 'p-ans' + (on ? ' hint' : ''), disabled: used, 'aria-pressed': String(on), onclick: () => doHost({ a: 'trivia.bet', t, on: !on }) }, h('b', { class: 'grow' }, tn(t)), h('b', { class: on ? 'yes' : 'muted' }, on ? 'Double or nothing' : used ? 'Used in round ' + (T.bets[t] + 1) : 'Playing it safe')); }))), triviaLineup(onStage)];
-  if (T.phase === 'question' || T.phase === 'mark') out.push(nowCard([h('b', null, 'Round ' + (T.r + 1) + ' of ' + T.rounds.length), h('span', null, R.cat), h('span', null, 'Question ' + (T.i + 1) + ' of ' + R.qs.length)],
+  if (['question', 'check', 'mark'].includes(T.phase)) out.push(nowCard([h('b', null, 'Round ' + (T.r + 1) + ' of ' + T.rounds.length), h('span', null, R.cat), h('span', null, 'Question ' + (T.i + 1) + ' of ' + R.qs.length)],
     h('p', { class: 'sq big1' }, cur.q), h('p', { class: 'secret' }, cur.a, cur.alt ? h('span', { class: 'muted small' }, ' also ' + cur.alt.join(', ')) : null),
     T.phase === 'question' ? h('div', { class: 'p-list' }, teams.map(t => { const id = 'te-' + T.r + '-' + T.i + '-' + t, a = T.answers[t]; return h('form', { class: 'tarow' + (a ? ' in' : ''), onsubmit: e => { e.preventDefault(); const i = $('#' + id); if (i.value.trim()) doHost({ a: 'trivia.enter', t, text: i.value }); i.value = ''; } },
         h('div', null, h('b', null, tn(t)), h('div', { class: 'small ' + (a ? '' : 'muted') }, a ? '“' + a.text + '” from ' + a.by : 'Nothing yet')), h('input', { id, maxlength: 60, placeholder: 'Type it for them', autocomplete: 'off', 'aria-label': 'Answer for ' + tn(t) }), btn('Set', null, 'small', { type: 'submit' })); }))
       : h('div', { class: 'p-list' }, teams.map(t => h('button', { type: 'button', class: 'p-ans' + (T.marks[t] ? ' hint' : ''), onclick: () => doHost({ a: 'trivia.mark', t }) }, h('span', { class: 'grow' }, h('b', null, tn(t)), h('div', null, T.answers[t] ? T.answers[t].text : 'No answer')), h('b', { class: T.marks[t] ? 'yes' : 'no' }, T.marks[t] ? 'Right' : 'Wrong')))),
-    T.phase === 'mark' ? h('p', { class: 'muted small' }, 'Tap a team to flip its mark.') : null, spoil(onStage)));
+    T.phase === 'check' ? h('p', { class: 'muted small' }, 'Tap a team to flip its mark. The TV and phones show nothing until you tap “Show the answer”.') : T.phase === 'mark' ? h('p', { class: 'muted small' }, 'These are showing now. Tap a team to flip its mark.') : null, spoil(onStage)));
   else out.push(betResults(S.trivia), sect(T.phase === 'done' ? 'Final scores' : 'Scores after round ' + (T.r + 1), h('div', { class: 'p-list' }, teams.map(t => ({ t, v: T.score[t] })).sort((a, b) => b.v - a.v).map(x => h('div', { class: 'p-claim' }, h('b', { class: 'grow' }, tn(x.t)), h('b', { class: 'yes' }, x.v))))));
   if (T.phase !== 'done') out.push(triviaLineup(false));
   return out;
@@ -3136,22 +3172,23 @@ function moreTab(S, onStage) {
       games.includes(S.screen) ? h('p', { class: 'muted small' }, 'Your game is kept. You can go back to it from here.') : null),
     onStage && Net.state === 'offline' ? null : sect('TV screen', h('div', { class: 'p-actions' }, onStage ? btn('Hide host buttons on this screen', () => doHost({ a: 'tv', on: true })) : btn(F.tv ? 'Show host buttons on the TV' : 'Hide host buttons on the TV', () => doHost({ a: 'tv', on: !F.tv })))),
     onStage && !NO_PHONES ? sect('Host remote', h('div', { class: 'p-actions' }, NO_PHONES ? null : btn('Host remote code', () => { drawerOpen = false; hostAct({ a: 'setup', seen: false }); }))) : null,
+    !NO_PHONES ? sect('Screen', h('p', { class: 'muted small' }, Wake.lock ? 'This screen will stay awake while the game is open in front.' : 'This screen may go to sleep. Plug it in, turn off battery saver, then tap anywhere.')) : null,
     sect('Start over', h('div', { class: 'p-actions' }, twoStep('rs', 'Reset all scores', () => doHost({ a: 'resetScores' })), onStage ? twoStep('nr', 'New room', newRoom) : null))];
 }
 function panelView(S, onStage) {
   if (edit) return editorView();
-  const G = S.screen, playing = ['trivia', 'feud', 'jeop', 'deal'].includes(G) && F[G], acts = actionsFor(S).filter(x => x.cmd.a !== 'feud.strike');
+  const G = S.screen, playing = ['trivia', 'feud', 'jeop', 'deal'].includes(G) && F[G], acts = tapMain(actionsFor(S)).filter(x => x.cmd.a !== 'feud.strike');
   const head = [h('div', { class: 'p-head' }, h('b', null, 'Host'), h('span', { class: 'muted' }, 'Room ' + F.room + ' · ' + F.players.length + (F.players.length === 1 ? ' player' : ' players')), onStage ? btn('Close', () => { drawerOpen = false; renderStage(); }, 'small') : null),
     seg([['play', playing ? 'Game' : 'Games'], ['questions', 'Questions'], ['players', 'Players'], ['more', 'More']], ptab, k => { ptab = k; picked = ''; rerender(); const s = onStage ? $('#drawer') : $('#client'); if (s) s.scrollTop = 0; }, 'nav', 'Host panel')];
   if (ptab === 'questions') return shell(head, questionsTab());
   if (ptab === 'players') return shell(head, playersTab());
   if (ptab === 'more') return shell(head, moreTab(S, onStage));
   if (G === 'lobby') return shell(head, gameSetup(onStage), btn('Start ' + GAME_NAME[gtab], () => { picked = ''; doHost(gtab === 'deal' ? { a: 'deal.start', pid: F.set.dc } : { a: gtab + '.start' }); }, 'primary grow'));
-  const main = acts.filter(x => /primary/.test(x.cls)), rest = acts.filter(x => !/primary/.test(x.cls)), b = x => btn(x.label, () => doHost(x.cmd), x.cls);
+  const main = acts.filter(x => /primary/.test(x.cls)), rest = acts.filter(x => !/primary/.test(x.cls)), b = x => btn(x.label, x.go, x.cls);
   const body = !playing ? sect('On the TV now', h('p', { class: 'sq big1' }, { scores: 'Leaderboard', final: 'Champion of the night' }[G] || '')) : G === 'trivia' ? triviaLive(S, F.trivia, onStage) : G === 'feud' ? feudLive(S, F.feud, onStage) : G === 'jeop' ? jeopLive(S, F.jeop, onStage) : dealLive(S, F.deal && Object.assign({}, S.deal, { offers: F.deal.offers }));
   const list = [].concat(body), at = list.length > 1 ? 1 : list.length;
   if (rest.length) list.splice(at, 0, h('div', { class: 'p-actions rest' }, rest.map(b)));
-  return shell(head, list, main.map(x => btn(x.label, () => doHost(x.cmd), x.cls + ' grow')));
+  return shell(head, list, main.map(x => btn(x.label, x.go, x.cls + ' grow')));
 }
 // ----- Browsing, choosing and editing questions -----
 function editorView() {
@@ -3268,6 +3305,7 @@ function phoneView(S) {
           btn(a ? 'Change answer' : 'Submit', null, 'primary block', { type: 'submit' })),
         h('p', { class: 'verdict' }, a ? 'Submitted: ' + a.text : ''),
         h('p', { class: 'muted small' }, 'One answer per team. If nobody submits, whatever is typed here is sent when answers lock.'));
+      else if (T.phase === 'check') body.push(h('p', { class: 'verdict' }, a ? 'Locked in: ' + a.text : 'No answer sent.'), h('p', { class: 'muted' }, 'The host is checking the answers.'));
       else body.push(h('p', { class: 'verdict ' + (T.marks[mine] ? 'good' : 'bad') }, T.marks[mine] ? 'Correct.' : a ? 'Marked wrong: ' + a.text : 'No answer.'), h('p', { class: 'muted' }, 'Answer: ' + T.ans));
     }
   } else if (S.screen === 'feud' && G) {
@@ -3368,6 +3406,21 @@ function confetti() {
   })(t0);
 }
 
+// ---------- Keep the TV laptop and the host's phone awake ----------
+const Wake = { lock: null, want: false, busy: false, err: '',
+  async go() {
+    if (!this.want || this.lock || this.busy || document.hidden) return;
+    this.busy = true;
+    try { if (!navigator.wakeLock) throw { name: 'none' }; const L = this.lock = await navigator.wakeLock.request('screen'); this.err = ''; L.addEventListener('release', () => { if (this.lock === L) this.lock = null; this.show(); setTimeout(() => this.go(), 400); }); }   // the browser lets go when the tab is hidden
+    catch (e) { this.lock = null; this.err = (e && e.name) || 'failed'; }
+    this.busy = false; this.show();
+  },
+  show() { const b = $('#btn-wake'); b.hidden = role !== 'stage' || NO_PHONES || !!this.lock || !this.err; b.textContent = 'Screen may sleep. Plug in, then tap here'; },
+  start() {
+    if (this.want) return; this.want = true; const go = () => this.go();
+    document.addEventListener('visibilitychange', go); window.addEventListener('focus', go); document.addEventListener('pointerdown', go); document.addEventListener('keydown', go); setInterval(go, 15000); go();
+  } };
+
 // ---------- Boot ----------
 function showOnly(id) { for (const x of ['landing', 'stage', 'client']) $('#' + x).hidden = x !== id; }
 function startStage(state) {
@@ -3377,7 +3430,7 @@ function startStage(state) {
   if (F.trivia && !F.trivia.v3) { F.trivia = null; if (F.screen === 'trivia') F.screen = 'lobby'; }   // a trivia game saved by an earlier version
   if (F.deal && !F.deal.v2) { F.deal = null; if (F.back === 'deal') F.back = null; if (F.screen === 'deal') F.screen = 'lobby'; }   // a deal saved before the amounts changed
   soloSetup(); showOnly('stage'); save(); renderStage(); hostConnect();
-  setInterval(publish, 8000);
+  setInterval(publish, 8000); Wake.start();
   setInterval(() => {
     updateTimers(); $('#clock').textContent = clockText();
     const T = F.trivia;
@@ -3397,6 +3450,7 @@ function startClient(r, room, hint, key) {
   if (r === 'phone') {
     PID = store.get('nyegs_pid_' + C.room) || ('p' + rid(9)); store.set('nyegs_pid_' + C.room, PID);
   }
+  if (r === 'remote') Wake.start();
   clientConnect();
   setInterval(() => {
     updateTimers();
