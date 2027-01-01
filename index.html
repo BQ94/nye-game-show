@@ -1736,6 +1736,30 @@ function boardCol(name, pool) {
   const five = c.clues.length <= 5 && !c.plain ? c.clues.slice() : byLevel(from, LEVELS[F.set.jl].ladder, 5).sort((a, b) => (a.d || 2) - (b.d || 2) || c.clues.indexOf(a) - c.clues.indexOf(b));   // built-in clues are listed easiest first
   return { name: c.name, k: c.k, clues: [0, 1, 2, 3, 4].map(i => five[i] ? { q: five[i].q, a: five[i].a, d: five[i].d || 2 } : { q: '', a: '' }) };
 }
+// The board being played, or the one lined up for next time
+const boardOn = () => F.screen === 'jeop' && F.jeop && F.jeop.phase !== 'done';
+const boardNow = () => boardOn() ? F.jeop.cats : F.set.board;
+const boardOpen = (i, r) => { const c = boardNow()[i]; return !!(c && c.clues[r]) && (!boardOn() || (F.jeop.phase === 'board' && F.jeop.done[i][r] === false)); };   // clues that can still be changed
+const boardFresh = i => !boardOn() || (F.jeop.phase === 'board' && boardNow()[i].clues.every((x, r) => !x.q || !F.jeop.done[i][r]));   // a whole category can change until one of its clues is played
+function boardSet(i, col) {
+  boardNow()[i] = col; if (!boardOn()) return; const J = F.jeop;
+  J.done[i] = col.clues.map(x => !(x.q && x.a)); J.dd = (J.dd || []).filter(k => { const [c, r] = k.split('.').map(Number); return c !== i || !J.done[i][r]; });
+  F.used.jcats.push(col.name); col.clues.forEach(x => { if (x.q) { F.used.clues.push(x.q); F.used.trivia.push(x.q); } });
+}
+// Another clue for this square: close in difficulty, a best pick if there is one, and no repeats until the category runs out.
+const clueSpares = col => { const c = boardPool().find(x => x.name === col.name), on = boardNow().flatMap(b => b.clues.map(y => y.q)); return c ? c.clues.filter(x => !on.includes(x.q)) : []; };
+function clueSwap(i, r) {
+  const col = boardNow()[i], now = col.clues[r], all = clueSpares(col); if (!all.length) return null;
+  let sw = col.sw || []; if (all.every(x => sw.includes(x.q))) sw = all.length > 1 ? sw.slice(-1) : []; col.sw = sw;
+  const left = all.filter(x => !sw.includes(x.q)), want = now.sd || now.d || 2;
+  const cost = x => Math.abs((x.d || 2) - want) + (inPool(x) ? 0 : 1.5) + (F.used.clues.includes(x.q) || F.used.trivia.includes(x.q) ? 4 : 0);
+  return shuffle(left).sort((a, b) => cost(a) - cost(b))[0];
+}
+function cluePut(i, r, x) {
+  const col = boardNow()[i], old = col.clues[r]; if (old.q && old.q !== x.q) col.sw = (col.sw || []).filter(q => q !== old.q).concat(old.q);
+  col.clues[r] = { q: x.q, a: x.a, d: x.d || 2, sd: old.sd || old.d || 2 };   // sd: the difficulty this square was dealt
+  if (boardOn()) { F.used.clues.push(x.q); F.used.trivia.push(x.q); }
+}
 function pickCat(pool, taken, kind) {
   const subs = taken.map(subj), free = pool.filter(c => !taken.includes(c.name) && !subs.includes(subj(c.name)) && (F.set.pk === 'all' || (!SPARE_CATS.includes(c.name) && (c.k === 'mine' || c.clues.filter(inPool).length >= 5))));
   const tiers = [c => c.k === kind && !F.used.jcats.includes(c.name), c => !F.used.jcats.includes(c.name) && c.k !== 'word', c => c.k === kind, () => true];
@@ -1751,7 +1775,13 @@ function autoBoard() {
 function refreshBoard() {   // after an edit: keep columns whose clues still exist, rebuild the rest
   if (role !== 'stage' || !F.set) return;
   const pool = boardPool();
-  F.set.board = F.set.board.map(col => { const c = pool.find(x => x.name === col.name); return !c ? null : col.clues.every(x => !x.q || c.clues.some(y => y.q === x.q && y.a === x.a)) ? col : boardCol(col.name, pool); }).filter(Boolean);
+  F.set.board = F.set.board.map(col => { const c = pool.find(x => x.name === col.name); return !c ? null : (() => {
+    for (let r = 0; r < col.clues.length; r++) {
+      const x = col.clues[r], y = x.q && c.clues.find(z => z.q === x.q); if (!x.q) continue; if (y) { col.clues[r] = Object.assign({}, x, { a: y.a, d: y.d || 2 }); continue; }
+      const z = byLevel(c.clues.filter(w => !col.clues.some(v => v.q === w.q)), [x.d || 2], 1)[0]; if (!z) return boardCol(col.name, pool); col.clues[r] = { q: z.q, a: z.a, d: z.d || 2 };
+    }
+    return col;
+  })(); }).filter(Boolean);
   if (!F.set.board.length) F.set.board = autoBoard();
   F.set.fq = F.set.fq.filter(x => CONTENT.feud.some(y => y.q === x.q)); dealFeud(true);
   const have = new Set(CONTENT.trivia.map(x => x.q));
@@ -1986,21 +2016,31 @@ function hostAct(m) {
       break;
     }
     case 'board.deal': F.set.board = autoBoard(); break;
-    case 'board.set': { const i = parseInt(m.i), B = F.set.board; if (!B[i] || B.some((c, j) => j !== i && c.name === m.name)) return; const col = boardCol(str(m.name, 40)); if (!col) return; B[i] = col; break; }
+    case 'board.set': {
+      const i = parseInt(m.i), B = boardNow(); if (!B[i] || !boardFresh(i) || B.some((c, j) => j !== i && c.name === m.name)) return;
+      const col = boardCol(str(m.name, 40)); if (!col) return; boardSet(i, col); break;
+    }
     case 'board.swap': {
-      const i = parseInt(m.i), B = F.set.board; if (!B[i]) return;
-      const pool = boardPool(), n = pickCat(pool, B.map(c => c.name), B[i].k); if (!n) return; B[i] = boardCol(n, pool); break;
+      const i = parseInt(m.i), B = boardNow(); if (!B[i] || !boardFresh(i)) return;
+      const pool = boardPool(), n = pickCat(pool, B.map(c => c.name), B[i].k); if (!n) return; boardSet(i, boardCol(n, pool)); break;
     }
-    case 'board.clue': {
-      const col = F.set.board[parseInt(m.i)], r = parseInt(m.r), c = col && boardPool().find(x => x.name === col.name); if (!c || !col.clues[r]) return;
-      let left = c.clues.filter(x => !col.clues.some(y => y.q === x.q)); if (left.some(inPool)) left = left.filter(inPool); const pick = byLevel(left, [col.clues[r].d || 2], 1)[0]; if (!pick) return;
-      col.clues[r] = { q: pick.q, a: pick.a, d: pick.d || 2 }; break;
-    }
-
+    case 'board.clue': { const i = parseInt(m.i), r = parseInt(m.r), x = boardOpen(i, r) && clueSwap(i, r); if (!x) return; cluePut(i, r, x); break; }
     case 'board.put': {   // a clue chosen by hand; one already on the board trades places
-      const col = F.set.board[parseInt(m.i)], r = parseInt(m.r), c = col && boardPool().find(x => x.name === col.name), x = c && c.clues.find(y => y.q === m.q); if (!x || !col.clues[r]) return;
-      const at = col.clues.findIndex(y => y.q === m.q); if (at >= 0) col.clues[at] = col.clues[r];
-      col.clues[r] = { q: x.q, a: x.a, d: x.d || 2 }; break;
+      const i = parseInt(m.i), r = parseInt(m.r), col = boardNow()[i], c = col && boardPool().find(x => x.name === col.name), x = c && c.clues.find(y => y.q === m.q); if (!x || !boardOpen(i, r)) return;
+      const at = col.clues.findIndex(y => y.q === m.q); if (at >= 0) { if (!boardOpen(i, at)) return; col.clues[at] = col.clues[r]; }
+      cluePut(i, r, x); break;
+    }
+    case 'board.edit': {   // the wording or answer of one clue, here and in the question set; nothing else on the board moves
+      const i = parseInt(m.i), r = parseInt(m.r), col = boardNow()[i], old = col && col.clues[r] && clone(col.clues[r]), q = str(m.q, 220), ans = str(m.ans, 80); if (!old || old.q !== m.was || !q || !ans) return;
+      const d = lvl(m.d), cat = CONTENT.jeop.find(c => c.name === col.name), cl = cat && cat.clues.find(x => x.q === old.q), tq = cl ? null : CONTENT.trivia.find(x => x.q === old.q);
+      if (cl) Object.assign(cl, { q, a: ans, d }); else if (tq) { if (tq.o[0] !== ans) { tq.o = [ans]; delete tq.alt; } Object.assign(tq, { q, d }); }
+      [F.set.board].concat(boardOn() ? [F.jeop.cats] : []).forEach(B => B.forEach(c => c.clues.forEach((x, j) => { if (x.q === old.q) c.clues[j] = { q, a: ans, d }; })));
+      if (tq) F.set.tqs.concat(trivOn() ? F.trivia.rounds : []).forEach(R => R.qs.forEach((x, j) => { if (x.q === old.q) R.qs[j] = asQ(tq); }));
+      if (cl || tq) { saveContent(cl ? 'jeop' : 'trivia'); contentChanged(); } break;
+    }
+    case 'jeop.swap': {   // the clue on screen right now, before anyone has missed it
+      if (!J || F.screen !== 'jeop' || J.phase !== 'clue' || J.out.length) return;
+      const x = clueSwap(J.cur.c, J.cur.r); if (!x) return; cluePut(J.cur.c, J.cur.r, x); if (!J.dw) J.queue = []; Snd.zoom(); break;
     }
     case 'resume': {   // go back to a game left half way
       const k = F.back; if (!k || !F[k]) return; F.screen = k; F.back = null;
@@ -2196,6 +2236,11 @@ function hostAct(m) {
       if (!it || !Array.isArray(list)) return;
       if (kind === 'trivia' && list[i]) trivQs().concat(F.set.tqs).forEach((R, r) => R.qs.forEach((x, j) => { if (x.q === list[i].q) R.qs[j] = asQ(it); }));
       if (kind === 'feud' && list[i]) [F.set.fq, F.set.ffq, feudOn() ? F.feud.qs : []].forEach(Q => Q.forEach((x, r) => { if (x.q === list[i].q && (Q !== (F.feud && F.feud.qs) || feudOpen(r))) Q[r] = Object.assign(clone(it), x.pin ? { pin: 1 } : {}); }));   // a lined-up survey follows its edit
+      if (kind !== 'feud' && list[i]) {   // clues on the board follow their edit
+        const was = kind === 'jeop' ? list[i].clues : [{ q: list[i].q }], now = kind === 'jeop' ? it.clues : [{ q: it.q, a: it.o[0], d: it.d }], B = F.set.board.concat(boardOn() ? F.jeop.cats : []);
+        const gone = was.filter(x => !now.some(y => y.q === x.q)), added = now.filter(y => !was.some(x => x.q === y.q));
+        B.forEach(c => { if (kind === 'jeop' && c.name !== list[i].name) return; if (kind === 'jeop') c.name = it.name; c.clues.forEach((x, j) => { const k = gone.findIndex(w => w.q === x.q), y = now.find(w => w.q === x.q) || (k >= 0 && gone.length === added.length ? added[k] : null); if (y) c.clues[j] = { q: y.q, a: y.a, d: y.d || 2 }; }); });
+      }
       if (i >= 0 && i < list.length) list[i] = it; else { if (list.length >= (kind === 'jeop' ? 80 : 900)) return; list.unshift(it); }
       saveContent(kind); contentChanged(); break;
     }
@@ -2568,6 +2613,7 @@ function actionsFor(S) {
       if (J.queue.length) { add('Right, +' + pts(J.cur.v), { a: 'jeop.right' }, 'primary good'); add('Wrong, \u2212' + pts(J.cur.v), { a: 'jeop.wrong' }, 'primary danger'); }
       add(J.dw ? 'Skip, no points' : 'Nobody got it', { a: 'jeop.reveal' }, J.dw ? 'quiet' : J.queue.length ? '' : 'primary');
     }
+    if (J.phase === 'clue' && !J.out.length) add('Swap clue', { a: 'jeop.swap' }, 'quiet');
     if (J.phase === 'answer') add('Back to the board', { a: 'jeop.board' }, 'primary');
     if (J.phase === 'done') add('Leaderboard', { a: 'goto', screen: 'scores' }, 'primary');
     add(J.phase === 'done' ? 'Back to lobby' : 'End the board', { a: 'goto', screen: 'lobby' }, J.phase === 'done' ? '' : 'quiet');
@@ -2948,7 +2994,7 @@ function qRow(id, x, tag, acts) {
   return h('li', { class: 'qrow' + (on ? ' on' : '') + (x.gone ? ' past' : '') },
     h(acts ? 'button' : 'div', { type: acts ? 'button' : null, class: 'qmain', 'aria-expanded': acts ? String(on) : null, onclick: acts ? () => { picked = on ? '' : id; rerender(); } : null },
       h('span', { class: 'qtag' }, tag), h('span', { class: 'qt' }, x.q, h('b', null, x.a)), dots(x.d)),
-    on && acts ? h('div', { class: 'p-actions' }, acts.map(a => Array.isArray(a) ? btn(a[0], () => { picked = ''; a[1](); }, 'small') : a)) : null);
+    on && acts ? h('div', { class: 'p-actions' }, acts.map(a => Array.isArray(a) ? btn(a[0], () => { if (a[0] !== 'Swap') picked = ''; a[1](); }, 'small') : a)) : null);
 }
 function triviaLineup(onStage) {
   const Q = trivQs(), live = trivOn() && F.trivia.phase !== 'setup', per = parseInt(F.set.tp) || 5, V = veil.trivia;
@@ -2974,13 +3020,13 @@ function feudLineup(onStage) {
       feudOpen(r) ? h('div', { class: 'p-actions' }, btn('Swap', () => doHost({ a: 'fq.swap', r }), 'small'), btn('Choose another', () => { edit = { kind: 'feud', i: null, slot: { r } }; efil = { c: '', d: '', s: '' }; rerender(); }, 'small'), btn('Edit', editItem('feud', x.q), 'small')) : null); })), quick);
 }
 function boardLineup(onStage) {
-  const J = F.screen === 'jeop' && F.jeop && F.jeop.phase !== 'done' ? F.jeop : null, B = J ? J.cats : F.set.board, V = veil.jeop, pool = J ? [] : boardPool(), names = B.map(c => c.name);
-  return sect(lineHead(J ? 'All clues' : 'Tonight’s board', 'jeop', J ? null : 'board.deal'), V ? null : spoil(onStage),
-    J && V ? null : h('div', { class: 'cards' }, B.map((col, i) => h('article', { class: 'scard' },
-      h('header', null, J ? h('b', null, col.name) : [h('select', { class: 'grow', 'aria-label': 'Category ' + (i + 1), onchange: e => doHost({ a: 'board.set', i, name: e.target.value }) }, Object.keys(KINDS).map(k => { const L = pool.filter(c => c.k === k && (c.name === col.name || !names.includes(c.name))); return L.length ? h('optgroup', { label: KINDS[k] }, L.map(c => h('option', { value: c.name, selected: c.name === col.name }, c.name))) : null; })),
-        btn('Swap', () => doHost({ a: 'board.swap', i }), 'small')]),
-      V ? null : h('ol', { class: 'qlist' }, col.clues.map((x, r) => x.q ? qRow('b' + i + '-' + r, Object.assign({}, x, { gone: J && J.done[i][r] }), JEOP_VALUES[r], J ? null : [['Swap', () => doHost({ a: 'board.clue', i, r })], ['Choose another', () => { edit = { kind: 'clues', i2: i, r }; rerender(); }],
-        ['Edit', CONTENT.jeop.some(c => c.name === col.name) ? editItem('jeop', col.name) : editItem('trivia', x.q)]]) : null))))));
+  const J = boardOn() ? F.jeop : null, B = boardNow(), V = veil.jeop, pool = boardPool(), names = B.map(c => c.name);
+  return sect(lineHead(J ? 'All clues' : 'Tonight’s board', 'jeop', J ? null : 'board.deal'), V ? J ? h('p', { class: 'muted small' }, 'Show answers to swap, choose or edit the clues that are left.') : null : spoil(onStage),
+    J && V ? null : h('div', { class: 'cards' }, B.map((col, i) => { const more = clueSpares(col).length > 0; return h('article', { class: 'scard' },
+      h('header', null, J && !boardFresh(i) ? h('b', null, col.name) : [h('select', { class: 'grow', 'aria-label': 'Category ' + (i + 1), onchange: e => doHost({ a: 'board.set', i, name: e.target.value }) }, Object.keys(KINDS).map(k => { const L = pool.filter(c => c.k === k && (c.name === col.name || !names.includes(c.name))); return L.length ? h('optgroup', { label: KINDS[k] }, L.map(c => h('option', { value: c.name, selected: c.name === col.name }, c.name))) : null; })),
+        btn('Swap', () => doHost({ a: 'board.swap', i }), 'small', { 'aria-label': 'Swap category ' + (i + 1) })]),
+      V ? null : h('ol', { class: 'qlist' }, col.clues.map((x, r) => x.q ? qRow('b' + i + '-' + r, Object.assign({}, x, { gone: J && J.done[i][r] }), JEOP_VALUES[r], !boardOpen(i, r) ? null : [more ? ['Swap', () => doHost({ a: 'board.clue', i, r })] : h('span', { class: 'muted small mid' }, 'No spare clues'), ['Choose another', () => { edit = { kind: 'clues', i2: i, r }; rerender(); }],
+        ['Edit', () => { edit = { kind: 'clue1', i2: i, r, q: x.q }; rerender(); }]]) : null))); })));
 }
 // ----- Play tab in the lobby: pick a game, set it up, start it -----
 const twist = (key, title, text, on) => sect('Optional twist', h('b', null, title), seg(on || [['0', 'Off'], ['1', 'On']], F.set[key] || '0', k => setOpt(key, k), '', title), h('p', { class: 'muted small' }, text));
@@ -3111,10 +3157,16 @@ function panelView(S, onStage) {
 function editorView() {
   const close = () => { edit = null; editErr = ''; picked = ''; rerender(); }, headOf = (t, label, fn, sub) => h('div', { class: 'p-head' }, h('b', null, t), sub ? h('span', { class: 'muted' }, sub) : null, btn(label, fn, 'small'));
   if (edit.kind === 'clues') {   // another clue from the same category for one square of the board
-    const col = F.set.board[edit.i2], c = col && boardPool().find(x => x.name === col.name), now = col && col.clues[edit.r]; if (!c || !now) return shell(headOf('Board', 'Back', close), null);
+    const col = boardNow()[edit.i2], c = col && boardPool().find(x => x.name === col.name), now = col && col.clues[edit.r]; if (!c || !now || !boardOpen(edit.i2, edit.r)) return shell(headOf('Board', 'Back', close), h('p', { class: 'muted' }, 'This clue has been played.'));
     return shell(headOf('Choose the ' + JEOP_VALUES[edit.r] + ' clue', 'Cancel', close, col.name), h('div', { class: 'cards' }, c.clues.slice().sort((a, b) => (a.d || 2) - (b.d || 2)).map(x => { const at = col.clues.findIndex(y => y.q === x.q); return h('article', { class: 'scard' + (at === edit.r ? ' now' : '') },
       h('header', null, dots(x.d), at >= 0 ? h('span', { class: 'mult' }, at === edit.r ? 'Here now' : 'At ' + JEOP_VALUES[at] + '. They trade places') : null), h('p', { class: 'sq' }, x.q), h('p', { class: 'secret' }, x.a),
-      at === edit.r ? null : h('div', { class: 'p-actions' }, btn('Use this clue', () => { doHost({ a: 'board.put', i: edit.i2, r: edit.r, q: x.q }); close(); }, 'small primary'))); })));
+      at === edit.r ? null : at >= 0 && !boardOpen(edit.i2, at) ? h('p', { class: 'muted small' }, 'Already played') : h('div', { class: 'p-actions' }, btn('Use this clue', () => { doHost({ a: 'board.put', i: edit.i2, r: edit.r, q: x.q }); close(); }, 'small primary'))); })));
+  }
+  if (edit.kind === 'clue1') {   // the wording and answer of one clue
+    const col = boardNow()[edit.i2], now = col && col.clues[edit.r], id = k => 'ec-' + edit.i2 + '-' + edit.r + '-' + k; if (!now || now.q !== edit.q) return shell(headOf('Board', 'Back', close), h('p', { class: 'muted' }, 'That clue has changed. Go back to see the board.'));
+    return shell(headOf('Edit the ' + JEOP_VALUES[edit.r] + ' clue', 'Cancel', close, col.name), [h('label', { class: 'vfield' }, h('span', null, 'Clue'), h('textarea', { id: id('q'), rows: 3, maxlength: 220 }, now.q)), h('label', { class: 'vfield' }, h('span', null, 'Answer'), h('input', { id: id('a'), value: now.a, maxlength: 80, autocomplete: 'off' })),
+      h('label', { class: 'vfield' }, h('span', null, 'Difficulty'), h('select', { id: id('d') }, [[1, 'Easy'], [2, 'Medium'], [3, 'Hard']].map(([n, t]) => h('option', { value: n, selected: (now.d || 2) === n }, t))))],
+      [editErr ? h('p', { class: 'verdict bad' }, editErr) : null, btn('Save', () => { const q = $('#' + id('q')).value.trim(), ans = $('#' + id('a')).value.trim(); if (!q || !ans) { editErr = 'Fill in the clue and its answer.'; return rerender(); } doHost({ a: 'board.edit', i: edit.i2, r: edit.r, was: now.q, q, ans, d: $('#' + id('d')).value }); close(); }, 'primary grow')]);
   }
   const kind = edit.kind, list = CONTENT && CONTENT[kind], slot = edit.slot || null, title = { trivia: 'Trivia questions', feud: 'Feud surveys', jeop: 'Board categories' }[kind];
   if (!list) return shell(headOf(title, 'Back', close), h('p', { class: 'muted' }, 'Loading the questions from the host screen…'));
